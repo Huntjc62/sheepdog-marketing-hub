@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sheepdog Marketing Hub</title>
+<meta name="claude:search" content="A membership web app MVP with a sign-in screen, member profiles, an admin account, a dashboard home page that links to separate pages and holds a library of marketing plans, strategies, templates and checklists, unlocked in three paid tiers called Pup, Herder and Top Dog. Visitors filter the library by the type of marketing they want, open step-by-step guides, tick off steps, save favourites, send a monthly allowance of requests (by tier) to a Guide for help with a web page, plan or strategy, build a dated multi-week marketing plan with phases, tasks and a budget split, take training courses matched to their tier, such as scheduling posts in Meta Business Suite, and build a four-week herding plan. Styled in indigo, cool blue, black, white and dull yellow with an illustrated sheepdog rounding up sheep. Similar to a content membership site or marketing resource portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b0c14);--ink:light-dark(#0c0d14,#eef0f8);--soft:light-dark(#4a4e66,#a9aec8);
+--indigo:#2a2c7a;--deep:light-dark(#1d1f5e,#14153f);--blue:#4a86d4;--sky:light-dark(#e8f0fb,#151a33);
+--gold:#c9a845;--goldink:#5a4710;--line:light-dark(#dfe3ee,#262a44);--card:light-dark(#ffffff,#12142a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,42px);font-weight:800}
+h3{font-size:19px;font-weight:700;line-height:1.2}
+a{color:inherit}
+button,select,input{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid transparent;font-weight:600;background:var(--gold);color:#16130a}
+.btn:hover{filter:brightness(1.07)}
+.ghost{background:transparent;border-color:currentColor;color:inherit}
+.small{min-height:40px;padding:7px 14px;font-size:15px}
+.muted{color:var(--soft)}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--sky);color:var(--ink)}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:#0c0d14;color:#fff;border-bottom:1px solid #22254a}
+header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:800 18px Archivo,sans-serif;text-decoration:none;margin-right:auto}
+.logo svg{width:34px;height:34px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:10px 12px;border-radius:8px;text-decoration:none;font-weight:500;font-size:15px}
+nav a:hover{background:#1c1f45}
+#planbtn{display:flex;align-items:center;gap:8px;background:#1c1f45;color:#fff;border:1px solid #33377a;border-radius:10px;min-height:44px;padding:6px 12px}
+#planbtn b{color:var(--gold)}
+
+/* hero */
+.hero{background:var(--indigo);color:#fff;padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:end}
+.hero h1{font-size:clamp(36px,5.4vw,58px);font-weight:800}
+.hero p{font-size:18px;color:#d6dbf5;max-width:34em}
+.hero .txt{padding-bottom:clamp(36px,5vw,72px)}
+.hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .txt{padding-bottom:0}}
+
+/* picker */
+.pick{background:#0c0d14;color:#fff}
+.pick .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.pick h3{font-size:18px;margin-right:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid #3a3f78;background:transparent;color:inherit;font-weight:500}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pick.band{padding-block:22px}
+
+/* library */
+.libhead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.filters input,.filters select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);color:var(--ink)}
+.filters input{flex:1 1 240px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left;color:inherit}
+.card:hover{border-color:var(--blue)}
+.card .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card p{margin:0;color:var(--soft);font-size:15px}
+.card .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--soft);gap:8px}
+.tier{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px}
+.t1{background:#dbe8fa;color:#173c72}.t2{background:#d9daf5;color:#26287a}.t3{background:var(--gold);color:#16130a}
+.locked{opacity:.92}
+.locked h3::after{content:" · locked";font:600 13px Inter,sans-serif;color:var(--soft)}
+.prog{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue)}
+#empty{display:none;padding:40px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+
+/* tiers */
+.tiers{background:var(--deep);color:#fff}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+@media(max-width:860px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+.tc{background:#0c0d14;border:1px solid #2f3270;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.tc.best{border:2px solid var(--gold)}
+.tc .price{font:800 40px Archivo,sans-serif}
+.tc .price small{font:500 15px Inter,sans-serif;color:#a9aec8}
+.tc ul{margin:0;padding-left:20px;color:#d6dbf5}
+.tc li{margin:4px 0}
+.tc .btn{margin-top:auto}
+.meter{display:flex;gap:4px}
+.meter i{flex:1;height:8px;border-radius:4px;background:#2f3270}
+.meter i.on{background:var(--gold)}
+.note{font-size:14px;color:#a9aec8;margin-top:18px}
+
+/* planner */
+.planner .pg{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;margin-top:24px}
+@media(max-width:820px){.planner .pg{grid-template-columns:minmax(0,1fr)}}
+.form{display:flex;flex-direction:column;gap:14px;background:var(--sky);padding:20px;border-radius:14px}
+.form label{font-weight:600;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.form select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink)}
+.weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.weeks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.weeks{grid-template-columns:minmax(0,1fr)}}
+.wk{border-top:4px solid var(--blue);background:var(--card);border-radius:0 0 12px 12px;padding:14px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.wk h3{font-size:16px;margin-bottom:8px}
+.wk button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 0;color:inherit;border-bottom:1px solid var(--line);font-size:15px;min-height:44px}
+.wk button:last-child{border-bottom:0}
+.wk .lk{color:var(--soft)}
+
+/* views & home */
+.view[hidden]{display:none}
+.view>section:first-child:not(.hero){min-height:0}
+nav a[aria-current]{background:#1c1f45;color:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-top:22px}
+.tile{display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;min-height:190px}
+.tile:hover{border-color:var(--blue)}
+.tile h3{font-size:21px}
+.tile p{margin:0;color:var(--soft);font-size:15px}
+.tile .k{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px}
+.tile .k i{font-style:normal;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#16130a;display:grid;place-items:center;font-size:18px}
+.tile.main{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.tile.main p{color:#d6dbf5}
+.pick .chips a{display:inline-flex;align-items:center}
+.dash{background:var(--sky)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--card);border-radius:14px;padding:18px;text-decoration:none;border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.stat:hover{border-color:var(--blue)}
+.stat b{font:800 clamp(32px,4vw,44px)/1 Archivo,sans-serif}
+.stat b small{font-size:.5em;color:var(--soft)}
+.stat span{color:var(--soft);font-size:15px}
+.stat .prog{margin-top:4px}
+.cont{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.ci{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;color:inherit;min-height:64px}
+.ci:hover{border-color:var(--blue)}
+.ci .ring{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--line) 0)}
+.ci .ring span{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.ci small{display:block;color:var(--soft);font-size:13px}
+/* training */
+.training{background:var(--sky)}
+.thead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+#cgrid{display:flex;flex-direction:column;gap:14px;margin-top:24px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sec>summary{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:18px 22px;cursor:pointer;list-style:none;min-height:44px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec[open]>summary{background:var(--indigo);color:#fff}
+.sec[open]>summary p,.sec[open]>summary .sm{color:#d6dbf5}
+.si{flex:1 1 280px}.si h3{font-size:22px}.si p{margin:4px 0 0;color:var(--soft);font-size:15px}
+.sm{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--soft);font-weight:600}
+.chev{width:40px;height:40px;flex:none;border-radius:50%;background:var(--gold);display:grid;place-items:center;transition:transform .2s}
+.chev::before{content:"";width:9px;height:9px;border:solid #16130a;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.sec[open] .chev{transform:rotate(180deg)}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;padding:20px 22px 22px}
+.course{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;text-align:left;color:inherit}
+.course:hover{border-color:var(--blue)}
+.course .ch{background:var(--indigo);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.course .ch span{font-size:14px;color:#d6dbf5}.course .ch .tier{color:#26287a;font-size:13px}
+.course .cb{padding:0 18px;display:flex;flex-direction:column;gap:10px}
+.course .cb p{margin:0;color:var(--soft);font-size:15px}
+.course ul{margin:0;padding-left:18px;font-size:14px;color:var(--soft)}
+.course .cf{margin-top:auto;padding:12px 18px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.course .cf b{color:var(--blue)}
+.course.locked .cf b{color:var(--soft)}
+.lesson{border-bottom:1px solid var(--line)}
+.lesson summary{display:flex;gap:12px;align-items:center;padding:14px 0;cursor:pointer;min-height:44px;list-style:none;font-weight:600}
+.lesson summary::-webkit-details-marker{display:none}
+.lesson summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--soft)}
+.lesson[open] summary::after{content:"–"}
+.lesson .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sky);font-size:14px}
+.lesson.done .n{background:var(--blue);color:#fff}
+.db .lesson ol{margin:0 0 12px;padding-left:24px;list-style:decimal}
+.lesson ol li{display:list-item;border:0;padding:5px 0}
+.lesson label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;margin-bottom:10px}
+.lesson label input{width:22px;height:22px;accent-color:var(--blue)}
+/* planner */
+.planhead{background:var(--indigo);color:#fff;padding-bottom:28px}
+.planner.band{padding-top:28px}
+.planner .pg{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.planner .pg{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:861px){#pform{position:sticky;top:84px}}
+.form input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink)}
+.pout{display:flex;flex-direction:column;gap:16px}
+.pov{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+@media(max-width:560px){.pov{grid-template-columns:minmax(0,1fr)}}
+.pbig b{display:block;font:800 52px/1 Archivo,sans-serif;color:var(--blue)}
+.pbig span{color:var(--soft);font-size:15px}
+.tlbar{display:flex;gap:4px;position:relative}
+.tlbar div{height:38px;border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:13px;font-weight:600;color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tlbar .p0{background:var(--blue)}.tlbar .p1{background:var(--indigo)}.tlbar .p2{background:#0c0d14;border:1px solid #33377a}
+.tlk{position:relative;height:26px;margin-top:6px;font-size:13px;color:var(--soft)}
+.tlk i{position:absolute;top:0;transform:translateX(-50%);font-style:normal;font-weight:700;color:var(--ink);white-space:nowrap}
+.tlk i::before{content:"";display:block;width:3px;height:10px;background:var(--gold);margin:0 auto 2px}
+.pcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:700px){.pcards{grid-template-columns:minmax(0,1fr)}}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.pcard h3{font-size:17px;margin-bottom:10px}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;margin-bottom:8px}
+.brow .bb{grid-column:1/-1;height:8px;border-radius:5px;background:var(--line);overflow:hidden}
+.brow .bb i{display:block;height:100%;background:var(--gold)}
+.pacts{display:flex;gap:10px;flex-wrap:wrap}
+.phase{background:var(--indigo);color:#fff;border-radius:16px;padding:18px 20px;margin-top:10px}
+.phase h3{font-size:22px;margin:4px 0 8px}
+.phase small{color:#d6dbf5;font-size:14px}
+.phase ul{margin:6px 0 0;padding-left:20px;color:#d6dbf5;font-size:15px}
+.phase .tip{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.08);font-size:15px}
+.phase .tip b{color:var(--gold)}
+.wkd{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden}
+.wkd.now{border:2px solid var(--gold)}
+.wkd>summary{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px;cursor:pointer;list-style:none;min-height:44px}
+.wkd>summary::-webkit-details-marker{display:none}
+.wkd>summary h3{font-size:18px}
+.wkd>summary .wm{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:14px;color:var(--soft)}
+.wkd>summary .prog{width:90px}
+.nowtag{background:var(--gold);color:#16130a;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}
+.wkd ul{list-style:none;margin:0;padding:0 18px 10px}
+.task{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.task input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--blue)}
+.task label{flex:1;display:flex;flex-direction:column;gap:2px}
+.task label small{color:var(--soft);font-size:13px}
+.task.done label>span{text-decoration:line-through;color:var(--soft)}
+.task .go{flex:none;min-height:40px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--sky);color:var(--ink);font-size:14px;font-weight:600;max-width:46%;text-align:left}
+.task .go.lk{background:transparent;color:var(--soft)}
+@media(max-width:520px){.task{flex-wrap:wrap}.task .go{max-width:none;margin-left:34px}}
+/* billing toggle */
+.bill{display:inline-flex;gap:4px;background:#0c0d14;border:1px solid #2f3270;border-radius:12px;padding:4px;margin-top:22px}
+.bill button{min-height:44px;padding:8px 18px;border:0;border-radius:9px;background:transparent;color:#fff;font-weight:600}
+.bill button[aria-checked=true]{background:var(--gold);color:#16130a}
+.bill span{font-size:13px;font-weight:600;color:var(--gold);margin-left:4px}
+.bill button[aria-checked=true] span{color:#16130a}
+/* auth */
+[hidden]{display:none!important}
+@media(max-width:860px){.gart{display:none}.gbrand{padding-bottom:12px}}
+body.locked>header,body.locked .view,body.locked>footer{display:none!important}
+body:not(.locked) #gate{display:none}
+.gate{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--indigo);color:#fff}
+@media(max-width:860px){.gate{grid-template-columns:minmax(0,1fr)}}
+.gbrand{padding:clamp(28px,5vw,64px) max(5vw,16px);display:flex;flex-direction:column;justify-content:center;gap:14px}
+.gbrand h1{font-size:clamp(34px,4.6vw,52px);font-weight:800}
+.gbrand p{margin:0;color:#d6dbf5;font-size:18px;max-width:30em}
+.gart svg{width:100%;max-width:560px;height:auto;display:block;border-radius:18px}
+.gside2{background:#0c0d14;display:flex;align-items:center;justify-content:center;padding:clamp(24px,5vw,64px) max(5vw,16px)}
+.gcard{width:100%;max-width:420px;background:var(--card);color:var(--ink);border-radius:18px;padding:24px}
+.gtabs{display:grid;grid-template-columns:1fr 1fr;background:var(--sky);border-radius:12px;padding:4px;margin-bottom:18px}
+.gtabs button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-weight:600}
+.gtabs button[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.authf{display:flex;flex-direction:column;gap:12px}
+.authf label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+.authf input,.authf select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--ink);font-weight:400}
+.authf small{font-weight:400;font-size:13px}
+.aerr{margin:0;color:#b3261e;font-size:15px;font-weight:600}.aerr:empty{display:none}.aerr.ok{color:#1d6b33}
+.anote{margin:0;font-size:14px}
+.lnk{background:none;border:0;padding:0;color:var(--blue);font-weight:600;text-decoration:underline;min-height:0;font-size:inherit}
+#acctbtn{display:flex;align-items:center;gap:10px;background:#1c1f45;color:#fff;border:1px solid #33377a;border-radius:12px;min-height:44px;padding:5px 12px 5px 6px;text-align:left}
+#acctbtn small{display:block;font-size:12px;line-height:1.2}#acctbtn small b{color:var(--gold)}
+.acn{display:flex;flex-direction:column;line-height:1.2;font-size:14px;font-weight:600}
+.av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#16130a;display:grid;place-items:center;font:800 15px Archivo,sans-serif}
+.av.big{width:64px;height:64px;font-size:26px}
+.phead{display:flex;gap:18px;align-items:center}
+.pst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.pst div{background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;font-size:14px;color:#d6dbf5}
+.pst b{display:block;font:800 22px Archivo,sans-serif;color:#fff}
+/* guide */
+.gquota{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 16px;border-radius:12px;background:var(--sky);font-size:15px}
+.gquota span{color:var(--soft)}
+.gquota.lock{background:var(--indigo);color:#fff}.gquota.lock span{color:#d6dbf5}
+.gform :disabled{opacity:.55;cursor:not-allowed}
+.guide{background:var(--sky)}
+.gg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.gg{grid-template-columns:minmax(0,1fr)}}
+.gform{display:flex;flex-direction:column;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.gform h3{font-size:22px}
+.gform label{font-weight:600;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.gform input,.gform select,.gform textarea,.ireq textarea,.ireq select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--ink);font-weight:400}
+.gform textarea,.ireq textarea{resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+.gstate:empty{display:none}
+.gstate{padding:12px 14px;border-radius:10px;background:var(--sky);font-size:15px}
+.gstate.bad{background:#f8e3e0;color:#5b1610}
+.gstate.ok{background:#e1efe4;color:#123d1d}
+.how{background:var(--indigo);color:#fff;border-radius:16px;padding:20px}
+.how ol{margin:10px 0 0;padding-left:20px;color:#d6dbf5}
+.how li{margin:8px 0}.how b{color:#fff}
+.req{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.req .rh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.req h4{margin:0;font:700 17px Archivo,sans-serif}
+.req p{margin:8px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.st{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px}
+.st-new{background:#dbe8fa;color:#173c72}.st-progress{background:var(--gold);color:#16130a}.st-done{background:#d5ecd9;color:#123d1d}
+.reply{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--sky);border-left:4px solid var(--blue)}
+.reply b{display:block;font-size:14px;margin-bottom:4px}
+.ireq dl{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:6px 14px;margin:12px 0;font-size:15px}
+.ireq dt{color:var(--soft)}.ireq dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:560px){.ireq dl{grid-template-columns:minmax(0,1fr)}.ireq dd{margin-bottom:6px}}
+.ireq .ia{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) auto;gap:10px;align-items:end}
+@media(max-width:700px){.ireq .ia{grid-template-columns:minmax(0,1fr)}}
+.ireq .ia label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+#inboxn{background:var(--gold);color:#16130a;border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}
+#inboxn:empty{display:none}
+/* kennel */
+.kennel{background:var(--sky)}
+#kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;margin-top:20px}
+
+footer{background:#0c0d14;color:#a9aec8;font-size:14px}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+
+/* dialog */
+dialog{border:0;border-radius:16px;padding:0;width:min(720px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(8,9,24,.7)}
+.dh{background:var(--indigo);color:#fff;padding:22px 24px}
+.dh h2{font-size:clamp(24px,3.4vw,32px);margin:8px 0}
+.dh p{margin:0;color:#d6dbf5}
+.db{padding:20px 24px}
+.db ol{padding:0;margin:0;list-style:none;counter-reset:s}
+.db li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.db li input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--blue)}
+.db li.done span{color:var(--soft);text-decoration:line-through}
+.blur{filter:blur(5px);user-select:none;pointer-events:none}
+.lockbox{background:var(--sky);border-radius:12px;padding:18px;margin:16px 0;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.df{display:flex;gap:10px;flex-wrap:wrap;padding:0 24px 22px}
+.x{float:right;background:none;border:0;color:#fff;font-size:28px;line-height:1;width:44px;height:44px;margin:-10px -12px 0 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0c0d14;color:#fff;border:1px solid var(--gold);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast.on{opacity:1}
+</style>
+</head>
+<body class="locked">
+<div id="gate" class="gate">
+  <div class="gbrand">
+    <div class="gart" id="gart"></div>
+    <h1>The Sheepdog Marketing Hub</h1>
+    <p>Plans, training and real help to round up your marketing. Sign in to pick up where you left off.</p>
+  </div>
+  <div class="gside2">
+    <div class="gcard">
+      <div class="gtabs" role="tablist">
+        <button type="button" role="tab" id="tab-in" aria-selected="true">Sign in</button>
+        <button type="button" role="tab" id="tab-up" aria-selected="false">Create account</button>
+      </div>
+      <form id="fin" class="authf" novalidate>
+        <label for="siu">Username or email<input id="siu" autocomplete="username" required></label>
+        <label for="sip">Password<input id="sip" type="password" autocomplete="current-password" required></label>
+        <p class="aerr" id="ein" role="alert"></p>
+        <button class="btn" type="submit">Sign in</button>
+        <p class="muted anote">New here? <button type="button" class="lnk" id="go-up">Create an account</button></p>
+      </form>
+      <form id="fup" class="authf" novalidate hidden>
+        <label for="sun">Your name<input id="sun" autocomplete="name" maxlength="80" required></label>
+        <label for="sue">Email<input id="sue" type="email" autocomplete="email" maxlength="200" required></label>
+        <label for="sup">Password<input id="sup" type="password" autocomplete="new-password" minlength="8" required><small class="muted">At least 8 characters.</small></label>
+        <label for="sub">Business name<input id="sub" maxlength="120"></label>
+        <label for="sut">Type of business<select id="sut"></select></label>
+        <label for="sutier">Starting tier<select id="sutier"><option value="1">Pup · £29.99 a month</option><option value="2">Herder · £59.99 a month</option><option value="3">Top Dog · £139.99 a month</option></select></label>
+        <label for="subill">Billing<select id="subill"><option value="monthly">Monthly</option><option value="yearly">Yearly · 2 months free</option></select></label>
+        <p class="aerr" id="eup" role="alert"></p>
+        <button class="btn" type="submit">Create account</button>
+        <p class="muted anote">Already a member? <button type="button" class="lnk" id="go-in">Sign in</button></p>
+      </form>
+      <p class="muted anote" style="margin-top:14px">Demo sign-in for this MVP: accounts are stored in this browser only, and no payment is taken. You'll be asked to sign in each time you open the hub.</p>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#home" aria-label="The Sheepdog Marketing Hub home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#2a2c7a"/><path d="M9 13l5 6-1 5c1 6 5 9 7 9s6-3 7-9l-1-5 5-6-7 2c-2-1-6-1-8 0z" fill="#0c0d14"/><path d="M18 15h4l1 9c0 3-1 6-3 6s-3-3-3-6z" fill="#fff"/><circle cx="20" cy="28" r="2" fill="#0c0d14"/><circle cx="15.5" cy="21" r="1.4" fill="#c9a845"/><circle cx="24.5" cy="21" r="1.4" fill="#c9a845"/></svg>
+      The Sheepdog Marketing Hub
+    </a>
+    <nav aria-label="Main">
+      <a href="#home">Home</a>
+      <a href="#paddock">The Paddock</a>
+      <a href="#training">Training</a>
+      <a href="#plan">Herding plan</a>
+      <a href="#guide">Ask a Guide</a>
+      <a href="#inbox" id="inboxnav" hidden>Guide inbox <b id="inboxn"></b></a>
+      <a href="#tiers">Tiers</a>
+      <a href="#kennel">My kennel</a>
+    </nav>
+    <button id="acctbtn" type="button" aria-label="Your profile"><span class="av" id="av">S</span><span class="acn"><span id="acname">Member</span><small><b id="tiername">Pup</b></small></span></button>
+  </div>
+</header>
+
+<div class="view" data-view="home">
+<section class="band hero" id="top">
+  <div class="wrap">
+    <div class="txt">
+      <span class="pill" style="background:#c9a845;color:#16130a">Your tier: <span id="htier">Pup</span></span>
+      <h1 style="margin-top:16px" id="hhi">Welcome back to the pack.</h1>
+      <p>This is your home base. See how your marketing is coming along, then head to the part of the hub you need.</p>
+      <div class="acts">
+        <a class="btn" href="#paddock" style="text-decoration:none;display:inline-flex;align-items:center">Go to the Paddock</a>
+        <a class="btn ghost" href="#training" style="text-decoration:none;display:inline-flex;align-items:center">Go to training</a>
+      </div>
+    </div>
+    <svg viewBox="0 0 640 420" role="img" aria-label="A black and white sheepdog herding sheep across blue hills toward a gate">
+      <defs>
+        <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2c7a"/><stop offset="1" stop-color="#4a5fb8"/></linearGradient>
+        <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6c9be0"/><stop offset="1" stop-color="#4a86d4"/></linearGradient>
+        <symbol id="sheep" viewBox="0 0 90 70">
+          <ellipse cx="46" cy="66" rx="34" ry="4" fill="#0c0d14" opacity=".25"/>
+          <rect x="24" y="44" width="6" height="22" rx="3" fill="#0c0d14"/><rect x="58" y="44" width="6" height="22" rx="3" fill="#0c0d14"/>
+          <g fill="#ffffff"><circle cx="30" cy="34" r="15"/><circle cx="46" cy="28" r="17"/><circle cx="62" cy="34" r="15"/><circle cx="46" cy="44" r="15"/><circle cx="68" cy="44" r="10"/><circle cx="26" cy="46" r="11"/></g>
+          <path d="M30 26c6-8 22-10 32-2" stroke="#dfe6f7" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="14" cy="36" rx="10" ry="12" fill="#0c0d14"/><ellipse cx="9" cy="30" rx="6" ry="3" fill="#0c0d14" transform="rotate(-25 9 30)"/>
+          <circle cx="11" cy="34" r="1.8" fill="#fff"/>
+        </symbol>
+      </defs>
+      <rect width="640" height="420" fill="url(#sk)"/>
+      <circle cx="520" cy="92" r="46" fill="#c9a845"/>
+      <circle cx="520" cy="92" r="62" fill="#c9a845" opacity=".18"/>
+      <path d="M0 230C120 180 220 200 330 170S540 150 640 190V420H0z" fill="#3b4aa3" opacity=".75"/>
+      <path d="M0 270C140 230 260 250 380 225S560 215 640 240V420H0z" fill="url(#h1)"/>
+      <g stroke="#1d1f5e" stroke-width="5" stroke-linecap="round"><path d="M44 258v50M96 250v50M44 270l52-8M44 292l52-8"/></g>
+      <path d="M0 320C160 290 330 310 460 295S600 290 640 300V420H0z" fill="#3570c0"/>
+      <path d="M0 360C200 340 400 352 640 340V420H0z" fill="#1d1f5e"/>
+      <use href="#sheep" x="120" y="248" width="80" height="62"/>
+      <use href="#sheep" x="190" y="262" width="96" height="74"/>
+      <use href="#sheep" x="150" y="296" width="104" height="80"/>
+      <use href="#sheep" x="250" y="300" width="92" height="72"/>
+      <!-- sheepdog -->
+      <ellipse cx="478" cy="384" rx="96" ry="9" fill="#0c0d14" opacity=".35"/>
+      <path d="M540 330c28-6 46-22 52-44 2 18-8 44-40 58z" fill="#0c0d14"/>
+      <path d="M582 296c4 10 2 20-6 30l-6-4c6-8 8-16 6-24z" fill="#fff"/>
+      <rect x="520" y="340" width="16" height="42" rx="7" fill="#0c0d14"/><rect x="540" y="338" width="16" height="40" rx="7" fill="#111226"/>
+      <rect x="520" y="370" width="16" height="12" rx="6" fill="#fff"/><rect x="540" y="366" width="16" height="12" rx="6" fill="#e8ecf8"/>
+      <ellipse cx="490" cy="332" rx="74" ry="32" fill="#0c0d14"/>
+      <path d="M440 320c10 24 40 34 74 30-20 12-56 10-74-4z" fill="#fff"/>
+      <path d="M470 310c20-10 50-12 80-2" stroke="#2a2c7a" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>
+      <rect x="430" y="340" width="16" height="44" rx="7" fill="#0c0d14"/><rect x="452" y="344" width="16" height="40" rx="7" fill="#111226"/>
+      <rect x="430" y="372" width="16" height="12" rx="6" fill="#fff"/><rect x="452" y="372" width="16" height="12" rx="6" fill="#e8ecf8"/>
+      <path d="M418 300c6-16 30-22 46-8l6 44c-18 6-44 2-54-14z" fill="#fff"/>
+      <circle cx="408" cy="296" r="30" fill="#0c0d14"/>
+      <path d="M402 268c-4 8-4 22 2 34h8c-4-12-4-24 0-34z" fill="#fff"/>
+      <ellipse cx="382" cy="306" rx="22" ry="12" fill="#fff"/>
+      <circle cx="363" cy="302" r="6" fill="#0c0d14"/>
+      <path d="M368 314c6 4 14 4 20 0" stroke="#0c0d14" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M414 270l18-16 6 24z" fill="#0c0d14"/><path d="M420 268l12-9 2 14z" fill="#2a2c7a"/>
+      <path d="M398 272l-4-20 16 10z" fill="#0c0d14"/>
+      <circle cx="394" cy="290" r="4.5" fill="#c9a845"/><circle cx="395" cy="289" r="1.6" fill="#0c0d14"/>
+      <path d="M380 228q20 -12 40 0" stroke="#c9a845" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>
+      <path d="M370 214q30 -20 60 0" stroke="#c9a845" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>
+    </svg>
+  </div>
+</section>
+
+<section class="band homenav" aria-labelledby="navh">
+  <div class="wrap">
+    <h2 id="navh">Where to next?</h2>
+    <div class="tiles" id="tiles"></div>
+  </div>
+</section>
+
+<section class="band pick" aria-label="Jump to a marketing type">
+  <div class="wrap">
+    <h3>What are you rounding up?</h3>
+    <div class="chips" id="hchips"></div>
+  </div>
+</section>
+
+<section class="band dash" aria-labelledby="dashh">
+  <div class="wrap">
+    <h2 id="dashh">Your round-up so far</h2>
+    <div class="stats" id="stats"></div>
+    <h3 style="margin:34px 0 14px;font-size:22px">Pick up where you left off</h3>
+    <div class="cont" id="cont"></div>
+  </div>
+</section>
+</div>
+
+<div class="view" data-view="paddock" hidden>
+<section class="band pick" aria-label="Choose a marketing type">
+  <div class="wrap">
+    <h3>What are you rounding up?</h3>
+    <div class="chips" id="chips"></div>
+  </div>
+</section>
+
+<section class="band" id="library">
+  <div class="wrap">
+    <div class="libhead">
+      <div>
+        <h2>The Paddock</h2>
+        <p class="muted" style="margin:8px 0 0">Every plan, strategy and template in the hub. Locked items show what you'd unlock on a higher tier.</p>
+      </div>
+      <span class="pill" id="count"></span>
+    </div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Fetch a topic, e.g. reviews, email, ads" aria-label="Search the library">
+      <select id="ftier" aria-label="Filter by tier"><option value="0">All tiers</option><option value="1">Pup</option><option value="2">Herder</option><option value="3">Top Dog</option></select>
+      <select id="fform" aria-label="Filter by format"><option value="">All formats</option></select>
+      <select id="facc" aria-label="Filter by access"><option value="">Locked and unlocked</option><option value="open">Unlocked for me</option><option value="locked">Locked</option></select>
+    </div>
+    <div id="grid"></div>
+    <div id="empty"><h3>No strays found</h3><p class="muted">Try another search or clear the filters.</p></div>
+  </div>
+</section>
+
+</div>
+
+<div class="view" data-view="training" hidden>
+<section class="band training" id="trainingpg">
+  <div class="wrap">
+    <div class="thead">
+      <div>
+        <h2>Sheepdog training school</h2>
+        <p class="muted" style="margin:10px 0 0;max-width:44em">Short, click-by-click courses on the everyday tools of marketing, in three sections: social media, design and Canva, and website and blogs. Every tier gets the courses it needs: Pup starts with the essentials, Herder adds ads, automation and blogging, and Top Dog adds tracking, analytics and team workflows.</p>
+      </div>
+      <span class="pill" id="ccount"></span>
+    </div>
+    <div id="cgrid"></div>
+  </div>
+</section>
+
+</div>
+
+<div class="view" data-view="guide" hidden>
+<section class="band planhead">
+  <div class="wrap">
+    <h2>Ask a Guide</h2>
+    <p style="margin:10px 0 0;max-width:46em;color:#d6dbf5">Stuck on your homepage words, a plan or a strategy? Send it to a Guide. A real person from the Sheepdog team reads your request, does the work for you and sends it back here.</p>
+  </div>
+</section>
+<section class="band guide">
+  <div class="wrap gg">
+    <form id="gform" class="gform" novalidate>
+      <h3>Send a request</h3>
+      <div id="gquota" class="gquota"></div>
+      <div id="gstate" class="gstate" role="status"></div>
+      <label for="gtype">What do you need help with?
+        <select id="gtype" required>
+          <option value="">Choose one</option>
+          <option>Rewrite my website homepage</option>
+          <option>Rewrite another web page</option>
+          <option>Build me a marketing plan</option>
+          <option>Create a social media strategy</option>
+          <option>Write an email campaign</option>
+          <option>Set up or review my ads</option>
+          <option>Something else</option>
+        </select></label>
+      <div class="two">
+        <label for="gbiz">Business name<input id="gbiz" maxlength="120" required></label>
+        <label for="glink">Link to the page or profile<input id="glink" type="url" maxlength="400" placeholder="https://"></label>
+      </div>
+      <label for="gwant">What do you want it to say or achieve?
+        <textarea id="gwant" rows="6" maxlength="4000" required placeholder="For example: we're a family-run plumber in Leeds. I want the homepage to say we answer within an hour, show our reviews, and get more people to call."></textarea></label>
+      <div class="two">
+        <label for="gaud">Who are your customers?<input id="gaud" maxlength="300" placeholder="e.g. homeowners within 15 miles"></label>
+        <label for="gtone">Tone of voice
+          <select id="gtone"><option>Friendly and down to earth</option><option>Professional and trustworthy</option><option>Bold and energetic</option><option>Calm and premium</option><option>Not sure, Guide's choice</option></select></label>
+      </div>
+      <div class="two">
+        <label for="gdue">When do you need it?
+          <select id="gdue"><option>No rush</option><option>Within a week</option><option>Within 2 working days</option></select></label>
+        <label for="gmail">Best email to reach you (optional)<input id="gmail" type="email" maxlength="200" autocomplete="email"></label>
+      </div>
+      <label for="gnotes">Anything else the Guide should know? (optional)<textarea id="gnotes" rows="3" maxlength="2000"></textarea></label>
+      <p class="muted" style="margin:0;font-size:14px">Your request, with your name, is seen only by you and the Sheepdog team.</p>
+      <button class="btn" type="submit" id="gsend">Send to a Guide</button>
+    </form>
+    <div class="gside">
+      <div class="how">
+        <h3>How it works</h3>
+        <ol><li><b>Tell us what you need.</b> Share the link and roughly what you want.</li><li><b>A Guide picks it up.</b> You'll see the status change below.</li><li><b>Get it back here.</b> Your rewritten page, plan or strategy appears in your requests.</li></ol>
+      </div>
+      <h3 style="margin:22px 0 10px">My requests</h3>
+      <div id="mine"><p class="muted">Loading your requests…</p></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="view" data-view="inbox" hidden>
+<section class="band planhead">
+  <div class="wrap">
+    <h2>Guide inbox</h2>
+    <p style="margin:10px 0 0;max-width:46em;color:#d6dbf5">Every request members send. Only the Admin account can open this page. Set the status and write your reply, and the member sees it in their requests.</p>
+  </div>
+</section>
+<section class="band guide">
+  <div class="wrap">
+    <div class="chips" id="ifilt" style="margin-bottom:18px"></div>
+    <div id="inbox"><p class="muted">Loading requests…</p></div>
+  </div>
+</section>
+</div>
+
+<div class="view" data-view="profile" hidden>
+<section class="band planhead">
+  <div class="wrap phead">
+    <span class="av big" id="pav">S</span>
+    <div><h2 id="pttl">Your profile</h2><p id="pmeta" style="margin:8px 0 0;color:#d6dbf5"></p></div>
+  </div>
+</section>
+<section class="band guide">
+  <div class="wrap gg">
+    <form id="prof" class="gform" novalidate>
+      <h3>Your details</h3>
+      <p class="muted" id="padminnote" hidden style="margin:0">This is the hub's single Admin account. Its details are fixed.</p>
+      <div class="two">
+        <label for="pfn">Your name<input id="pfn" maxlength="80" autocomplete="name"></label>
+        <label for="pfe">Email (used to sign in)<input id="pfe" type="email" disabled></label>
+      </div>
+      <div class="two">
+        <label for="pfb">Business name<input id="pfb" maxlength="120"></label>
+        <label for="pft">Type of business<select id="pft"></select></label>
+      </div>
+      <label for="pfw">Website<input id="pfw" type="url" maxlength="300" placeholder="https://"></label>
+      <p class="aerr" id="epf" role="status"></p>
+      <button class="btn" type="submit" id="pfsave">Save details</button>
+    </form>
+    <div class="gside">
+      <div class="how">
+        <h3>Your membership</h3>
+        <p style="margin:10px 0 4px;font:800 30px Archivo,sans-serif;color:#fff" id="ptier"></p>
+        <p style="margin:0;color:#d6dbf5" id="ptierd"></p>
+        <div class="pst" id="pstats"></div>
+        <a class="btn small" href="#tiers" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:14px" id="ptierbtn">Change tier</a>
+      </div>
+      <form id="pwf" class="gform" style="margin-top:18px" novalidate>
+        <h3>Change password</h3>
+        <label for="pw0">Current password<input id="pw0" type="password" autocomplete="current-password"></label>
+        <label for="pw1">New password<input id="pw1" type="password" autocomplete="new-password" minlength="8"></label>
+        <label for="pw2">Confirm new password<input id="pw2" type="password" autocomplete="new-password"></label>
+        <p class="aerr" id="epw" role="status"></p>
+        <button class="btn ghost small" type="submit">Update password</button>
+      </form>
+      <button class="btn ghost" type="button" id="signout" style="margin-top:18px;width:100%">Sign out</button>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="view" data-view="tiers" hidden>
+<section class="band tiers" id="pricing">
+  <div class="wrap">
+    <h2>Pick your place in the pack</h2>
+    <p style="color:#d6dbf5;max-width:40em;margin:10px 0 0">Each tier includes everything below it. Move up whenever your marketing needs a bigger flock.</p>
+    <div class="bill" role="radiogroup" aria-label="Billing period">
+      <button type="button" role="radio" data-bill="monthly">Monthly</button>
+      <button type="button" role="radio" data-bill="yearly">Yearly <span>2 months free</span></button>
+    </div>
+    <div class="tgrid" id="tgrid"></div>
+    <p class="note">Demo mode: choosing a tier here switches your access instantly, and no payment is taken yet. Yearly plans give you two months free.</p>
+  </div>
+</section>
+
+</div>
+
+<div class="view" data-view="plan" hidden>
+<section class="band planhead">
+  <div class="wrap">
+    <h2>Your herding plan</h2>
+    <p id="psum" style="margin:10px 0 0;max-width:46em;color:#d6dbf5"></p>
+  </div>
+</section>
+<section class="band planner" id="planner">
+  <div class="wrap pg">
+    <form class="form" id="pform" aria-label="Plan settings">
+      <h3>Plan settings</h3>
+      <label for="biz">Type of business<select id="biz"></select></label>
+      <label for="goal">Main goal<select id="goal"></select></label>
+      <label for="hours">Time each week
+        <select id="hours"><option value="2">About 2 hours</option><option value="5">About 5 hours</option><option value="10">10 hours or more</option></select></label>
+      <label for="budget">Monthly ad budget
+        <select id="budget"><option value="0">No ad budget</option><option value="250">About £250</option><option value="750">About £750</option><option value="2000">£2,000 or more</option></select></label>
+      <label for="len">Plan length
+        <select id="len"><option value="4">4 weeks</option><option value="8">8 weeks</option><option value="12">12 weeks</option></select></label>
+      <label for="start">Start date<input id="start" type="date"></label>
+      <p class="muted" style="margin:0;font-size:14px">Changing settings rebuilds the plan. Tasks you've ticked stay ticked.</p>
+    </form>
+    <div class="pout">
+      <div class="pov">
+        <div class="pbig"><b id="ppct">0%</b><span id="pdone"></span></div>
+        <div class="ptl"><div class="tlbar" id="tl"></div><div class="tlk" id="tlk"></div></div>
+      </div>
+      <div class="pcards">
+        <div class="pcard" id="pbud"></div>
+        <div class="pcard" id="pnote"></div>
+      </div>
+      <div class="pacts"><button class="btn ghost small" type="button" id="pcopy">Copy plan as text</button><button class="btn ghost small" type="button" id="pexp">Open all weeks</button></div>
+      <div id="weeks"></div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="view" data-view="kennel" hidden>
+<section class="band kennel" id="kennelpg">
+  <div class="wrap">
+    <h2>My kennel</h2>
+    <p class="muted" style="margin:10px 0 0">Resources you've saved, with your progress through each one.</p>
+    <div id="kgrid"></div>
+  </div>
+</section>
+
+</div>
+
+<footer class="band" style="padding-block:28px">
+  <div class="wrap">
+    <span>The Sheepdog Marketing Hub · MVP</span>
+    <span>Demo mode: accounts, tiers and progress are kept in this browser. Guide requests go to the Sheepdog team.</span>
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dtitle"><div id="dbody"></div></dialog>
+<dialog id="tdlg" aria-labelledby="ttitle"><div id="tbody"></div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const TIERS=[
+ null,
+ {n:'Pup',p:'29.99',tag:'Basic marketing for small businesses',for:'Sole traders and small teams getting social media and their website working.',f:['Starter training: Meta Business Suite setup and scheduling, Canva, photos and website basics','Social media starter plans and caption formulas','Website, homepage and Google profile checklists','Basic on-page SEO and review collection','Weekly posting rhythm and content pillars']},
+ {n:'Herder',p:'59.99',tag:'Advanced tactics and projects',for:'Businesses ready to run campaigns, ads and email that bring in leads.',f:['Everything in Pup','Herder training: inbox automation, insights, boosting, Ads Manager, Reels, blogs and Search Console','Ask a Guide: 2 done-for-you requests a month','Email sequences and lead magnet projects','Meta, Google and retargeting ad playbooks','SEO content clusters, video systems, referrals and partnerships']},
+ {n:'Top Dog',p:'139.99',tag:'Full-suite marketing support',for:'Growing companies that want the whole strategy, from brand to budget to measurement.',f:['Everything in Herder','Top Dog training: Meta Pixel tracking, Google Analytics 4, Canva Brand Kit and team workflows','Ask a Guide: 6 done-for-you requests a month','12-month strategy and budget allocation model','Brand positioning and customer research programmes','Launch campaigns, PR, automation and attribution']}
+];
+const CATS=['Social media','Website & SEO','Email','Paid ads','Local','Content','Brand & strategy','Analytics','Partnerships & PR','Growth'];
+const I=[
+{id:'social-30',t:'30-day social media starter plan',c:'Social media',f:'Plan',tier:1,m:'4 weeks',s:'A day-by-day month of posts that gets a quiet account active without burning you out.',st:['Week 1: introduce yourself — who you are, what you sell, who it\'s for. Post 3 times, one of them a photo of you or your team.','Week 2: show the work — behind the scenes, how a product is made or a service delivered. Post 3 times and reply to every comment within a day.','Week 3: prove it — share a customer result, a review screenshot or a before-and-after. Ask one question post to start conversation.','Week 4: invite action — a clear offer, booking link or reason to visit. Pin the best-performing post to your profile.','Every day: spend 10 minutes commenting on local businesses and customers\' posts. Engagement elsewhere grows your own reach.','End of month: note your three best posts by saves and comments, and plan next month around more of those.']},
+{id:'platforms',t:'Choose your two platforms',c:'Social media',f:'Strategy',tier:1,m:'45 min',s:'Stop trying to be everywhere. Pick the two channels where your customers already graze.',st:['List your three best customers. Write down where each spends time online — ask them if you don\'t know.','Match by business type: visual products lean Instagram and Pinterest; local services lean Facebook and Google; B2B leans LinkedIn; under-30 audiences lean TikTok.','Score each candidate from 1 to 5 on audience fit, the content you can realistically make, and time needed.','Pick the top two. Claim your name on the others and point them to your main profiles so they don\'t look abandoned.','Commit to 90 days on those two before judging results.']},
+{id:'pillars',t:'Content pillars worksheet',c:'Social media',f:'Template',tier:1,m:'30 min',s:'Four themes that make it easy to know what to post every week.',st:['Pillar 1 — Teach: tips your customers would pay to know. Write 5 ideas.','Pillar 2 — Show: the process, the place and the people behind the business. Write 5 ideas.','Pillar 3 — Prove: reviews, results, case stories, numbers. Write 5 ideas.','Pillar 4 — Sell: offers, new stock, booking reminders. Keep this to roughly one post in five.','Rotate the pillars in order so your feed stays balanced, and save this list where you plan posts.']},
+{id:'rhythm',t:'Weekly posting rhythm',c:'Social media',f:'Checklist',tier:1,m:'1 hr a week',s:'A one-hour weekly routine that keeps your accounts fed.',st:['Monday, 20 minutes: plan this week\'s 3 posts using your content pillars.','Monday, 20 minutes: take or gather photos and write captions in one sitting.','Monday, 10 minutes: schedule them in the platform\'s free scheduler.','Daily, 5 minutes: reply to comments and messages.','Friday, 5 minutes: note which post did best and why.']},
+{id:'ig-tune',t:'Instagram profile tune-up',c:'Social media',f:'Checklist',tier:1,m:'30 min',s:'Make your profile do the selling in the three seconds a visitor gives it.',st:['Use a clear logo or a friendly face as your profile picture, readable at small size.','Put what you do and where in the name field, e.g. "Mia\'s Bakery · Leeds" — it\'s searchable.','Bio: who you help, what you offer, one line of proof, and a call to action.','Add one link to a page with booking, shop and contact options.','Create 3–5 highlights: About, Services or Products, Reviews, FAQs, Offers.','Switch to a business or creator account to unlock insights and contact buttons.']},
+{id:'fb-local',t:'Facebook page for local business',c:'Social media',f:'Checklist',tier:1,m:'45 min',s:'Set up a page that locals can find, trust and message.',st:['Choose the most specific category and add your full address and service area.','Add opening hours, phone number, website and a booking or message button.','Upload a cover image that shows what you do, not just your logo.','Join 3–5 local community groups and follow their rules on promotion.','Turn on reviews and ask your five most loyal customers to leave one.','Post your first three items before inviting people to like the page.']},
+{id:'captions',t:'Caption formulas that get replies',c:'Social media',f:'Template',tier:1,m:'15 min',s:'Fill-in-the-gap captions for when your mind goes blank.',st:['Hook, story, ask: "The mistake I see most is ___. Last week a customer ___. Have you ever ___?"','Myth buster: "You don\'t need ___ to ___. Here\'s what actually works: ___."','This or that: "___ or ___? Tell us in the comments."','Behind the scenes: "Ever wondered how we ___? It starts with ___."','Offer: "This week only: ___. Message us ___ to book."','End every caption with one clear action — comment, save, share or book.']},
+{id:'homepage',t:'Homepage that converts',c:'Website & SEO',f:'Checklist',tier:1,m:'2 hrs',s:'The seven things your homepage needs before you spend a penny on traffic.',st:['A headline that says what you do and who it\'s for, visible without scrolling.','One primary button — Book, Buy, Call or Get a quote — repeated down the page.','Three short benefit blocks in customer language, not features.','Real proof: reviews, logos, star ratings or numbers you can stand behind.','Clear photos of your product, place or people, compressed so the page loads fast.','Contact details, opening hours and location in the footer.','Check it on your phone: tap every button and read every line.']},
+{id:'gbp',t:'Google Business Profile setup',c:'Local',f:'Checklist',tier:1,m:'1 hr',s:'Get found on Google Maps and local search — free, and often the best-value marketing a small business can do.',st:['Claim or create your profile and complete verification.','Choose the most specific primary category, and add 2–4 secondary ones.','Fill in every field: hours, services, products, attributes, service area.','Upload at least 10 real photos: outside, inside, team, work.','Post an update weekly — offers, news or tips. Posts keep the profile active.','Reply to every review, good or bad, within 48 hours.']},
+{id:'seo-basic',t:'Basic on-page SEO',c:'Website & SEO',f:'Checklist',tier:1,m:'2 hrs',s:'Help search engines understand your site, one page at a time.',st:['Give each page one main phrase a customer would type, e.g. "dog groomer in Bristol".','Put that phrase in the page title, the main heading and the first paragraph — naturally.','Write a meta description under about 155 characters that invites the click.','Use descriptive image filenames and alt text.','Link related pages to each other with clear link text.','Submit your sitemap in Google Search Console and check it for errors monthly.']},
+{id:'web-copy',t:'Website copy template',c:'Website & SEO',f:'Template',tier:1,m:'1–2 hrs',s:'A fill-in structure for your home, about and services pages.',st:['Home: "We help [customer] get [result] without [pain]." Then three benefits, proof and a call to action.','About: why you started, who\'s on the team, what you believe, and a photo.','Services: one section per service — who it\'s for, what\'s included, price or starting price, and a button.','FAQ: answer the eight questions customers ask most on the phone.','Contact: form, phone, email, map and what happens after they get in touch.']},
+{id:'reviews',t:'Review collection plan',c:'Local',f:'Plan',tier:1,m:'Ongoing',s:'A simple system that turns happy customers into public proof every week.',st:['Create a short review link from your Google Business Profile.','Ask at the moment of delight — when the job is done or the product arrives.','Send a follow-up message 2 days later with the link if they haven\'t reviewed.','Print the link as a QR code on receipts, cards or the counter.','Share your best reviews on social media and your homepage.','Never offer rewards for reviews — it breaks platform rules.']},
+{id:'welcome-seq',t:'Five-email welcome sequence',c:'Email',f:'Template',tier:2,m:'3 hrs',s:'An automated series that turns new subscribers into first-time buyers.',st:['Email 1, immediately: deliver what they signed up for and say what to expect.','Email 2, day 2: your story and why you do this — build trust.','Email 3, day 4: your most useful tip or guide, no selling.','Email 4, day 6: social proof — a customer story with a result.','Email 5, day 8: a clear offer with a deadline and one button.','Tag subscribers who click so later emails can match their interests.']},
+{id:'lead-magnet',t:'Lead magnet project',c:'Email',f:'Project',tier:2,m:'2 weeks',s:'Build a free resource people swap their email address for.',st:['Pick one painful, specific problem your buyers have before they buy.','Choose a quick-win format: checklist, calculator, mini guide, template or short video lesson.','Create it in a week — useful beats long.','Build a landing page with a headline, three bullet benefits and a short form.','Connect it to your welcome sequence.','Promote it in your bio, website header, posts and email signature. Track sign-up rate weekly.']},
+{id:'meta-ads',t:'First Meta ads campaign',c:'Paid ads',f:'Playbook',tier:2,m:'1 week setup',s:'A low-risk way to start paid social on Facebook and Instagram.',st:['Install the Meta pixel or conversions API and confirm events fire.','Set one objective — leads or sales — and one offer.','Start with a broad audience in your area and let the algorithm find buyers.','Make 3–5 creatives: a short video, a customer photo, a simple graphic with a clear offer.','Set a daily budget you\'re happy to lose while learning, and leave it alone for 7 days.','Judge on cost per lead or sale, then turn off the losers and make more like the winner.']},
+{id:'google-ads',t:'Google search ads playbook',c:'Paid ads',f:'Playbook',tier:2,m:'1 week setup',s:'Show up when people are actively searching for what you sell.',st:['Build a keyword list from what customers actually say, focused on buying intent.','Group keywords into tight ad groups, each with its own landing page.','Write ads that repeat the search phrase, state a benefit and include a call to action.','Add negative keywords like "free", "jobs" and "DIY" where they don\'t fit.','Track conversions — calls, forms and purchases — before scaling.','Review the search terms report weekly and prune waste.']},
+{id:'retarget',t:'Retargeting funnel',c:'Paid ads',f:'Strategy',tier:2,m:'2 weeks',s:'Bring back the visitors who looked but didn\'t buy.',st:['Build audiences: all site visitors (30 days), product or service viewers (14 days), and abandoned carts or forms (7 days).','Match the message to the stage: proof for visitors, benefits for viewers, a nudge or incentive for abandoners.','Cap frequency so people aren\'t chased by the same ad all week.','Exclude recent buyers.','Refresh creative every 3–4 weeks.']},
+{id:'clusters',t:'SEO content cluster strategy',c:'Content',f:'Strategy',tier:2,m:'1 quarter',s:'Own a topic in search by building a hub of connected articles.',st:['Pick one core topic your business should be known for.','Write a long, genuinely useful pillar page that covers it end to end.','List 8–12 subtopics customers search for, and write one focused article for each.','Link every article to the pillar and the pillar to every article.','Update the cluster each quarter with new questions and fresher examples.','Track rankings and enquiries from the cluster pages, not just traffic.']},
+{id:'short-video',t:'Short-form video system',c:'Social media',f:'Plan',tier:2,m:'Weekly',s:'Batch-produce Reels, TikToks and Shorts without a film crew.',st:['Pick 3 repeatable formats: a quick tip, a process clip and a customer question answered.','Script 10 hooks at once — the first 2 seconds decide everything.','Film in one 90-minute session with natural light and phone audio close to you.','Edit with captions on screen; most people watch muted.','Post the same video to all three platforms, adapting only the caption.','Review watch time and replays weekly and make more of what holds attention.']},
+{id:'micro-inf',t:'Micro-influencer partnerships',c:'Partnerships & PR',f:'Playbook',tier:2,m:'1 month',s:'Work with local and niche creators whose audiences trust them.',st:['Find creators with roughly 2,000–50,000 followers whose audience matches yours.','Check engagement quality: real comments, not just emoji.','Send a short, personal pitch with a clear offer — product, fee or affiliate cut.','Agree deliverables, dates, disclosure and usage rights in writing.','Give each creator a unique code or link so you can track results.','Repost their content and keep the best partners on a rolling arrangement.']},
+{id:'ab-test',t:'Landing page A/B testing',c:'Website & SEO',f:'Project',tier:2,m:'4–6 weeks',s:'Improve conversion with tests instead of opinions.',st:['Pick one page with steady traffic and one goal.','Write a hypothesis: "Changing X will increase Y because Z."','Test big things first — headline, offer, page layout — before button colours.','Run until each version has enough conversions to compare fairly; avoid stopping early.','Keep a test log of what you tried and what happened.','Roll out the winner and start the next test.']},
+{id:'referral',t:'Referral programme',c:'Growth',f:'Project',tier:2,m:'3 weeks',s:'Turn customers into a pack that brings in more customers.',st:['Choose a reward both sides value — a discount for the friend and credit for the referrer works well.','Make sharing one tap: a personal link or code.','Ask at the moments of highest satisfaction.','Announce it by email, at checkout and on receipts.','Track referrals per customer and thank top referrers personally.','Review the reward every quarter against the cost of winning customers elsewhere.']},
+{id:'local-event',t:'Local event marketing',c:'Local',f:'Project',tier:2,m:'6 weeks',s:'Run a workshop, open day or pop-up that brings the community to your door.',st:['Pick an event that shows off what you do — a demo, class or tasting.','Set a goal: sign-ups, sales or email addresses.','Partner with one complementary local business to share audiences.','Promote 3 weeks out with social posts, a Facebook event, posters and email.','Capture contacts at the event with a simple sign-up and a reason to join.','Follow up within 48 hours with photos, thanks and an offer.']},
+{id:'year-plan',t:'12-month marketing strategy',c:'Brand & strategy',f:'Plan',tier:3,m:'2 days',s:'A full-year roadmap that links business goals to channels, campaigns and budget.',st:['Set 2–3 business goals with numbers — revenue, customers, retention.','Work backwards: how many leads and conversions each goal needs.','Map your customer journey from awareness to repeat purchase and find the weakest stage.','Choose the channels that fix that stage, and drop the ones that don\'t.','Plan four quarterly campaigns around seasonal moments and launches.','Set a monthly review rhythm with 5 key numbers.','Assign an owner, budget and deadline to every initiative.']},
+{id:'positioning',t:'Brand positioning workshop',c:'Brand & strategy',f:'Playbook',tier:3,m:'Half day',s:'Define what makes you the obvious choice — and say it the same way everywhere.',st:['Describe your best-fit customer in detail: situation, frustrations, goals.','List the alternatives they consider, including doing nothing.','Find your difference: what you do that they value and competitors can\'t easily copy.','Write a positioning statement: "For [customer] who [need], we are the [category] that [difference], unlike [alternative]."','Turn it into a short brand voice guide: three words you are, three you\'re not.','Audit your website, profiles and sales materials against it.']},
+{id:'attribution',t:'Full-funnel measurement and attribution',c:'Analytics',f:'Strategy',tier:3,m:'2 weeks',s:'Know which marketing actually makes money.',st:['Define your funnel stages and one metric each — reach, visits, leads, sales, repeat sales.','Set up consistent UTM tagging for every link you share.','Track conversions in your analytics tool and connect them to your CRM or shop.','Compare first-touch and last-touch views of the same data to see which channels start and which close.','Ask "How did you hear about us?" on every form — self-reported data fills tracking gaps.','Build one monthly dashboard and review it with decisions, not just numbers.']},
+{id:'budget',t:'Marketing budget allocation model',c:'Brand & strategy',f:'Template',tier:3,m:'2 hrs',s:'Split spend between what works now and what will work next.',st:['Start from a total marketing budget as a share of revenue that suits your growth goals.','Use a 70/20/10 split: proven channels, promising channels, experiments.','Fix costs first — tools, people and agencies — then allocate the rest by channel.','Set a target cost per customer for each channel.','Reallocate monthly from channels above target to those below it.','Keep a reserve of about 10% for seasonal or unexpected opportunities.']},
+{id:'launch',t:'Product launch campaign',c:'Brand & strategy',f:'Playbook',tier:3,m:'8 weeks',s:'An eight-week run-up and launch for a new product, service or location.',st:['Weeks 8–6: define the audience, message and offer; build the waitlist page.','Weeks 6–4: tease the launch on social and email; line up partners and press.','Weeks 4–2: release previews, early reviews and behind-the-scenes content.','Week 1: final countdown, waitlist-only early access.','Launch day: email, social, ads and partner posts all go live together.','Weeks after: share results and stories, retarget non-buyers, run a post-launch review.']},
+{id:'automation',t:'CRM and lifecycle automation',c:'Email',f:'Project',tier:3,m:'1 month',s:'Automatic messages for every stage of the customer\'s life with you.',st:['Map the lifecycle: new lead, first purchase, repeat buyer, lapsed, VIP.','Choose one trigger and message per stage, such as a lead nurture, post-purchase tips or a win-back offer.','Clean and segment your contact list before turning anything on.','Build the flows in your email or CRM tool and test them with your own address.','Set up a lead-scoring rule so sales follow up on the hottest leads first.','Review open, click and revenue per flow monthly.']},
+{id:'pr',t:'PR and thought leadership plan',c:'Partnerships & PR',f:'Plan',tier:3,m:'1 quarter',s:'Earn coverage and authority that ads can\'t buy.',st:['Choose 2–3 topics you can speak about with real authority.','Build a list of 20 relevant journalists, podcasts and newsletters.','Create a press page with bios, photos, logos and story angles.','Pitch timely angles: data you\'ve gathered, a trend you see, a strong opinion.','Publish one substantial piece a month on LinkedIn or your blog.','Track mentions, links and enquiries that mention the coverage.']},
+{id:'qbr',t:'Quarterly marketing review',c:'Analytics',f:'Template',tier:3,m:'3 hrs',s:'A structured look back that decides what to do next quarter.',st:['Results: goals against actuals for your 5 key numbers.','Channels: spend, leads and cost per customer for each.','Wins: the three things that worked and why.','Misses: the three things that didn\'t, and what you learned.','Next quarter: stop, start and continue lists with owners.','Budget: reallocation based on the results above.']},
+{id:'research',t:'Customer research programme',c:'Brand & strategy',f:'Project',tier:3,m:'3 weeks',s:'Hear the exact words your customers use — then use them in your marketing.',st:['Interview 8–10 recent customers for 20 minutes each.','Ask what was happening when they started looking, what else they tried and what nearly stopped them.','Run a short survey to check the patterns across more customers.','Group the answers into jobs, pains and desired outcomes.','Pull out exact phrases to use in headlines, ads and sales pages.','Repeat yearly — customers and markets change.']}
+];
+const C=[
+{id:'mbs-setup',tier:1,sec:'social',t:'Getting set up in Meta Business Suite',s:'Connect your Facebook Page and Instagram account, add your team safely and find your way around.',l:[
+ {t:'Open Business Suite and connect your accounts',m:8,st:['Go to business.facebook.com on a computer, or install the Meta Business Suite app on your phone.','Sign in with the Facebook profile that is an admin of your business Page, then choose the Page from the menu at the top left.','Make sure your Instagram account is a professional (business or creator) account: in Instagram, open Settings, then Account type and tools.','In Business Suite, open Settings and choose to connect Instagram. Log in to Instagram when asked.','Check the top left now shows both your Page and your Instagram account.']},
+ {t:'Add team members safely',m:6,st:['Open Settings, then People (or Business assets, depending on your version).','Choose Add people and enter their email address.','Give the least access they need: content and messages for a social media helper, full control only for owners.','Turn on two-factor authentication for yourself and ask everyone with access to do the same.','Review who has access every few months and remove anyone who has left.']},
+ {t:'A tour of the home screen',m:6,st:['Home: a summary of recent posts, to-dos and messages.','Inbox: Messenger, Instagram messages and comments in one place.','Content and Planner: your published, scheduled and draft posts, plus a calendar view.','Insights: reach, engagement and audience numbers.','Ads: boosted posts and their results. Pin the ones you use most for quick access.']}]},
+{id:'mbs-schedule',tier:1,sec:'social',t:'Scheduling posts in Meta Business Suite',s:'Plan a week of Facebook and Instagram posts in one sitting, then let Business Suite publish them for you.',l:[
+ {t:'Create and schedule your first post',m:10,st:['Select Create post from Home, Content or Planner.','Under Post to, tick your Facebook Page, your Instagram account or both.','Add photos or a video. Instagram needs at least one image or video.','Write your caption. Use the platform switch to adjust the text for Facebook and Instagram separately if needed.','Open Scheduling options, choose Schedule, and pick a date and time.','Select Schedule. The post now appears in your Planner.']},
+ {t:'Use the Planner calendar',m:8,st:['Open Planner to see scheduled posts and stories by week or month.','Drag a post to a new day to reschedule it.','Look for the suggested active times, when your audience is most likely to be online.','Spot gaps in the week and fill them before they happen.','Use the filters to view Facebook and Instagram separately.']},
+ {t:'Schedule stories and reels',m:8,st:['Choose Create story, add your image or video, and pick Facebook, Instagram or both.','Open the scheduling options and set the date and time, then schedule it.','For a reel, choose Create reel, upload a vertical video, then add a caption and cover.','Set the reel to publish later using the scheduling option on the last step.','Check both in Planner. Stories still disappear 24 hours after they go live.']},
+ {t:'Batch a week of content in one hour',m:12,st:['Open your content pillars worksheet and pick the week\'s posts.','Gather every photo and video in one folder first.','Write all captions in one document, then paste them in one after another.','Schedule everything for your audience\'s active times.','Leave one slot free for something timely, like news or a customer story.']},
+ {t:'Edit, reschedule or delete a scheduled post',m:5,st:['Open Content, then the Scheduled tab, or select the post in Planner.','Use the three-dot menu to edit, reschedule, publish now or delete.','You can change the caption and time. To change media, delete the post and create it again.','After editing, check the post is still ticked for the right accounts.']}]},
+{id:'mbs-inbox',tier:2,sec:'social',t:'Managing your inbox and automated replies',s:'Answer Messenger, Instagram messages and comments from one place, with automations that reply while you work.',l:[
+ {t:'One inbox for every message',m:6,st:['Open Inbox to see Messenger, Instagram direct messages and comments from both platforms.','Use the tabs and filters to switch between messages and comments.','Mark conversations as done, or follow up so nothing slips.','Add labels such as New lead, Order or Complaint to sort conversations.']},
+ {t:'Set up an instant reply and an away message',m:8,st:['In Inbox, open Automations (the lightning icon or the settings menu).','Turn on an instant reply. Thank people, say when you usually reply and give a link to your FAQs or booking.','Create an away message for outside your opening hours.','Send yourself a test message from a personal account to check it works.']},
+ {t:'Frequently asked questions and saved replies',m:8,st:['Add frequently asked questions that people can tap when they start a chat, such as prices, opening hours or booking.','Write an automatic answer for each one.','Create saved replies for answers you type often, then insert them with one click.','Review your automations every month as offers and hours change.']}]},
+{id:'mbs-insights',tier:2,sec:'social',t:'Reading your Meta insights',s:'Understand which posts work, who your audience is and what to do next.',l:[
+ {t:'Reach, engagement and audience explained',m:8,st:['Reach is how many people saw your content. Impressions count repeat views too.','Engagement is likes, comments, shares and saves. Saves and shares are the strongest signals.','Open Insights, then Audience, to see age, gender and top locations.','Check these match the customers you actually want.']},
+ {t:'Find your best posts',m:8,st:['Open the Content view in Insights and set a date range of the last 90 days.','Sort by reach, then by engagement.','Note what the top five posts have in common: format, topic, time posted.','Make more posts like those, and fewer like the bottom five.']},
+ {t:'Your 15-minute monthly review',m:15,st:['Write down this month\'s followers, reach and engagement next to last month\'s.','List the three best posts and why you think they worked.','Count messages or enquiries that came from social.','Choose one thing to try next month, and put it in your Planner now.']}]},
+{id:'boost',tier:2,sec:'social',t:'Boosting a post the right way',s:'Know when to boost, set it up without wasting money and judge whether it worked.',l:[
+ {t:'Boost or Ads Manager?',m:5,st:['Boosting promotes an existing post with a few simple settings. It\'s good for quick reach and engagement.','Ads Manager gives full control of objectives, audiences, placements and testing. It\'s better for leads and sales.','Rule of thumb: boost proven posts, and use Ads Manager for campaigns.']},
+ {t:'Boost a post step by step',m:10,st:['Pick a post that is already doing well with no money behind it.','Select Boost post, or Boost on the post in Business Suite.','Choose a goal, such as more messages, website visitors or engagement.','Set the audience: start with your local area and broad interests.','Set a small daily budget and a duration of 5 to 7 days.','Check the preview on Facebook and Instagram, add payment and select Boost.']},
+ {t:'Judge the results',m:6,st:['Look at the cost per result, not just reach.','Compare with what a customer is worth to you.','If it worked, boost similar posts. If not, change the post or audience before spending more.']}]},
+{id:'gbp-posts',tier:1,sec:'web',t:'Google Business Profile: posts, photos and products',s:'Keep your Google listing fresh so it keeps showing up in local searches.',l:[
+ {t:'Post updates, offers and events',m:8,st:['Search Google for your business name while signed in, or open the Google Maps app.','Choose Add update, Add offer or Add event.','Add a photo, a short message and a button like Book, Call or Learn more.','Post weekly. Offers and events show dates, which helps them stand out.']},
+ {t:'Add photos and products',m:8,st:['Upload fresh photos monthly: outside, inside, team and work.','Add your products or services with prices and descriptions.','Answer the questions people ask on your profile, and add common ones yourself.']}]},
+{id:'canva',tier:1,sec:'design',t:'Designing posts in Canva',s:'Make on-brand, scroll-stopping graphics in minutes, then schedule them in Business Suite.',l:[
+ {t:'Set up your brand basics',m:8,st:['Create a free Canva account at canva.com.','Save your logo, two or three brand colours and two fonts. Canva Pro has a Brand Kit for this, and on the free plan a saved design works too.','Build one design that holds all of these, and copy it each time you start.']},
+ {t:'Use the right sizes',m:6,st:['Instagram and Facebook feed: 1080 × 1350 px (portrait) or 1080 × 1080 px (square).','Stories and reels: 1080 × 1920 px. Keep text away from the top and bottom edges.','Facebook cover: start from Canva\'s Facebook cover template.']},
+ {t:'Make five templates you\'ll reuse',m:15,st:['Make one template for each content pillar: tip, behind the scenes, review, offer, plus one for announcements.','Keep text short and large enough to read on a phone.','Download as PNG for graphics or MP4 for animations.','Upload straight into your Business Suite scheduled posts.']}]},
+{id:'photos',tier:1,sec:'design',t:'Phone photography for your business',s:'Take clear, bright photos of your products, place and work with only the phone in your pocket.',l:[
+ {t:'Light is everything',m:8,st:['Shoot near a window in daylight, with your back to the light source not facing it.','Turn off the flash and overhead lights to avoid yellow tints and harsh shadows.','Use a white card or sheet of paper opposite the window to bounce light into shadows.','Avoid direct midday sun outdoors. Shade or cloudy days give softer light.']},
+ {t:'Framing and backgrounds',m:8,st:['Clean the lens first. A smudge makes every photo look soft.','Use a plain background: a wall, a table top or a sheet of card.','Turn on the grid lines in your camera settings and place the subject on a third.','Take the same shot three ways: straight on, from above and close up on a detail.']},
+ {t:'Quick edits and consistency',m:8,st:['Use your phone\'s built-in editor: brighten slightly, straighten and crop.','Keep edits the same across photos so your feed looks consistent.','Save your favourites into one album ready for Canva and Business Suite.']}]},
+{id:'web-edit',tier:1,sec:'web',t:'Updating your website pages',s:'Make safe everyday changes to a Wix, Squarespace or WordPress site without calling a developer.',l:[
+ {t:'Find the editor and make a safe change',m:10,st:['Log in to your website platform and open the site editor or the page list.','Before a big change, duplicate the page or check that your platform keeps a version history.','Change text by clicking into it, then preview on desktop and mobile.','Publish or update. Changes are not live until you do.']},
+ {t:'Add a new page and menu link',m:10,st:['Add a page from the pages panel and give it a clear name, e.g. Services or Book now.','Set the page address (URL) to short, plain words.','Add the page to your main menu, or hide it if it\'s only for ads or links.','Check every button and link on the new page works.']},
+ {t:'Images that load fast',m:8,st:['Resize photos to about 2000 px wide at most before uploading.','Compress them with a free tool such as TinyPNG or Squoosh.','Name image files in plain words and add alt text describing the picture.','Test your page speed with Google PageSpeed Insights and fix the biggest images first.']}]},
+{id:'blog',tier:2,sec:'web',t:'Writing your first blog post',s:'Turn customer questions into posts that get found in search and bring people to your site.',l:[
+ {t:'Pick a topic people search for',m:8,st:['List ten questions customers ask you before they buy.','Type each one into Google and look at the People also ask box and suggestions at the bottom.','Pick a question you can answer better than the current top results.']},
+ {t:'Structure the post',m:12,st:['Title: include the question or phrase people search, in plain words.','Opening: answer the question in the first two or three sentences.','Body: three to five subheadings, short paragraphs and an example or photo for each.','Close with one clear next step: book, buy, call or read a related post.']},
+ {t:'Publish and share it',m:8,st:['Write a meta description of about 155 characters that makes people want to click.','Link to the post from a related service page, and link back.','Share it on social media with a short tip from the post, not just the link.','Send it to your email list and add it to your Search Console check next month.']}]},
+{id:'search-console',tier:2,sec:'web',t:'Google Search Console basics',s:'See how people find your website on Google, and spot problems before they cost you visitors.',l:[
+ {t:'Add and verify your website',m:10,st:['Go to search.google.com/search-console and sign in with your business Google account.','Add your website as a domain property if you can edit your DNS, or as a URL prefix if not.','Follow the verification steps. Most website platforms have a simple option in their settings.']},
+ {t:'Submit your sitemap',m:6,st:['Find your sitemap address. It is usually yourwebsite.com/sitemap.xml.','In Search Console, open Sitemaps, paste the address and submit.','Come back in a few days to check it says Success.']},
+ {t:'Read the performance report',m:10,st:['Open Performance to see clicks, impressions, click-through rate and position.','Look at Queries to see the words people searched before finding you.','Find pages with lots of impressions but few clicks, and improve their titles and descriptions.','Check the Pages report monthly for any errors stopping pages appearing in Google.']}]},
+{id:'ads-manager',tier:2,sec:'social',t:'Your first campaign in Meta Ads Manager',s:'Go beyond boosting: build a proper campaign with a clear objective, audience, budget and ads.',l:[
+ {t:'How campaigns are built',m:6,st:['Open Ads Manager from the Ads area of Business Suite, or go to adsmanager.facebook.com.','Every campaign has three layers: the campaign (your objective), the ad set (audience, budget, placements and schedule) and the ad (what people see).','Name each layer clearly, e.g. "Leads · Spring offer · Local 25–55", so results are easy to read later.']},
+ {t:'Set up the campaign',m:10,st:['Select Create and choose an objective. Use Leads or Sales if you want enquiries or purchases, not Engagement.','Decide where the budget sits. Campaign-level budget lets Meta share spend across ad sets.','Set a daily budget you can afford to run for at least a week without changes.']},
+ {t:'Build the ad set and the ad',m:12,st:['Set your location and age range, and start with a broad audience. Meta\'s automatic audience options usually find buyers well.','Leave placements on automatic unless you have a reason not to.','In the ad, choose a format, upload two or three images or videos, and write the primary text, headline and call-to-action button.','Add the destination: your website page, instant form or Messenger.','Check every preview, then publish. Ads are reviewed before they go live, usually within a day.']},
+ {t:'Read the results',m:8,st:['Customise the columns to show results, cost per result, click-through rate and frequency.','Leave a new campaign alone for its first few days while Meta learns who responds.','Turn off ads with a high cost per result, and make new versions of the winner.']}]},
+{id:'reels-canva',tier:2,sec:'design',t:'Making Reels and short videos in Canva',s:'Edit vertical videos with captions and music in Canva, ready to schedule as Reels.',l:[
+ {t:'Start from the right template',m:6,st:['In Canva, search for a Reel or TikTok video template sized 1080 × 1920.','Pick one with a layout you like and replace the placeholder clips with your own.','Keep the first two seconds bold: a big text hook or the most interesting moment.']},
+ {t:'Edit clips, captions and music',m:12,st:['Upload clips from your phone and drag them onto the timeline.','Trim each clip to the strongest part. Most Reels work best between 7 and 30 seconds.','Add text captions, as most people watch without sound.','Add music from Canva\'s library and check it is cleared for business use under your plan.']},
+ {t:'Export and schedule',m:6,st:['Download as MP4 in the highest quality.','In Business Suite, choose Create reel, upload the video and write a caption.','Pick a cover image and schedule it for your audience\'s active times.']}]},
+{id:'pixel',tier:3,sec:'social',t:'Meta Pixel and conversion tracking',s:'Measure the leads and sales your Facebook and Instagram ads actually bring in, and help Meta find more of them.',l:[
+ {t:'What the pixel and Conversions API do',m:6,st:['The Meta Pixel is a small piece of code on your website that reports actions like page views, leads and purchases back to Meta.','The Conversions API sends the same events from your server, which fills gaps caused by browsers and ad blockers.','Together they let Ads Manager show real results and optimise for buyers, not clicks.']},
+ {t:'Install it on your website',m:15,st:['Open Events Manager from Business Suite and create a dataset (pixel) for your website.','Use a partner integration if your site is on Shopify, WordPress, Wix or Squarespace. It is the simplest route.','Otherwise, add the base code to every page, or ask your developer to do it.','Show a cookie consent banner where the law requires one, and connect it to the pixel.']},
+ {t:'Set up and test events',m:12,st:['Choose standard events that match your goals: Lead, Contact, Schedule or Purchase.','Use the Test events tab in Events Manager, then complete the action on your site yourself.','Check each event arrives with the right values, such as the purchase amount.']},
+ {t:'Use the data in your ads',m:8,st:['Verify your website domain in your business settings.','In Ads Manager, optimise campaigns for your key event, such as Lead or Purchase.','Build audiences from site visitors for retargeting, and exclude recent buyers.']}]},
+{id:'brand-kit',tier:3,sec:'design',t:'Canva Brand Kit and team workflow',s:'Keep every design on-brand across a whole team, with locked templates, folders and approvals.',l:[
+ {t:'Build your Brand Kit',m:10,st:['Brand Kit needs a paid Canva plan such as Pro or Teams.','Add your logos, brand colours with their hex codes, and heading and body fonts.','Add approved photos and graphics so the team always uses the right ones.']},
+ {t:'Create locked brand templates',m:12,st:['Design a master template for each regular post type.','Lock logos, colours and layout elements so team members can only change text and images.','Publish them as brand templates and organise them into clearly named folders.']},
+ {t:'Team roles and approvals',m:10,st:['Invite team members and give each the right role.','Ask designers to request approval before anything goes out, and comment directly on designs.','Use Canva\'s content planner, or export to Business Suite, to schedule approved designs.']}]},
+{id:'ga4',tier:3,sec:'web',t:'Google Analytics 4 essentials',s:'Set up GA4 properly, track the actions that matter and read the reports that drive decisions.',l:[
+ {t:'Create your property and install the tag',m:12,st:['Go to analytics.google.com and create an account and a GA4 property for your business.','Add a web data stream for your website address.','Install the Google tag through your website platform\'s built-in setting, or with Google Tag Manager.','Use the Realtime report while you browse your own site to confirm it works.']},
+ {t:'Track key events',m:10,st:['Decide what counts as success: form sent, booking made, call clicked or purchase.','Make sure each action sends an event, and mark the important ones as key events in Admin.','Add UTM tags to links in emails, social posts and ads so traffic is labelled correctly.']},
+ {t:'Read the reports that matter',m:12,st:['Acquisition, then Traffic acquisition: which channels bring visitors and key events.','Engagement, then Pages and screens: which pages people read and where they leave.','Compare to the previous period to see what changed.','Write down one action each month based on what you find.']},
+ {t:'Connect your other Google tools',m:6,st:['Link Search Console to see search terms beside site behaviour.','Link Google Ads so key events can be used for bidding.','Share access with your team or agency using the right permission level.']}]}
+];
+const SECS=[
+ {id:'social',n:'Social media',s:'Meta Business Suite from setup to scheduling, messages, insights and boosting.'},
+ {id:'design',n:'Design and Canva',s:'Make posts and photos that look professional and on-brand.'},
+ {id:'web',n:'Website and blogs',s:'Update your site, write blog posts and get found on Google.'}
+];
+const CT=2;
+const FORMS=[...new Set(I.map(x=>x.f))].sort();
+const BIZ=[
+ {id:'local',n:'Local service (trades, salons, clinics)',tips:['Lead with your service area and how fast you respond. It matters most to local buyers.','Before-and-after photos and stories from named neighbourhoods build trust quickly.','Ask happy customers to mention the service and their area in reviews.']},
+ {id:'shop',n:'Shop or retail',tips:['Show your shopfront, opening hours and parking. Make the visit easy.','Feature new stock and staff picks to give people a reason to drop in.','Reward repeat visits with a loyalty card or a members\' evening.']},
+ {id:'online',n:'Online store',tips:['Make sure every product page has clear photos, prices and delivery details.','Short videos of products in use usually beat static photos.','Abandoned-cart emails and retargeting are usually the fastest to pay back.']},
+ {id:'b2b',n:'B2B or professional services',tips:['Focus on LinkedIn and your website. Buyers research long before they call.','Case studies with real numbers do much of the selling for you.','Follow up every lead personally. B2B deals are won in the conversation.']},
+ {id:'hosp',n:'Hospitality (cafés, restaurants, stays)',tips:['Keep menus, booking links and hours identical on Google, social media and your site.','Food, rooms and atmosphere sell themselves in short videos.','Encourage reviews on Google and travel sites, and reply to every one.']}
+];
+const GOALS=[
+ {id:'local',n:'Get found locally',bud:[['Google search ads',50],['Meta local ads',30],['Print, events and sponsorship',20]],
+  rt:['Reply to every new review','Post one Google Business Profile update','Post twice on Facebook'],
+  ph:[{n:'Get your listings right',k:['Google Business Profile fully complete','10 or more reviews','Homepage loads fast on a phone'],t:[
+   {t:'Complete every field of your Google Business Profile',h:2,r:'gbp'},{t:'Upload 10 real photos and add your services',h:1,c:'gbp-posts'},{t:'Make your name, address and phone match on every site',h:1},{t:'Fix your homepage headline, call button and opening hours',h:2,r:'homepage'},{t:'Set up a review link and ask your 10 happiest customers',h:1,r:'reviews'},{t:'Set up your Facebook page for local customers',h:1,r:'fb-local'}]},
+  {n:'Show up every week',k:['A Google update every week','Profile views and direction requests up on last month','5 new reviews'],t:[
+   {t:'Write a page for each main service and area you cover',h:3,r:'seo-basic'},{t:'Join and contribute to 3 local community groups',h:1},{t:'Get listed on 5 local directories and your trade body',h:1.5},{t:'Agree a joint offer with a neighbouring business',h:1.5},{t:'Test search ads for your top service',h:2,r:'google-ads',paid:1}]},
+  {n:'Turn locals into regulars',k:['Enquiries from Google up 25% on your start','One local event or partnership run','Referral reward live'],t:[
+   {t:'Plan a local event, open day or workshop',h:3,r:'local-event'},{t:'Launch a simple referral reward',h:2,r:'referral'},{t:'Retarget website visitors in your area',h:1.5,r:'retarget',paid:1},{t:'Check Search Console for local search terms',h:1,c:'search-console'},{t:'Write a local guide blog post',h:2,c:'blog'},{t:'Compare this month\'s numbers with your starting point',h:1}]}]},
+ {id:'social',n:'Grow my social following',bud:[['Boosted posts and Meta ads',60],['Creator partnerships',30],['Design and video tools',10]],
+  rt:['Reply to comments and messages','Spend 10 minutes a day engaging with other accounts','Schedule next week\'s posts'],
+  ph:[{n:'Set up to grow',k:['Profiles complete on two platforms','Content pillars written','First 9 posts scheduled'],t:[
+   {t:'Choose your two platforms',h:1,r:'platforms'},{t:'Tune up your Instagram profile',h:1,r:'ig-tune'},{t:'Connect Facebook and Instagram in Meta Business Suite',h:1,c:'mbs-setup'},{t:'Write your four content pillars',h:1,r:'pillars'},{t:'Make five reusable Canva templates',h:2,c:'canva'},{t:'Take a batch of 30 photos in good light',h:1.5,c:'photos'}]},
+  {n:'Post with rhythm',k:['3 posts a week, every week','Saves and shares up on last month','Every message answered within a day'],t:[
+   {t:'Schedule a week of posts in one sitting',h:1.5,c:'mbs-schedule'},{t:'Follow the 30-day starter plan',h:2,r:'social-30'},{t:'Rewrite your captions with hooks and calls to action',h:0.5,r:'captions'},{t:'Set up instant replies and saved answers',h:1,c:'mbs-inbox'},{t:'Film and post your first three short videos',h:3,r:'short-video'},{t:'Edit a Reel in Canva',h:1.5,c:'reels-canva'}]},
+  {n:'Widen your reach',k:['Followers up 15% on your start','One creator partnership live','Your best post formats identified'],t:[
+   {t:'Find your best posts in Insights',h:1,c:'mbs-insights'},{t:'Partner with two micro-influencers',h:3,r:'micro-inf'},{t:'Boost your best-performing post',h:1,c:'boost',paid:1},{t:'Run a collaboration post with a local business',h:2},{t:'Plan next month around your top three formats',h:1}]}]},
+ {id:'leads',n:'Generate more leads',bud:[['Google search ads',45],['Meta lead ads',35],['Retargeting',20]],
+  rt:['Follow up every new lead within 24 hours','Check sign-ups and cost per lead','Share your lead magnet once on social media'],
+  ph:[{n:'Build the capture',k:['Homepage has one clear call to action','Lead magnet live','Key events tracked'],t:[
+   {t:'Rewrite your homepage around one call to action',h:2,r:'homepage'},{t:'Use the website copy template on your key pages',h:2,r:'web-copy'},{t:'Create a lead magnet and landing page',h:4,r:'lead-magnet'},{t:'Write your welcome email sequence',h:3,r:'welcome-seq'},{t:'Set up Google Analytics 4 key events',h:2,c:'ga4'}]},
+  {n:'Drive traffic',k:['Steady weekly sign-ups','Cost per lead known for each channel','Two blog posts published'],t:[
+   {t:'Promote your lead magnet in your bio, posts and email signature',h:1},{t:'Write a blog post that answers a buying question',h:3,c:'blog'},{t:'Launch a Meta leads campaign',h:2,r:'meta-ads',paid:1},{t:'Launch search ads on buying-intent keywords',h:2,r:'google-ads',paid:1},{t:'Install the Meta Pixel to track leads',h:2,c:'pixel'}]},
+  {n:'Convert and improve',k:['Landing page conversion rate up','Retargeting live','Lead-to-customer rate tracked'],t:[
+   {t:'Run an A/B test on your landing page',h:2,r:'ab-test'},{t:'Retarget visitors who didn\'t sign up',h:1.5,r:'retarget',paid:1},{t:'Automate follow-ups and lead scoring',h:3,r:'automation'},{t:'Move budget to the channel with the lowest cost per lead',h:1,r:'budget'}]}]},
+ {id:'launch',n:'Launch something new',bud:[['Launch ads on Meta',45],['Search ads',25],['Creators and PR',30]],
+  rt:['Update your waitlist on progress','Post one teaser or story','Check sign-ups against your target'],
+  ph:[{n:'Research and position',k:['8 customer interviews done','Positioning statement agreed','Waitlist page live'],t:[
+   {t:'Interview 8 customers',h:4,r:'research'},{t:'Run a positioning workshop',h:3,r:'positioning'},{t:'Build a waitlist page with an early-access offer',h:3,r:'lead-magnet'},{t:'Map out your launch timeline',h:2,r:'launch'}]},
+  {n:'Build anticipation',k:['Waitlist growing every week','Teasers posted 3 times a week','Press and partners lined up'],t:[
+   {t:'Post teasers and behind-the-scenes content',h:2,r:'social-30'},{t:'Make a short teaser video',h:2,c:'reels-canva'},{t:'Line up creators to post on launch day',h:3,r:'micro-inf'},{t:'Pitch 10 journalists, podcasts or newsletters',h:3,r:'pr'},{t:'Write the launch email sequence',h:2,r:'welcome-seq'}]},
+  {n:'Launch and follow through',k:['Launch-day target hit','Retargeting running','Post-launch review done'],t:[
+   {t:'Go live on every channel on the same day',h:3,r:'launch'},{t:'Run launch ads to your waitlist and similar audiences',h:2,r:'meta-ads',paid:1},{t:'Retarget people who viewed but didn\'t buy',h:1.5,r:'retarget',paid:1},{t:'Share early reviews and customer stories',h:1,r:'reviews'},{t:'Run a post-launch review',h:2,r:'qbr'}]}]},
+ {id:'full',n:'Build a full marketing strategy',bud:[['Proven channels',70],['Promising channels',20],['Experiments',10]],
+  rt:['Check your five key numbers','Hold a 30-minute marketing catch-up','Write down what you learned this week'],
+  ph:[{n:'Understand',k:['Customer research done','Positioning agreed','Starting numbers recorded'],t:[
+   {t:'Run customer research',h:4,r:'research'},{t:'Hold a brand positioning workshop',h:3,r:'positioning'},{t:'Set up measurement and record your starting numbers',h:3,r:'attribution'},{t:'Install Google Analytics 4 and key events',h:2,c:'ga4'}]},
+  {n:'Plan',k:['12-month plan written','Budget allocated','Quarterly campaigns chosen'],t:[
+   {t:'Write your 12-month strategy',h:4,r:'year-plan'},{t:'Build your budget allocation',h:2,r:'budget'},{t:'Plan an SEO content cluster',h:3,r:'clusters'},{t:'Map your lifecycle automation',h:3,r:'automation'}]},
+  {n:'Run and review',k:['First campaign live','Monthly dashboard reviewed','Quarterly review booked'],t:[
+   {t:'Launch your first quarterly campaign',h:3,r:'launch'},{t:'Install the Meta Pixel and connect ad tracking',h:2,c:'pixel'},{t:'Set up a Canva Brand Kit for the team',h:2,c:'brand-kit'},{t:'Start PR and thought leadership',h:2,r:'pr'},{t:'Run your first quarterly review',h:3,r:'qbr'}]}]}
+];
+let K='sheepdog-hub-v1';
+const DEF=()=>({tier:1,billing:'monthly',saved:[],done:{},cat:'',goal:'local',hours:'5',biz:'local',budget:'250',len:'8',start:'',pdone:{},les:{},secs:{social:true}});
+let S=DEF();
+const $=id=>document.getElementById(id);
+const byId=Object.fromEntries(I.map(x=>[x.id,x]));
+const cById=Object.fromEntries(C.map(x=>[x.id,x]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{if(!ME)return;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const open=x=>x.tier<=S.tier;
+const pct=x=>Math.round(((S.done[x.id]||[]).length/x.st.length)*100);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
+
+const card=x=>`<button class="card ${open(x)?'':'locked'}" type="button" data-id="${x.id}">
+ <div class="top"><span class="tier t${x.tier}">${TIERS[x.tier].n}</span><span class="pill">${x.f}</span></div>
+ <h3>${esc(x.t)}</h3><p>${esc(x.s)}</p>
+ ${open(x)&&pct(x)?`<div class="prog" aria-label="${pct(x)}% done"><i style="width:${pct(x)}%"></i></div>`:''}
+ <div class="foot"><span>${x.c}</span><span>${x.m}${S.saved.includes(x.id)?' · saved':''}</span></div></button>`;
+
+function chips(){
+ $('hchips').innerHTML=CATS.map(c=>`<button class="chip" type="button" data-c="${c}">${c}</button>`).join('');
+ $('chips').innerHTML=['',...CATS].map(c=>`<button class="chip" type="button" data-c="${c}" aria-pressed="${S.cat===c}">${c||'Everything'}</button>`).join('');
+}
+function lib(){
+ const q=$('q').value.trim().toLowerCase(),ft=+$('ftier').value,ff=$('fform').value,fa=$('facc').value;
+ const r=I.filter(x=>(!S.cat||x.c===S.cat)&&(!ft||x.tier===ft)&&(!ff||x.f===ff)&&(!fa||(fa==='open')===open(x))&&(!q||(x.t+' '+x.s+' '+x.c+' '+x.st.join(' ')).toLowerCase().includes(q)))
+  .sort((a,b)=>(open(b)-open(a))||a.tier-b.tier);
+ $('grid').innerHTML=r.map(card).join('');
+ $('empty').style.display=r.length?'none':'block';
+ const u=r.filter(open).length;
+ $('count').textContent=`${r.length} resources · ${u} unlocked`;
+}
+function tiers(){
+ document.querySelectorAll('[data-bill]').forEach(b=>b.setAttribute('aria-checked',b.dataset.bill===(S.billing||'monthly')));
+ $('tgrid').innerHTML=[1,2,3].map(n=>{const t=TIERS[n],c=I.filter(x=>x.tier<=n).length,cur=S.tier===n;
+  return `<div class="tc ${n===2?'best':''}"><div class="meter" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>
+  <h3 style="font-size:24px">${t.n}</h3><div class="price">£${price(n)}<small> a ${yr()?'year':'month'}</small></div>${yr()?`<p style="margin:-8px 0 0;color:var(--gold);font-weight:600;font-size:15px">Save £${save2(n)} · 2 months free</p>`:`<p style="margin:-8px 0 0;color:#a9aec8;font-size:15px">or £${price(n,1)} a year</p>`}
+  <p style="margin:0;color:#fff;font-weight:600">${t.tag}</p><p style="margin:0;color:#a9aec8;font-size:15px">${t.for}</p>
+  <ul>${t.f.map(f=>`<li>${f}</li>`).join('')}</ul><p style="margin:0;font-size:15px"><b style="color:var(--gold)">${c}</b> resources unlocked</p>
+  <button class="btn ${cur?'ghost':''}" type="button" data-tier="${n}" ${cur?'disabled':''}>${cur?'Your current tier':(n>S.tier?'Move up to '+t.n:'Switch to '+t.n)}</button></div>`}).join('');
+}
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dparse=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const fmt=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const lastMonday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)-7);return d};
+const SPLIT={4:[1,2,1],8:[2,3,3],12:[4,4,4]};
+function buildPlan(){
+ const g=GOALS.find(x=>x.id===S.goal)||GOALS[0],cap=+S.hours,len=+S.len||8,bud=+S.budget,sp=SPLIT[len]||SPLIT[8];
+ const nr=cap<=2?1:cap<=5?2:3,start=dparse(S.start)||lastMonday();
+ const weeks=[];let w=0;
+ g.ph.forEach((ph,p)=>{
+  const q=ph.t.map((t,i)=>({...t,key:`${g.id}:${p}-${i}`})).filter(t=>bud||!t.paid);
+  for(let k=0;k<sp[p];k++,w++){
+   const d0=new Date(start);d0.setDate(d0.getDate()+w*7);const d1=new Date(d0);d1.setDate(d1.getDate()+6);
+   const tasks=g.rt.slice(0,nr).map((t,i)=>({t,h:0.5,key:`${g.id}:r${i}-${w}`,rt:1}));
+   let used=nr*0.5,main=0;
+   while(q.length&&(used+q[0].h<=cap||!main)){const t=q.shift();used+=t.h;main++;tasks.push(t)}
+   if(k===sp[p]-1)q.splice(0).forEach(t=>tasks.push({...t,extra:1}));
+   if(!main&&!tasks.some(t=>t.extra))tasks.push({t:'Catch up on anything unfinished, then repeat your best task from this phase',h:1,key:`${g.id}:c-${w}`});
+   weeks.push({n:w+1,p,d0,d1,tasks});
+  }});
+ const today=new Date();today.setHours(0,0,0,0);
+ const cur=Math.floor((today-start)/864e5/7);
+ return {g,weeks,sp,start,cur,bud,biz:BIZ.find(b=>b.id===S.biz)||BIZ[0]};
+}
+const isDone=k=>!!S.pdone[k];
+function planStats(P){const all=P.weeks.flatMap(w=>w.tasks);const d=all.filter(t=>isDone(t.key)).length;return {all,d,p:all.length?Math.round(d/all.length*100):0}}
+function taskRes(t){
+ if(t.r){const x=byId[t.r];return open(x)?`<button class="go" type="button" data-id="${x.id}">Open: ${esc(x.t)}</button>`:`<button class="go lk" type="button" data-id="${x.id}">Unlocks with ${TIERS[x.tier].n}</button>`}
+ if(t.c){const x=cById[t.c];return x.tier<=S.tier?`<button class="go" type="button" data-course="${x.id}">Course: ${esc(x.t)}</button>`:`<button class="go lk" type="button" data-up="${x.tier}">Course with ${TIERS[x.tier].n}</button>`}
+ return '';
+}
+let expandAll=false;
+function planner(){
+ $('goal').innerHTML=GOALS.map(g=>`<option value="${g.id}">${g.n}</option>`).join('');
+ $('biz').innerHTML=BIZ.map(b=>`<option value="${b.id}">${b.n}</option>`).join('');
+ if(!dparse(S.start))S.start=dstr(lastMonday());
+ for(const k of ['goal','biz','hours','budget','len','start'])$(k).value=S[k];
+ const P=buildPlan(),st=planStats(P),len=P.weeks.length,bud=P.bud;
+ $('psum').textContent=`${len===8?'An':'A'} ${len}-week plan to ${P.g.n.toLowerCase()} for a ${P.biz.n.split(' (')[0].toLowerCase()} business, with about ${S.hours} hours a week${bud?` and about £${bud.toLocaleString()} a month for ads`:' and no ad budget'}. Starts ${fmt(P.start)}.`;
+ $('ppct').textContent=st.p+'%';
+ const cw=Math.min(Math.max(P.cur,0),len-1);
+ $('pdone').textContent=`${st.d} of ${st.all.length} tasks done · ${P.cur<0?'starts soon':P.cur>=len?'plan finished':'week '+(P.cur+1)+' of '+len}`;
+ let s0=0;
+ $('tl').innerHTML=P.g.ph.map((ph,i)=>{const n=P.sp[i],a=s0+1;s0+=n;return `<div class="p${i}" style="flex:${n}" title="${esc(ph.n)}">${esc(ph.n)}</div>`}).join('');
+ $('tlk').innerHTML=P.cur>=0&&P.cur<len?`<i style="left:${((P.cur+.5)/len*100).toFixed(1)}%">You are here</i>`:'';
+ $('pbud').innerHTML=`<h3>${bud?`Suggested split of £${bud.toLocaleString()} a month`:'No ad budget? No problem.'}</h3>`+(bud?P.g.bud.map(([n,pc])=>`<div class="brow"><span>${n}</span><b>£${Math.round(bud*pc/100).toLocaleString()}</b><span class="bb"><i style="width:${pc}%"></i></span></div>`).join('')+'<p class="muted" style="margin:6px 0 0;font-size:13px">A starting point. Move money to whatever gets the lowest cost per customer.</p>':'<p class="muted" style="margin:0;font-size:15px">Paid tasks are left out of your plan. Everything here works with time instead of money. Add a budget later and the plan adds ad tasks.</p>');
+ const lk=st.all.filter(t=>(t.r&&!open(byId[t.r]))||(t.c&&cById[t.c].tier>S.tier)).length;
+ $('pnote').innerHTML=`<h3>${lk?`${lk} task${lk>1?'s':''} use${lk>1?'':'s'} higher-tier guides`:'Every guide in this plan is unlocked'}</h3><p class="muted" style="margin:0 0 12px;font-size:15px">${lk?'You can still do these tasks. A higher tier adds the step-by-step guide or course for each one.':'Each task links to the resource or course that walks you through it.'}</p>${lk&&S.tier<3?`<button class="btn small" type="button" data-up="${S.tier+1}">See ${TIERS[S.tier+1].n}</button>`:''}`;
+ $('pexp').textContent=expandAll?'Show current weeks only':'Open all weeks';
+ let out='';
+ P.weeks.forEach((w,i)=>{
+  if(i===0||P.weeks[i-1].p!==w.p){const ph=P.g.ph[w.p],ws=P.weeks.filter(x=>x.p===w.p);
+   out+=`<div class="phase"><small>Phase ${w.p+1} · weeks ${ws[0].n}–${ws[ws.length-1].n} · ${fmt(ws[0].d0)} to ${fmt(ws[ws.length-1].d1)}</small><h3>${esc(ph.n)}</h3><small>What to measure by the end of this phase</small><ul>${ph.k.map(k=>`<li>${esc(k)}</li>`).join('')}</ul><p class="tip"><b>Tip for your business:</b> ${esc(P.biz.tips[w.p])}</p></div>`}
+  const d=w.tasks.filter(t=>isDone(t.key)).length,hrs=w.tasks.reduce((a,t)=>a+t.h,0),now=i===P.cur,op=expandAll||i===cw||i===cw+1;
+  out+=`<details class="wkd ${now?'now':''}" ${op?'open':''}><summary><h3>Week ${w.n}</h3><span class="muted" style="font-size:14px">${fmt(w.d0)} – ${fmt(w.d1)}</span>${now?'<span class="nowtag">This week</span>':''}<span class="wm">${d}/${w.tasks.length} · ~${hrs}h<span class="prog"><i style="width:${Math.round(d/w.tasks.length*100)}%"></i></span></span></summary>
+  <ul>${w.tasks.map(t=>{const id='pt-'+t.key.replace(/[^a-z0-9]/gi,'-');return `<li class="task ${isDone(t.key)?'done':''}"><input type="checkbox" id="${id}" data-pt="${t.key}" ${isDone(t.key)?'checked':''}><label for="${id}"><span>${esc(t.t)}</span><small>${t.rt?'Weekly routine':t.extra?'If time allows':'Main task'} · about ${t.h<1?'30 min':t.h+' hr'+(t.h>1?'s':'')}</small></label>${taskRes(t)}</li>`}).join('')}</ul></details>`;
+ });
+ $('weeks').innerHTML=out;
+}
+function planText(){
+ const P=buildPlan();let s=`Herding plan: ${P.g.n}\n${$('psum').textContent}\n`;
+ P.weeks.forEach((w,i)=>{if(i===0||P.weeks[i-1].p!==w.p){const ph=P.g.ph[w.p];s+=`\nPHASE ${w.p+1}: ${ph.n}\nMeasure: ${ph.k.join('; ')}\n`}
+  s+=`\nWeek ${w.n} (${fmt(w.d0)} – ${fmt(w.d1)})\n`+w.tasks.map(t=>`[${isDone(t.key)?'x':' '}] ${t.t}${t.extra?' (if time allows)':''}`).join('\n')+'\n'});
+ return s;
+}
+function kennel(){
+ if($('stats'))home();
+ const r=S.saved.map(id=>byId[id]).filter(Boolean);
+ $('kgrid').innerHTML=r.length?r.map(card).join(''):`<div style="grid-column:1/-1;padding:32px;border:1px dashed var(--line);border-radius:14px;text-align:center"><h3>Your kennel is empty</h3><p class="muted">Open any resource and choose "Save to kennel" to keep it here.</p></div>`;
+}
+const cdone=x=>(S.les[x.id]||[]).length;
+const cmins=x=>x.l.reduce((a,b)=>a+b.m,0);
+function ccard(x){const o=S.tier>=x.tier;const d=cdone(x),p=Math.round(d/x.l.length*100);
+  return `<button class="course ${o?'':'locked'}" type="button" data-course="${x.id}">
+  <div class="ch"><span>${x.l.length} lessons · ${cmins(x)} min</span><span class="tier t${x.tier}">${TIERS[x.tier].n}</span></div>
+  <div class="cb"><h3>${esc(x.t)}</h3><p>${esc(x.s)}</p><ul>${x.l.slice(0,3).map(l=>`<li>${esc(l.t)}</li>`).join('')}${x.l.length>3?`<li>and ${x.l.length-3} more</li>`:''}</ul>
+  ${o?`<div class="prog" aria-label="${p}% done"><i style="width:${p}%"></i></div>`:''}</div>
+  <div class="cf"><span class="muted" style="font-weight:500">${o?`${d} of ${x.l.length} done`:''}</span><b>${o?(d===x.l.length?'Review course':d?'Continue':'Start course'):'Unlock with '+TIERS[x.tier].n}</b></div></button>`}
+function courses(){
+ const vis=C.filter(x=>x.tier<=S.tier);
+ $('cgrid').innerHTML=SECS.map(s=>{const cs=vis.filter(x=>x.sec===s.id),more=C.filter(x=>x.sec===s.id&&x.tier>S.tier).length,o=true,tl=cs.reduce((a,x)=>a+x.l.length,0),dn=cs.reduce((a,x)=>a+cdone(x),0);
+  return `<details class="sec" data-sec="${s.id}" ${S.secs[s.id]?'open':''}><summary><div class="si"><h3>${s.n}</h3><p>${s.s}</p></div>
+  <div class="sm"><span>${cs.length} course${cs.length>1?'s':''} · ${tl} lessons</span>${o?`<span class="prog" style="width:120px" aria-label="${dn} of ${tl} lessons done"><i style="width:${Math.round(dn/tl*100)}%"></i></span>`:''}</div><span class="chev" aria-hidden="true"></span></summary>
+  <div class="sg">${cs.map(ccard).join('')}</div>${more?`<p class="muted" style="margin:0;padding:0 22px 20px;font-size:14px">More advanced courses in this section come with higher tiers. <a href="#tiers">Compare tiers</a></p>`:''}</details>`}).join('');
+ $('ccount').textContent=`${vis.length} courses on your tier · ${vis.reduce((a,x)=>a+x.l.length,0)} lessons`;
+}
+function showCourse(id){
+ const x=cById[id];if(!x||x.tier>S.tier)return;const o=true,d=S.les[id]||[];
+ $('dbody').innerHTML=`<div class="dh"><button class="x" type="button" data-close aria-label="Close">×</button>
+  <span class="tier t${x.tier}">${TIERS[x.tier].n}</span> <span class="pill" style="background:#3a3d8f;color:#fff">Course · ${x.l.length} lessons · ${cmins(x)} min</span>
+  <h2 id="dtitle">${esc(x.t)}</h2><p>${esc(x.s)}</p></div>
+  <div class="db">${o?`<p class="muted" style="margin:0 0 6px;font-size:14px">${d.length} of ${x.l.length} lessons done. Meta and Google update their menus often, so button names may differ slightly.</p>`:`<div class="lockbox" style="margin-top:0"><div><b>Training school is for Herder members.</b><br><span class="muted">Move up to Herder to open every lesson. Top Dog includes it too.</span></div><button class="btn" type="button" data-up="${CT}">Move up to Herder</button></div>`}
+  ${x.l.map((l,i)=>o?`<details class="lesson ${d.includes(i)?'done':''}" ${i===(x.l.findIndex((_,j)=>!d.includes(j)))?'open':''}><summary><span class="n">${d.includes(i)?'✓':i+1}</span>${esc(l.t)} <span class="muted" style="font-weight:500;font-size:14px">${l.m} min</span></summary>
+   <ol>${l.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+   <label><input type="checkbox" data-les="${i}" ${d.includes(i)?'checked':''}> Lesson complete</label></details>`
+   :`<div class="lesson"><div style="display:flex;gap:12px;align-items:center;padding:14px 0;font-weight:600"><span class="n">${i+1}</span>${esc(l.t)} <span class="muted" style="font-weight:500;font-size:14px;margin-left:auto">${l.m} min</span></div></div>`).join('')}</div>
+  <div class="df"><button class="btn ghost small" type="button" data-close>Close</button></div>`;
+ const dl=$('dlg');dl.dataset.id='';dl.dataset.course=id;if(!dl.open)dl.showModal();
+}
+const ROUTES=['home','paddock','training','plan','guide','inbox','profile','tiers','kennel'];
+const go=r=>{if(location.hash==='#'+r)route();else location.hash=r};
+function route(){
+ let r=ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ if(r==='inbox'&&!ME?.admin)r='home';
+ document.querySelectorAll('.view').forEach(v=>v.hidden=v.dataset.view!==r);
+ document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ window.scrollTo(0,0);
+}
+function home(){
+ $('htier').textContent=TIERS[S.tier].n;
+ const un=I.filter(open),vis=C.filter(x=>x.tier<=S.tier),steps=I.reduce((a,x)=>a+(S.done[x.id]||[]).length,0),stepsAll=un.reduce((a,x)=>a+x.st.length,0),
+  les=vis.reduce((a,x)=>a+cdone(x),0),lesAll=vis.reduce((a,x)=>a+x.l.length,0),g=GOALS.find(g=>g.id===S.goal)||GOALS[0],PS=planStats(buildPlan());
+ const T=[
+  {r:'paddock',n:'The Paddock',d:'Plans, strategies, templates and checklists for every kind of marketing.',k:`${un.length} of ${I.length} unlocked`,main:1},
+  {r:'training',n:'Training school',d:'Click-by-click courses on Meta Business Suite, Canva, websites and more.',k:`${vis.length} courses on your tier`},
+  {r:'plan',n:'Herding plan',d:'A dated, step-by-step plan built around your business, goal, time and budget.',k:`${PS.p}% of your plan done`},
+  {r:'guide',n:'Ask a Guide',d:'Send a page, plan or strategy to a real person and get it done for you.',k:!GLIM[S.tier]?'Comes with Herder':G.mine.length?`${G.mine.filter(r=>r.status!=='done').length} open request${G.mine.filter(r=>r.status!=='done').length===1?'':'s'}`:'Send a request'},
+  {r:'kennel',n:'My kennel',d:'The resources you\'ve saved, with your progress on each.',k:`${S.saved.length} saved`},
+  {r:'tiers',n:'Tiers',d:'See what Pup, Herder and Top Dog include, and change your tier.',k:`You're on ${TIERS[S.tier].n}`}];
+ $('tiles').innerHTML=T.map(t=>`<a class="tile ${t.main?'main':''}" href="#${t.r}"><h3>${t.n}</h3><p>${t.d}</p><span class="k">${esc(t.k)}<i aria-hidden="true">→</i></span></a>`).join('');
+ const bar=(a,b)=>`<span class="prog"><i style="width:${b?Math.round(a/b*100):0}%"></i></span>`;
+ $('stats').innerHTML=[
+  ['paddock',`${un.length}<small> / ${I.length}</small>`,'resources unlocked',bar(un.length,I.length)],
+  ['paddock',`${steps}<small> / ${stepsAll}</small>`,'resource steps done',bar(steps,stepsAll)],
+  ['training',`${les}<small> / ${lesAll}</small>`,'training lessons done',bar(les,lesAll)],
+  ['kennel',`${S.saved.length}`,'resources saved in your kennel','']
+ ].map(([r,b,s,p])=>`<a class="stat" href="#${r}"><b>${b}</b><span>${s}</span>${p}</a>`).join('');
+ const cont=[...I.filter(x=>open(x)&&pct(x)>0&&pct(x)<100).map(x=>({k:'paddock',id:x.id,t:x.t,s:'Paddock · '+x.f,p:pct(x)})),
+  ...vis.filter(x=>cdone(x)>0&&cdone(x)<x.l.length).map(x=>({k:'training',id:x.id,t:x.t,s:'Training · '+cdone(x)+' of '+x.l.length+' lessons',p:Math.round(cdone(x)/x.l.length*100)}))].slice(0,6);
+ const first=PS.all.filter(t=>t.r&&!isDone(t.key)).map(t=>byId[t.r]).find(x=>open(x)&&pct(x)<100);
+ $('cont').innerHTML=cont.length?cont.map(c=>`<button class="ci" type="button" data-go="${c.k}" data-open="${c.id}"><span class="ring" style="--p:${c.p}"><span>${c.p}%</span></span><span><b>${esc(c.t)}</b><small>${esc(c.s)}</small></span></button>`).join('')
+  :`<div class="ci" style="grid-column:1/-1"><span><b>Nothing on the go yet.</b><small>${first?'A good place to start for your goal: ':''}</small></span>${first?`<button class="btn small" type="button" data-go="paddock" data-open="${first.id}" style="margin-left:auto">${esc(first.t)}</button>`:''}</div>`;
+}
+// ---- Ask a Guide (shared db) ----
+const G={db:null,user:null,uid:null,mine:[],all:[],admin:false,ready:false,err:'',filt:'new',busy:false,pend:false};
+const STL={new:'Sent',progress:'In progress',done:'Done'};
+const GF=['gtype','gbiz','glink','gwant','gaud','gtone','gdue','gmail','gnotes'];
+const when=ms=>ms?new Date(ms).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
+const safeLink=u=>/^https:\/\//i.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`:esc(u||'');
+const items=d=>Object.entries((d&&d.items)||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(b.created||0)-(a.created||0));
+function gState(msg,cls){const e=$('gstate');e.textContent=msg||'';e.className='gstate '+(cls||'')}
+const GLIM={1:0,2:2,3:6};
+function gQuota(){const n=new Date(),lim=GLIM[S.tier]||0,used=G.mine.filter(r=>{const d=new Date(r.created||0);return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()}).length;return {lim,used,left:Math.max(lim-used,0)}}
+function renderQuota(){
+ const q=gQuota(),el=$('gquota'),n=new Date(),next=new Date(n.getFullYear(),n.getMonth()+1,1);
+ const blocked=!q.lim||(G.ready&&!q.left);
+ GF.forEach(k=>$(k).disabled=!q.lim);
+ $('gsend').disabled=blocked||!G.ready||!G.db||!G.uid||G.busy;
+ if(!q.lim){el.className='gquota lock';el.innerHTML=`<div><b>Ask a Guide comes with Herder and Top Dog.</b><br><span>Herder includes 2 done-for-you requests a month, and Top Dog includes 6.</span></div><button class="btn small" type="button" data-up="2">See Herder</button>`;return}
+ const pc=Math.round(q.used/q.lim*100);
+ el.className='gquota'+(q.left?'':' lock');
+ el.innerHTML=`<div style="flex:1 1 220px"><b>${G.ready?`${q.left} of ${q.lim} requests left this month`:`${q.lim} requests a month on ${TIERS[S.tier].n}`}</b><br><span>${q.left?`Your allowance resets on ${next.toLocaleDateString(undefined,{day:'numeric',month:'long'})}.`:`You've used this month's requests. More on ${next.toLocaleDateString(undefined,{day:'numeric',month:'long'})}.`}</span><span class="prog" style="display:block;margin-top:8px"><i style="width:${G.ready?pc:0}%"></i></span></div>${!q.left&&S.tier<3?`<button class="btn small" type="button" data-up="3">See Top Dog</button>`:''}`;
+}
+function renderMine(){
+ renderQuota();
+ const el=$('mine');
+ if(!G.ready){el.innerHTML=`<p class="muted">${G.err?esc(G.err):'Loading your requests…'}</p>`;return}
+ el.innerHTML=G.mine.length?G.mine.map(r=>`<div class="req"><div class="rh"><h4>${esc(r.type)}</h4><span class="st st-${esc(r.status||'new')}">${STL[r.status]||'Sent'}</span></div>
+  <p class="muted" style="font-size:14px;margin-top:4px">${esc(r.biz)} · sent ${when(r.created)}${r.due?' · '+esc(r.due):''}</p><p>${esc(r.want)}</p>
+  ${r.reply?`<div class="reply"><b>From your Guide${r.updated?' · '+when(r.updated):''}</b><p style="margin:0">${esc(r.reply)}</p></div>`:''}</div>`).join('')
+  :'<div class="req"><h4>No requests yet</h4><p class="muted">When you send one, it shows here with its status and your Guide\'s reply.</p></div>';
+}
+async function renderInbox(){
+ const el=$('inbox');
+ if(!ME?.admin)return;
+ if(!G.admin){el.innerHTML='<div class="req"><h4>Requests can\'t be read from this view</h4><p class="muted">The Admin sign-in shows the inbox, but the requests themselves only load for the hub\'s owner or editors on claude.ai. Open the hub from your own claude.ai account.</p></div>';return}
+ if(el.contains(document.activeElement)&&document.activeElement.matches('textarea,select')){G.pend=true;return}
+ G.pend=false;
+ const n=G.all.filter(r=>(r.status||'new')==='new').length;$('inboxn').textContent=n||'';
+ $('ifilt').innerHTML=[['new','New'],['progress','In progress'],['done','Done'],['all','All']].map(([k,l])=>`<button class="chip" type="button" data-if="${k}" aria-pressed="${G.filt===k}">${l} (${k==='all'?G.all.length:G.all.filter(r=>(r.status||'new')===k).length})</button>`).join('');
+ if(!G.ready){el.innerHTML=`<p class="muted">${G.err?esc(G.err):'Loading requests…'}</p>`;return}
+ const list=G.all.filter(r=>G.filt==='all'||(r.status||'new')===G.filt);
+ let ps={};try{ps=await G.user?.profiles?.([...new Set(list.map(r=>r.uid))])||{}}catch(e){}
+ el.innerHTML=list.length?list.map(r=>{const k=r.uid+'~'+r.id;return `<div class="req ireq"><div class="rh"><h4>${esc(r.type)}</h4><span class="st st-${esc(r.status||'new')}">${STL[r.status]||'New'}</span></div>
+  <p class="muted" style="font-size:14px;margin-top:4px">From ${esc(ps[r.uid]?.name||'a member')} · ${esc(r.biz)} · ${when(r.created)} · ${esc(r.tier||'')} tier</p>
+  <dl><dt>Link</dt><dd>${safeLink(r.link)||'—'}</dd><dt>What they want</dt><dd>${esc(r.want)}</dd><dt>Customers</dt><dd>${esc(r.aud||'—')}</dd><dt>Tone</dt><dd>${esc(r.tone||'—')}</dd><dt>Needed</dt><dd>${esc(r.due||'—')}</dd><dt>Email</dt><dd>${esc(r.email||'—')}</dd><dt>Notes</dt><dd>${esc(r.notes||'—')}</dd></dl>
+  <div class="ia"><label for="is-${esc(k)}">Status<select id="is-${esc(k)}">${Object.entries(STL).map(([v,l])=>`<option value="${v}" ${(r.status||'new')===v?'selected':''}>${v==='new'?'New':l}</option>`).join('')}</select></label>
+  <label for="ir-${esc(k)}">Reply to the member<textarea id="ir-${esc(k)}" rows="4" maxlength="20000" placeholder="Paste your rewritten page, plan or notes here">${esc(r.reply||'')}</textarea></label>
+  <button class="btn small" type="button" data-isave="${esc(k)}">Save</button></div></div>`}).join('')
+  :`<div class="req"><h4>Nothing here</h4><p class="muted">${G.filt==='new'?'No new requests. When a member sends one, it appears here.':'No requests with this status.'}</p></div>`;
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(G.pend)renderInbox()},0));
+async function initGuide(){
+ const timer=setTimeout(()=>{if(!G.ready){G.err='Your requests can\'t be reached right now. Try again in a moment.';renderMine();renderInbox()}},10000);
+ const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');
+ G.db=db;G.user=user;
+ if(!db){clearTimeout(timer);G.err='Requests can\'t be sent from this view. Open the hub on claude.ai while signed in.';G.ready=false;gState(G.err,'bad');$('gsend').disabled=true;renderMine();return}
+ G.uid=await user?.id?.();
+ G.admin=!!(await user?.canEdit?.());
+ if(G.admin){renderInbox();
+  db.collection('requests').onSnapshot(s=>{G.all=s.docs.flatMap(d=>items(d.data()).map(r=>({...r,uid:d.id})));if(!s.metadata.fromCache){G.ready=true;clearTimeout(timer)}renderInbox()},e=>{G.err='The inbox could not load ('+e.code+').';renderInbox()});}
+ if(!G.uid){clearTimeout(timer);G.err='Sign in to claude.ai to send requests.';gState(G.err,'bad');$('gsend').disabled=true;renderMine();return}
+ db.doc('requests/'+G.uid).onSnapshot(s=>{G.mine=items(s.exists?s.data():null);if(!s.metadata.fromCache){G.ready=true;clearTimeout(timer)}renderMine();home()},e=>{clearTimeout(timer);G.err='Your requests could not load.';renderMine()});
+}
+async function sendGuide(){
+ const v=Object.fromEntries(GF.map(k=>[k,$(k).value.trim()]));
+ if(!v.gtype||!v.gbiz||!v.gwant){gState('Please choose what you need, add your business name and describe what you want.','bad');return}
+ if(v.glink&&!/^https?:\/\//i.test(v.glink))v.glink='https://'+v.glink;
+ if(!G.db||!G.uid||G.busy||!G.ready)return;
+ if(!gQuota().left){renderQuota();gState('You have no requests left this month on your tier.','bad');return}
+ G.busy=true;$('gsend').disabled=true;gState('Sending…');
+ const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const req={type:v.gtype,biz:v.gbiz,link:v.glink,want:v.gwant,aud:v.gaud,tone:v.gtone,due:v.gdue,email:v.gmail,notes:v.gnotes,tier:TIERS[S.tier].n,status:'new',reply:'',created:Date.now()};
+ const ref=G.db.doc('requests/'+G.uid);
+ try{
+  try{await ref.update({items:{[id]:req}})}catch(e){if(e?.code!=='invalid_argument')throw e;const s=await ref.get();if(s.exists)throw e;await ref.set({items:{[id]:req}})}
+  GF.forEach(k=>{const el=$(k);el.value=el.tagName==='SELECT'?el.options[0].value:''});$('gtone').selectedIndex=0;$('gdue').selectedIndex=0;S.gdraft={};save();
+  gState('Sent. A Guide will pick it up soon, and you\'ll see updates in My requests.','ok');toast('Request sent to a Guide.');
+ }catch(e){gState(e?.code==='invalid_argument'?'Your access to the hub doesn\'t allow sending requests yet. Ask the hub owner for Contributor access.':e?.code==='quota_exceeded'?'The request store is full. Please contact the Sheepdog team.':'That didn\'t send. Check your connection and try again.','bad')}
+ G.busy=false;renderQuota();
+}
+async function saveReply(k){
+ const [uid,id]=k.split('~'),st=$('is-'+k).value,rp=$('ir-'+k).value;
+ try{await G.db.doc('requests/'+uid).update({items:{[id]:{status:st,reply:rp,updated:Date.now()}}});toast('Saved. The member can see it now.');document.activeElement?.blur();renderInbox()}
+ catch(e){toast('That didn\'t save. Try again.')}
+}
+// ---- sign-in (demo, stored in this browser) ----
+const ACC='sheepdog-accounts',ADMIN_H='2e38b730e03b6cb128b97f791421675e3194667a1081764b57a88a0146d8d988';
+let ME=null;
+const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const accts=()=>{try{return JSON.parse(localStorage.getItem(ACC)||'{}')||{}}catch(e){return {}}};
+const saveAccts=a=>{try{localStorage.setItem(ACC,JSON.stringify(a));return true}catch(e){return false}};
+function authTab(t){$('fin').hidden=t!=='in';$('fup').hidden=t!=='up';$('tab-in').setAttribute('aria-selected',t==='in');$('tab-up').setAttribute('aria-selected',t==='up');$(t==='in'?'siu':'sun').focus()}
+function enter(id,admin){
+ ME={id,admin};K='sheepdog-hub-v1:'+id;S=DEF();
+ try{const v=JSON.parse(localStorage.getItem(K)||'null');if(v)S={...S,...v}}catch(e){}
+ if(admin)S.tier=3;
+ if(!dparse(S.start))S.start=dstr(lastMonday());
+ document.body.classList.remove('locked');
+ ['siu','sip','sun','sue','sup','sub'].forEach(k=>$(k).value='');$('ein').textContent='';$('eup').textContent='';
+ GF.forEach(k=>{const el=$(k);el.value=el.tagName==='SELECT'?el.options[0].value:''});
+ const gd=S.gdraft||{};GF.forEach(k=>{if(gd[k])$(k).value=gd[k]});
+ all();route();renderMine();renderInbox();
+ if(!G.started){G.started=1;initGuide()}
+}
+function signOut(){
+ for(const d of document.querySelectorAll('dialog[open]'))d.close();
+ ME=null;S=DEF();K='sheepdog-hub-v1';
+ document.body.classList.add('locked');$('inboxnav').hidden=true;
+ ['pw0','pw1','pw2'].forEach(k=>$(k).value='');$('epf').textContent='';$('epw').textContent='';
+ location.hash='home';authTab('in');
+}
+async function doSignIn(){
+ const u=$('siu').value.trim(),pw=$('sip').value;
+ if(!u||!pw){$('ein').textContent='Enter your username or email and password.';return}
+ if(u.toLowerCase()==='admin'){if(await sha('sheepdog:admin:'+pw)===ADMIN_H)return enter('admin',true)}
+ else{const id=u.toLowerCase(),a=accts()[id];if(a&&await sha('sheepdog:'+id+':'+pw)===a.hash)return enter(id,false)}
+ $('ein').textContent='That username or password isn\'t right.';$('sip').value='';$('sip').focus();
+}
+async function doSignUp(){
+ const n=$('sun').value.trim(),em=$('sue').value.trim().toLowerCase(),pw=$('sup').value,er=$('eup');
+ if(!n)return er.textContent='Please add your name.';
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return er.textContent='Please enter a valid email address.';
+ if(pw.length<8)return er.textContent='Your password needs at least 8 characters.';
+ const a=accts();if(a[em])return er.textContent='There\'s already an account with that email. Sign in instead.';
+ a[em]={name:n,biz:$('sub').value.trim(),bizType:$('sut').value,site:'',hash:await sha('sheepdog:'+em+':'+pw),created:Date.now()};
+ if(!saveAccts(a))return er.textContent='This browser won\'t let the hub save accounts. Check your privacy settings.';
+ try{localStorage.setItem('sheepdog-hub-v1:'+em,JSON.stringify({...DEF(),tier:+$('sutier').value,billing:$('subill').value,biz:$('sut').value}))}catch(e){}
+ enter(em,false);toast(`Welcome to the pack, ${n.split(' ')[0]}.`);
+}
+function profile(){
+ if(!ME)return;
+ $('pft').innerHTML=BIZ.map(b=>`<option value="${b.id}">${b.n}</option>`).join('');
+ const ad=ME.admin,a=ad?{name:'Admin',biz:'The Sheepdog Marketing Hub',bizType:'b2b',site:''}:accts()[ME.id]||{};
+ $('pfn').value=a.name||'';$('pfe').value=ad?'Admin':ME.id;$('pfb').value=a.biz||'';$('pft').value=a.bizType||'local';$('pfw').value=a.site||'';
+ for(const k of ['pfn','pfb','pft','pfw','pfsave','pw0','pw1','pw2'])$(k).disabled=ad;
+ $('padminnote').hidden=!ad;$('pwf').hidden=ad;$('ptierbtn').hidden=ad;
+ $('pttl').textContent=a.name||'Your profile';
+ $('pmeta').textContent=ad?'Admin account · full access to every tier and the Guide inbox':`${a.biz||'Member'} · member since ${new Date(a.created||Date.now()).toLocaleDateString(undefined,{month:'long',year:'numeric'})}`;
+ $('ptier').textContent=ad?'Admin':TIERS[S.tier].n;
+ $('ptierd').textContent=ad?'Sees every resource, course and the Guide inbox.':`${TIERS[S.tier].tag} · £${price(S.tier)} a ${yr()?'year, billed yearly':'month, billed monthly'}`;
+ const un=I.filter(open).length,vis=C.filter(x=>x.tier<=S.tier),les=vis.reduce((n,x)=>n+cdone(x),0);
+ $('pstats').innerHTML=[[un+' / '+I.length,'resources unlocked'],[les,'lessons done'],[S.saved.length,'saved in kennel'],[planStats(buildPlan()).p+'%','of your plan done']].map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('');
+}
+async function saveProfile(){
+ if(!ME||ME.admin)return;const a=accts(),me=a[ME.id];if(!me)return;
+ const n=$('pfn').value.trim();if(!n){$('epf').className='aerr';$('epf').textContent='Your name can\'t be empty.';return}
+ let w=$('pfw').value.trim();if(w&&!/^https?:\/\//i.test(w))w='https://'+w;
+ Object.assign(me,{name:n,biz:$('pfb').value.trim(),bizType:$('pft').value,site:w});saveAccts(a);
+ S.biz=me.bizType;save();planner();head();$('epf').className='aerr ok';$('epf').textContent='Saved.';toast('Profile saved.');
+}
+async function changePw(){
+ const e=$('epw');e.className='aerr';if(!ME||ME.admin)return;
+ const a=accts(),me=a[ME.id];
+ if(await sha('sheepdog:'+ME.id+':'+$('pw0').value)!==me.hash)return e.textContent='Your current password isn\'t right.';
+ if($('pw1').value.length<8)return e.textContent='Your new password needs at least 8 characters.';
+ if($('pw1').value!==$('pw2').value)return e.textContent='The new passwords don\'t match.';
+ me.hash=await sha('sheepdog:'+ME.id+':'+$('pw1').value);saveAccts(a);['pw0','pw1','pw2'].forEach(k=>$(k).value='');e.className='aerr ok';e.textContent='Password updated.';
+}
+function head(){
+ if(!ME)return;
+ const a=ME.admin?null:accts()[ME.id]||{},nm=ME.admin?'Admin':(a.name||'Member'),ini=nm.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'S';
+ $('tiername').textContent=ME.admin?'Admin · all access':TIERS[S.tier].n;$('acname').textContent=nm;$('av').textContent=ini;$('pav').textContent=ini;
+ $('hhi').textContent=ME.admin?'Welcome back, Admin.':`Welcome back, ${nm.split(' ')[0]}.`;
+ $('inboxnav').hidden=!ME.admin;
+ profile();
+}
+function all(){if(!ME)return;head();chips();lib();courses();tiers();planner();kennel();home();renderQuota()}
+
+function show(id){
+ const x=byId[id];if(!x)return;const o=open(x),d=S.done[id]||[],sv=S.saved.includes(id);
+ $('dbody').innerHTML=`<div class="dh"><button class="x" type="button" data-close aria-label="Close">×</button>
+  <span class="tier t${x.tier}">${TIERS[x.tier].n}</span> <span class="pill" style="background:#3a3d8f;color:#fff">${x.f} · ${x.c}</span>
+  <h2 id="dtitle">${esc(x.t)}</h2><p>${esc(x.s)} · ${x.m}</p></div>
+  <div class="db">${o?'':`<div class="lockbox"><div><b>This one's still in the field.</b><br><span class="muted">Unlock it with the ${TIERS[x.tier].n} tier to see every step.</span></div><button class="btn" type="button" data-up="${x.tier}">Move up to ${TIERS[x.tier].n}</button></div>`}
+  <ol class="${o?'':'blur'}" aria-hidden="${!o}">${x.st.map((s,i)=>o?`<li class="${d.includes(i)?'done':''}"><input type="checkbox" id="st-${id}-${i}" data-i="${i}" ${d.includes(i)?'checked':''}><label for="st-${id}-${i}"><span>${esc(s)}</span></label></li>`:`<li><span>${i<1?esc(s):'Step details are available to members on this tier.'}</span></li>`).join('')}</ol></div>
+  <div class="df">${o?`<button class="btn small" type="button" data-save="${id}">${sv?'Remove from kennel':'Save to kennel'}</button><button class="btn ghost small" type="button" data-copy="${id}">Copy steps</button>`:''}<button class="btn ghost small" type="button" data-close>Close</button></div>`;
+ const dl=$('dlg');dl.dataset.id=id;dl.dataset.course='';if(!dl.open)dl.showModal();
+}
+const yr=()=>S.billing==='yearly';
+const gbp=v=>v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const price=(n,forceYear)=>gbp(+TIERS[n].p*((forceYear||yr())?10:1));
+const save2=n=>gbp(+TIERS[n].p*2);
+function pickTier(n){
+ const t=TIERS[n],up=n>S.tier,gain=I.filter(x=>x.tier<=n&&x.tier>S.tier).length;
+ $('tbody').innerHTML=`<div class="dh"><button class="x" type="button" data-close aria-label="Close">×</button><h2 id="ttitle">${up?'Move up to':'Switch to'} ${t.n}</h2><p>${t.tag} · £${price(n)} a ${yr()?'year':'month'}</p></div>
+  <div class="db"><p style="margin-top:0">${up?`You'll unlock <b>${gain}</b> more resources straight away.`:`You'll keep access to everything in ${t.n}. Higher-tier resources will lock again, but your saved progress stays.`}</p>
+  <p class="muted" style="font-size:14px">Demo mode: no payment is taken. In the full product this step opens secure checkout.</p></div>
+  <div class="df"><button class="btn" type="button" data-confirm="${n}">Confirm ${t.n}</button><button class="btn ghost small" type="button" data-close>Cancel</button></div>`;
+ $('tdlg').showModal();
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){const r=b.dataset.go,id=b.dataset.open;go(r);if(id)r==='training'?showCourse(id):show(id);return}
+ if(b.dataset.c!==undefined){S.cat=b.dataset.c;save();chips();lib();go('paddock');return}
+ if(b.dataset.id){show(b.dataset.id);return}
+ if(b.dataset.course){showCourse(b.dataset.course);return}
+ if(b.dataset.tier){pickTier(+b.dataset.tier);return}
+ if(b.id==='acctbtn'){go('profile');return}
+ if(b.dataset.bill){S.billing=b.dataset.bill;save();tiers();profile();return}
+ if(b.id==='signout'){signOut();return}
+ if(b.id==='tab-in'||b.id==='go-in'){authTab('in');return}
+ if(b.id==='tab-up'||b.id==='go-up'){authTab('up');return}
+ if(b.dataset.if){G.filt=b.dataset.if;renderInbox();return}
+ if(b.dataset.isave){saveReply(b.dataset.isave);return}
+ if(b.id==='pexp'){expandAll=!expandAll;planner();return}
+ if(b.id==='pcopy'){navigator.clipboard?.writeText(planText()).then(()=>toast('Plan copied.'),()=>toast('Copy was blocked here.'));return}
+ if(b.dataset.up){$('dlg').close();pickTier(+b.dataset.up);return}
+ if(b.dataset.confirm){S.tier=+b.dataset.confirm;save();$('tdlg').close();all();toast(`Welcome to the ${TIERS[S.tier].n} pack.`);return}
+ if(b.dataset.save){const id=b.dataset.save,i=S.saved.indexOf(id);i<0?S.saved.push(id):S.saved.splice(i,1);save();lib();kennel();show(id);toast(i<0?'Saved to your kennel.':'Removed from your kennel.');return}
+ if(b.dataset.copy){const x=byId[b.dataset.copy];navigator.clipboard?.writeText(x.t+'\n\n'+x.st.map((s,i)=>(i+1)+'. '+s).join('\n')).then(()=>toast('Steps copied.'),()=>toast('Copy was blocked here.'));return}
+ if(b.hasAttribute('data-close')){b.closest('dialog').close()}
+});
+$('pform').addEventListener('submit',e=>e.preventDefault());
+$('gform').addEventListener('submit',e=>{e.preventDefault();sendGuide()});
+$('fin').addEventListener('submit',e=>{e.preventDefault();doSignIn()});
+$('fup').addEventListener('submit',e=>{e.preventDefault();doSignUp()});
+$('prof').addEventListener('submit',e=>{e.preventDefault();saveProfile()});
+$('pwf').addEventListener('submit',e=>{e.preventDefault();changePw()});
+$('gform').addEventListener('input',e=>{if(GF.includes(e.target.id)){S.gdraft=S.gdraft||{};S.gdraft[e.target.id]=e.target.value;save()}});
+document.addEventListener('change',e=>{
+ const c=e.target;
+ if(c.dataset.les!==undefined){const id=$('dlg').dataset.course,i=+c.dataset.les,d=S.les[id]||(S.les[id]=[]);
+  c.checked?d.includes(i)||d.push(i):d.splice(d.indexOf(i),1);save();courses();home();showCourse(id);
+  toast(d.length===cById[id].l.length?'Good dog! Course complete.':c.checked?'Lesson ticked off.':'Lesson unticked.');return}
+ if(c.matches('#dlg input[type=checkbox]')){const id=$('dlg').dataset.id,i=+c.dataset.i,d=S.done[id]||(S.done[id]=[]);
+  c.checked?d.includes(i)||d.push(i):d.splice(d.indexOf(i),1);c.closest('li').classList.toggle('done',c.checked);save();lib();kennel();
+  if(d.length===byId[id].st.length)toast('Good dog! Resource complete.');return}
+ if(['goal','hours','biz','budget','len','start'].includes(c.id)){if(c.id!=='start'||dparse(c.value)){S[c.id]=c.value;save();planner();home()}return}
+ if(c.dataset.pt){c.checked?S.pdone[c.dataset.pt]=1:delete S.pdone[c.dataset.pt];save();const o=[...document.querySelectorAll('#weeks details')].map(d=>d.open);planner();document.querySelectorAll('#weeks details').forEach((d,i)=>d.open=o[i]);$(c.id)?.focus();home();return}
+ if(['ftier','fform','facc'].includes(c.id))lib();
+});
+$('q').addEventListener('input',lib);
+addEventListener('hashchange',route);
+document.addEventListener('toggle',e=>{const s=e.target.dataset?.sec;if(s){S.secs[s]=e.target.open;save()}},true);
+for(const d of [$('dlg'),$('tdlg')])d.addEventListener('click',e=>{if(e.target===d)d.close()});
+$('fform').insertAdjacentHTML('beforeend',FORMS.map(f=>`<option>${f}</option>`).join(''));
+
+addEventListener('claude:export',e=>e.detail.setRows('#grid',I.map(x=>({Title:x.t,Tier:TIERS[x.tier].n,Type:x.c,Format:x.f,Time:x.m,Summary:x.s,Steps:x.st.map((s,i)=>(i+1)+'. '+s).join(' '),Unlocked:open(x)?'Yes':'No',Saved:S.saved.includes(x.id)?'Yes':'No'}))));
+
+const start=()=>{
+ document.body.classList.add('locked');
+ $('sut').innerHTML=BIZ.map(b=>`<option value="${b.id}">${b.n}</option>`).join('');
+ const art=document.querySelector('.hero svg');if(art)$('gart').append(art.cloneNode(true));
+ if(!Object.keys(accts()).length)authTab('up');else $('siu').focus();
+};
+start();
+}
+</script>
+</body>
+</html>

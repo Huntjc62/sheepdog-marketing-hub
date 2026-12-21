@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheepdog Hub launch plan</title>
+<meta name="claude:search" content="A launch plan for moving The Sheepdog Marketing Hub from a browser-only demo to real member accounts and paid subscriptions. It recommends Supabase for sign-in and data and Stripe for payments, and lays out five phases over about five weeks, a data model, running costs and the decisions the owner needs to make. Styled as an indigo and white memo with a phase timeline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0c14);--ink:light-dark(#0c0d14,#eef0f8);--soft:light-dark(#4a4e66,#a9aec8);--line:light-dark(#dfe3ee,#262a44);--sky:light-dark(#e8f0fb,#151a33);--indigo:#2a2c7a;--blue:#4a86d4;--gold:#c9a845}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 14px}
+h3{font-size:18px;margin:0 0 6px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:980px;margin:0 auto}
+.top{background:var(--indigo);color:#fff}
+.top p{color:#d6dbf5;font-size:18px;max-width:40em}
+.top .ans{background:#0c0d14;border-left:5px solid var(--gold);border-radius:12px;padding:16px 18px;margin-top:22px;color:#fff;font-size:17px}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);background:#0c0d14;position:sticky;top:0;z-index:5}
+.scroll a{flex:none;color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:15px}
+.scroll a:hover{background:#1c1f45}
+html{scroll-padding-top:64px}
+.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:22px}
+.tl div{background:var(--blue);color:#fff;border-radius:10px;padding:12px;font-size:14px}
+.tl div:nth-child(2n){background:#3a3d8f}.tl div:last-child{background:var(--gold);color:#16130a}
+.tl b{display:block;font:800 15px Archivo,sans-serif;margin-bottom:2px}
+@media(max-width:700px){.tl{grid-template-columns:minmax(0,1fr)}}
+.ph{border-top:1px solid var(--line);padding:22px 0}
+.ph .wk{display:inline-block;font-size:13px;font-weight:600;background:var(--sky);border-radius:99px;padding:2px 10px;margin-bottom:8px}
+ul{padding-left:20px;margin:8px 0 0}li{margin:5px 0}
+.done{color:var(--soft);font-size:15px;margin-top:10px}
+.done b{color:var(--ink)}
+.alt{background:var(--sky)}
+.scrollt{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft)}
+td code{font-size:14px}
+.cost{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.cost{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cost div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.cost b{display:block;font:800 24px Archivo,sans-serif}
+.cost span{color:var(--soft);font-size:14px}
+.dec{counter-reset:d;list-style:none;padding:0}
+.dec li{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.dec li b{display:block}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band top">
+  <div class="wrap">
+    <h1>Moving the Sheepdog Hub to real logins and payments</h1>
+    <p>Today the hub's accounts, tiers and progress live in each visitor's browser, and the tier a member picks isn't paid for. This plan turns it into a real membership product that people pay for, in about five weeks.</p>
+    <div class="ans"><b>Recommendation:</b> use <b>Supabase</b> for sign-in and the database, <b>Stripe</b> for subscriptions, and host the site on Netlify or Vercel. Running costs start at about $0–$45 a month, plus Stripe's fee on each payment. Your next step is to make the five decisions at the end of this page.</div>
+    <div class="tl" aria-label="Timeline">
+      <div><b>Week 1</b>Foundations</div>
+      <div><b>Weeks 1–2</b>Real accounts</div>
+      <div><b>Weeks 2–3</b>Payments</div>
+      <div><b>Weeks 3–4</b>Lock content and data</div>
+      <div><b>Week 5</b>Test and launch</div>
+    </div>
+  </div>
+</section>
+<nav class="scroll" aria-label="Sections"><a href="#why">Why this setup</a><a href="#phases">The five phases</a><a href="#data">Data model</a><a href="#costs">Costs</a><a href="#security">Security</a><a href="#decide">Decisions</a></nav>
+
+<section class="band" id="why">
+  <div class="wrap">
+    <h2>Supabase and Stripe cover everything the demo fakes</h2>
+    <div class="scrollt"><table class="stack">
+      <thead><tr><th>What the demo does now</th><th>What replaces it</th></tr></thead>
+      <tbody>
+        <tr><td>Accounts stored in one browser</td><td>Supabase Auth: email and password, email verification, password reset, optional Google sign-in. Works on any device.</td></tr>
+        <tr><td>Admin / Admin password in the page</td><td>An <code>admin</code> role on your own account, with two-factor sign-in. No shared password at all.</td></tr>
+        <tr><td>Members pick their own tier</td><td>Stripe Checkout sets the tier only after payment. Upgrades, downgrades and cancellations go through Stripe's customer portal.</td></tr>
+        <tr><td>Locked content is in the page, just hidden</td><td>Content lives in the database. Row-level security only sends what the member's tier allows.</td></tr>
+        <tr><td>Guide limit checked in the browser</td><td>The database refuses a request over the monthly allowance, whatever the page does.</td></tr>
+        <tr><td>No alerts for new Guide requests</td><td>An email to you for each new request, and to the member when you reply.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">The site's look, pages and content stay the same. What changes is where data lives and who decides access.</p>
+  </div>
+</section>
+
+<section class="band alt" id="phases">
+  <div class="wrap">
+    <h2>Five phases, each one usable on its own</h2>
+
+    <div class="ph"><span class="wk">Week 1</span><h3>1. Foundations</h3>
+      <ul><li>Buy the domain, for example sheepdoghub.com, and set up a business email address.</li>
+      <li>Create the Supabase project, the Stripe account (business details and bank account) and a hosting account.</li>
+      <li>Write a privacy policy, terms of service and a cookie notice. Paid memberships need them, and Stripe asks for them.</li>
+      <li>Move the current page into a small project in Git, so every change is tracked.</li></ul>
+      <p class="done"><b>Done when:</b> the current hub loads on your own domain.</p></div>
+
+    <div class="ph"><span class="wk">Weeks 1–2</span><h3>2. Real accounts</h3>
+      <ul><li>Swap the demo sign-in for Supabase Auth: sign up, verify email, sign in, sign out and forgotten password.</li>
+      <li>Keep the "sign in every visit" rule by setting short sessions with no "remember me" option.</li>
+      <li>Create a <code>profiles</code> table for name, business, business type and website, so the profile page reads and saves there.</li>
+      <li>Remove Admin / Admin. Give your own account the admin role and turn on two-factor sign-in for it.</li></ul>
+      <p class="done"><b>Done when:</b> a member can sign up on a laptop and sign in on a phone, and only your account sees the Guide inbox.</p></div>
+
+    <div class="ph"><span class="wk">Weeks 2–3</span><h3>3. Payments</h3>
+      <ul><li>Create three Stripe products with monthly prices: Pup $19, Herder $49 and Top Dog $129. Add yearly prices if you want them.</li>
+      <li>New members choose a tier, pay with Stripe Checkout, then land back in the hub.</li>
+      <li>A small server function (webhook) listens to Stripe and updates the member's tier when they pay, change plan, cancel or a payment fails.</li>
+      <li>Add a "Manage billing" button on the profile page that opens Stripe's customer portal.</li>
+      <li>Turn on Stripe Tax if you need to charge VAT or sales tax.</li></ul>
+      <p class="done"><b>Done when:</b> paying in Stripe's test mode unlocks the right tier, and cancelling locks it again at the end of the period.</p></div>
+
+    <div class="ph"><span class="wk">Weeks 3–4</span><h3>4. Lock content and member data on the server</h3>
+      <ul><li>Move the 32 resources, 16 courses and herding plan tasks into database tables, each with a tier.</li>
+      <li>Add rules so the database only returns content at or below the member's paid tier.</li>
+      <li>Store saved items, ticked steps, lesson progress and plan settings per member, so they follow them across devices.</li>
+      <li>Move Guide requests into the database, with a rule that enforces 2 a month for Herder and 6 for Top Dog.</li>
+      <li>Send emails with Resend or Postmark: to you for each new request, and to the member when you reply.</li></ul>
+      <p class="done"><b>Done when:</b> a Pup member can't fetch a Herder course even by calling the database directly.</p></div>
+
+    <div class="ph"><span class="wk">Week 5</span><h3>5. Test and launch</h3>
+      <ul><li>Run through every tier with Stripe test cards: sign up, upgrade, downgrade, cancel and a failed payment.</li>
+      <li>Check the security list below.</li>
+      <li>Soft-launch to 5–10 friendly businesses at a founding-member price, and fix what they find.</li>
+      <li>Switch Stripe to live mode and open sign-ups.</li></ul>
+      <p class="done"><b>Done when:</b> the first real payment comes in and the member gets the right access.</p></div>
+  </div>
+</section>
+
+<section class="band" id="data">
+  <div class="wrap">
+    <h2>Nine tables hold the whole product</h2>
+    <div class="scrollt"><table class="stack">
+      <thead><tr><th>Table</th><th>Holds</th><th>Who can read it</th></tr></thead>
+      <tbody>
+        <tr><td><code>profiles</code></td><td>Name, business, business type, website, role (member or admin)</td><td>The member, and admin</td></tr>
+        <tr><td><code>subscriptions</code></td><td>Stripe customer and subscription ids, tier, status, renewal date</td><td>The member (read only), and admin. Only the Stripe webhook writes.</td></tr>
+        <tr><td><code>resources</code></td><td>Paddock items: title, category, format, tier, steps</td><td>Members whose tier is high enough</td></tr>
+        <tr><td><code>courses</code> and <code>lessons</code></td><td>Training school sections, courses, lessons and steps</td><td>Members whose tier is high enough</td></tr>
+        <tr><td><code>progress</code></td><td>Ticked resource steps and completed lessons</td><td>The member</td></tr>
+        <tr><td><code>saved_items</code></td><td>The member's kennel</td><td>The member</td></tr>
+        <tr><td><code>plans</code></td><td>Herding plan settings and ticked tasks</td><td>The member</td></tr>
+        <tr><td><code>guide_requests</code></td><td>Request details, status, Guide reply, dates</td><td>The member who sent it, and admin</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band alt" id="costs">
+  <div class="wrap">
+    <h2>Running costs stay small until you grow</h2>
+    <div class="cost">
+      <div><b>$0–$25</b><span>a month for Supabase. The free plan suits testing, and Pro is about $25 for launch.</span></div>
+      <div><b>$0–$20</b><span>a month for hosting on Netlify or Vercel. Check their terms for commercial use.</span></div>
+      <div><b>About 3%</b><span>of each payment to Stripe, roughly 2.9% + 30¢ per US card charge. Rates vary by country.</span></div>
+      <div><b>$10–$20</b><span>a year for the domain. Transactional email is free up to a few thousand a month.</span></div>
+    </div>
+    <p class="note">Prices are approximate as of late 2026. Check each provider's pricing page before you commit. Build cost depends on who builds it: a freelance developer typically quotes this as a 3–5 week project.</p>
+  </div>
+</section>
+
+<section class="band" id="security">
+  <div class="wrap">
+    <h2>Security list to tick before launch</h2>
+    <ul>
+      <li>No passwords, API keys or the Stripe secret key anywhere in the page's code. Only the Supabase public key goes in the browser.</li>
+      <li>Row-level security turned on for every table, and tested by signing in as a Pup member.</li>
+      <li>The Stripe webhook checks Stripe's signature before changing anyone's tier.</li>
+      <li>Two-factor sign-in on your admin account, Stripe account and Supabase account.</li>
+      <li>Guide request text shown as plain text, never as HTML. The current hub already does this.</li>
+      <li>Daily database backups turned on (included in Supabase Pro).</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band alt" id="decide">
+  <div class="wrap">
+    <h2>Five decisions to make before building starts</h2>
+    <ol class="dec">
+      <li><b>Who builds it?</b> You, a freelance developer, or Claude in this session working with your Supabase and Stripe accounts. Claude would need you to allow those two services in this environment's network settings.</li>
+      <li><b>Final prices.</b> Keep $19, $49 and $129 a month, and decide whether to offer yearly plans, for example two months free.</li>
+      <li><b>A free trial?</b> For example, 7 days of Herder, which Stripe handles automatically.</li>
+      <li><b>Sign-in options.</b> Email and password only, or Google sign-in too.</li>
+      <li><b>Refunds and tax.</b> Your refund policy, and whether you need to register for VAT or sales tax where your customers are.</li>
+    </ol>
+  </div>
+</section>
+</body>
+</html>

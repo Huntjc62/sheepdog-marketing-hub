@@ -1,0 +1,13 @@
+project_id = "sheepdog-marketing-hub"
+
+[auth]
+site_url = "http://localhost:3000"
+# Members sign in on every visit: keep sessions short.
+jwt_expiry = 3600
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+[functions.stripe-webhook]
+verify_jwt = false
