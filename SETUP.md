@@ -89,9 +89,12 @@ Also:
   - takes the tier only from the member's Stripe subscription, through Checkout and the billing portal;
   - loads content from the database, with locked items sent as outlines only (`resource_catalog`, `course_catalog`);
   - stores Guide requests in `guide_requests`, with the monthly allowance enforced by the database;
-  - downloads files through short-lived Storage links.
+  - downloads files through short-lived Storage links;
+  - gives the admin the Admin centre: add, edit, hide and delete resources and courses in the database, with
+    files uploaded to the private `resource-files` bucket (up to 50 MB) and unused files deleted. A course and its
+    lessons save together through `admin_save_course`. "Restore original" is demo-only: the live site keeps no copy.
 
-Not yet on the live site: **editing content in the Admin centre** (the link is hidden there for now) and the AI step rewrite.
+Not yet on the live site: the AI step rewrite (it needs an Anthropic API key behind an Edge Function).
 
 **Content is still public in this repository** (`index.html`, `supabase/seed.sql`). Make the GitHub repository private
 before you launch; Vercel keeps deploying from a private repository.
@@ -112,7 +115,7 @@ supabase functions deploy stripe-webhook --no-verify-jwt
 Then add a webhook endpoint in Stripe pointing at `https://<ref>.supabase.co/functions/v1/stripe-webhook` with these events: `checkout.session.completed`, `customer.subscription.created`, `.updated`, `.deleted`, `.paused` and `.resumed`, `invoice.paid` and `invoice.payment_failed`. (Done for the test sandbox on 21 December 2026.)
 
 ## Making yourself admin
-After you sign up on the real site, run this once in Supabase's SQL editor:
+Done on 21 December 2026: the owner's account is the live site's admin. To add another admin later, have them sign up, then run this once in Supabase's SQL editor:
 ```sql
 update public.profiles set role = 'admin'
 where id = (select id from auth.users where email = 'YOUR EMAIL');

@@ -1171,7 +1171,7 @@ const ROUTES=['home','paddock','training','plan','guide','inbox','admin','profil
 const go=r=>{if(location.hash==='#'+r)route();else location.hash=r};
 function route(){
  let r=ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'home';
- if((r==='inbox'||r==='admin')&&!ME?.admin||r==='admin'&&LV)r='home';
+ if((r==='inbox'||r==='admin')&&!ME?.admin)r='home';
  if(LV&&ME&&(r==='guide'||r==='inbox'))liveGuideLoad();
  document.querySelectorAll('.view').forEach(v=>v.hidden=v.dataset.view!==r);
  if(r==='admin')renderAdmin();
@@ -1296,6 +1296,7 @@ const LV=window.SHEEPDOG_LIVE&&window.supabase?.createClient?window.SHEEPDOG_LIV
 // Sessions live in sessionStorage: closing the tab signs the member out, so they sign in on each visit.
 const sb=LV?window.supabase.createClient(LV.url,LV.key,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}}):null;
 let LP=null,LSUB=null,lvTimer=0,lvBusy=false;
+const LA={ready:false,res:[],course:[],sort:{res:0,course:0}};
 const LIVE_PLAN=['goal','goalSet','hours','biz','budget','len','start','pdone','secs','cat','billing','planSet','gdraft'];
 const lvErr=(e,fb)=>{const m=String(e?.message||e||'');console.warn(m);return fb};
 function liveState(){const plan={};LIVE_PLAN.forEach(k=>{if(S[k]!==undefined)plan[k]=S[k]});
@@ -1333,7 +1334,7 @@ async function liveEnter(u){
 }
 // ---- content: everything comes from the database; locked items arrive as outlines only ----
 const lvRes=(r,full)=>{const x={id:r.id,t:r.title,s:r.summary,c:r.category,f:r.format,m:r.time_label,tier:r.tier,st:full?r.steps:Array(r.step_count||1).fill('')};
- if(full){if(r.file_path)x.fl={path:r.file_path,n:r.file_name||'file',t:r.file_type||'application/octet-stream',z:+r.file_size||0};if(r.file_link){x.lk=r.file_link;if(r.file_link_label)x.lkn=r.file_link_label}if((r.file_path||r.file_link)&&r.file_note)x.fd=r.file_note}
+ if(full){if(r.file_path)x.fl={id:r.file_path,path:r.file_path,n:r.file_name||'file',t:r.file_type||'application/octet-stream',z:+r.file_size||0};if(r.file_link){x.lk=r.file_link;if(r.file_link_label)x.lkn=r.file_link_label}if((r.file_path||r.file_link)&&r.file_note)x.fd=r.file_note}
  else if(r.has_download)x.dlx=1;return x};
 async function liveContent(){
  const q=await Promise.all([sb.from('resource_catalog').select('*').order('sort'),sb.from('resources').select('*').order('sort'),sb.from('course_catalog').select('*').order('sort'),sb.from('courses').select('*').order('sort'),sb.from('lessons').select('*').order('idx')]);
@@ -1344,13 +1345,44 @@ async function liveContent(){
  const lby={};les.forEach(l=>(lby[l.course_id]=lby[l.course_id]||[]).push({t:l.title,m:l.minutes,st:l.steps}));
  const cfull=Object.fromEntries(crs.filter(c=>!c.hidden).map(c=>[c.id,c]));
  const ci=ccat.map(c=>({id:c.id,tier:c.tier,sec:c.section,t:c.title,s:c.summary,l:cfull[c.id]?(lby[c.id]||[]):[]}));
+ if(ME?.admin){
+  LA.res=res.map(r=>({id:r.id,kind:'res',item:lvRes(r,true),hidden:!!r.hidden,builtin:true,edited:false}));
+  LA.course=crs.map(c=>({id:c.id,kind:'course',item:{id:c.id,tier:c.tier,sec:c.section,t:c.title,s:c.summary,l:lby[c.id]||[]},hidden:!!c.hidden,builtin:true,edited:false}));
+  LA.sort={res:Math.max(0,...res.map(r=>r.sort||0)),course:Math.max(0,...crs.map(c=>c.sort||0))};LA.ready=true}
  I.splice(0,I.length,...ri);C.splice(0,C.length,...ci);
  for(const k in byId)delete byId[k];I.forEach(x=>byId[x.id]=x);
  for(const k in cById)delete cById[k];C.forEach(x=>cById[x.id]=x);
  FORMS.splice(0,FORMS.length,...[...new Set(I.map(x=>x.f))].sort());
  const ff=$('fform'),fv=ff.value;ff.innerHTML='<option value="">All formats</option>'+FORMS.map(f=>`<option>${esc(f)}</option>`).join('');ff.value=FORMS.includes(fv)?fv:'';
  if(ME&&!document.body.classList.contains('onboarding'))all();
+ renderAdmin();
 }
+// ---- Admin centre on the live site: content in the database, files in Supabase Storage ----
+const lvFileOk=v=>typeof v==='string'&&/^[A-Za-z0-9_.\/-]{3,300}$/.test(v)&&!v.includes('..');
+async function liveUpload(f,t){
+ const safe=f.name.replace(/[^A-Za-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(-80)||'file';
+ const path=`res/${Date.now().toString(36)}${Math.random().toString(36).slice(2,8)}/${safe}`;
+ const {error}=await sb.storage.from('resource-files').upload(path,f,{contentType:t,upsert:false});
+ if(error)throw {code:/size|large|exceed/i.test(error.message)?'too_large':'failed'};
+ return {id:path,path,n:f.name.slice(0,120),t,z:f.size}}
+async function liveRelease(path,keep,skip){
+ if(!lvFileOk(path)||path===keep)return;
+ if(LA.res.some(x=>x.id!==skip&&x.item.fl?.path===path))return;
+ await sb.storage.from('resource-files').remove([path]).catch(()=>{})}
+async function liveAdminSave(kind,id,item,isNew){
+ if(kind==='res'){const fl=item.fl;
+  const row={id,title:item.t,summary:item.s,category:item.c,format:item.f,tier:item.tier,time_label:item.m,steps:item.st,
+   file_path:fl?.path||null,file_name:fl?fl.n:null,file_type:fl?fl.t:null,file_size:fl?fl.z:null,
+   file_link:item.lk||null,file_link_label:item.lk&&item.lkn||null,file_note:(fl||item.lk)&&item.fd||null};
+  if(isNew)row.sort=LA.sort.res+1;
+  const {error}=await sb.from('resources').upsert(row);if(error)throw error}
+ else{const {error}=await sb.rpc('admin_save_course',{c:{id,section:item.sec,tier:item.tier,title:item.t,summary:item.s,...(isNew?{sort:LA.sort.course+1}:{})},ls:item.l.map(l=>({title:l.t,minutes:l.m,steps:l.st}))});if(error)throw error}
+ await liveContent()}
+async function liveAdminAct(act,kind,x){
+ const tb=kind==='res'?'resources':'courses';
+ if(act==='hide'){const {error}=await sb.from(tb).update({hidden:!x.hidden}).eq('id',x.id);if(error)throw error}
+ if(act==='del'){const {error}=await sb.from(tb).delete().eq('id',x.id);if(error)throw error;if(kind==='res'&&x.item.fl)LA.res=LA.res.filter(v=>v.id!==x.id),await liveRelease(x.item.fl.path)}
+ await liveContent()}
 async function liveDownload(x){
  try{toast('Preparing your download…');
   const {data,error}=await sb.storage.from('resource-files').createSignedUrl(x.fl.path,120,{download:dlName(x.fl)});
@@ -1577,7 +1609,8 @@ async function download(id){
   await dls.save({filename:dlName(x.fl),data});toast('Downloaded.')}
  catch(e){if(e?.code==='declined')return;toast(e?.code==='missing'?'That file isn\'t available right now. Please tell the Sheepdog team.':'The download didn\'t work. Try again.')}
 }
-function cleanFile(v){if(!v||typeof v!=='object')return null;const id=String(v.id||'');if(!/^[A-Za-z0-9_-]{8,80}$/.test(id)||!FT[v.t])return null;const o={id,n:strip(v.n,120)||'file',t:v.t,z:Math.max(0,Math.round(+v.z)||0)};if(v.w===1||isOffice(v.t))o.w=1;return o}
+function cleanFile(v){if(!v||typeof v!=='object')return null;const id=String(v.id||'');
+ if(LV){if(!lvFileOk(id)||!FT[v.t])return null;return {id,path:id,n:strip(v.n,120)||'file',t:v.t,z:Math.max(0,Math.round(+v.z)||0)}}if(!/^[A-Za-z0-9_-]{8,80}$/.test(id)||!FT[v.t])return null;const o={id,n:strip(v.n,120)||'file',t:v.t,z:Math.max(0,Math.round(+v.z)||0)};if(v.w===1||isOffice(v.t))o.w=1;return o}
 const cleanLink=v=>{const u=strip(v,500);return /^https:\/\/[^\s<>"']+$/i.test(u)?u:''};
 function clean(kind,id,v){
  if(!v||typeof v!=='object')return null;
@@ -1588,6 +1621,7 @@ function clean(kind,id,v){
  return sec&&l.length?{id,tier,sec,t,s:sm,l}:null;
 }
 function contentList(kind){
+ if(LV)return kind==='res'?LA.res:LA.course;
  const base=kind==='res'?I0:C0,out=[];
  for(const b of base){const d=CNT.docs[b.id],it=d&&d.kind===kind&&d.item?clean(kind,b.id,d.item):null;
   out.push({id:b.id,kind,item:it||b,builtin:true,hidden:!!(d&&d.kind===kind&&d.hidden),edited:!!it})}
@@ -1596,7 +1630,7 @@ function contentList(kind){
  return out;
 }
 const stOf=x=>x.hidden?'hidden':!x.builtin?'new':x.edited?'edited':'builtin';
-const STN={builtin:'Built-in',edited:'Edited',new:'New',hidden:'Hidden'};
+const STN={builtin:LV?'Live':'Built-in',edited:'Edited',new:'New',hidden:'Hidden'};
 function applyContent(){
  I.splice(0,I.length,...contentList('res').filter(x=>!x.hidden).map(x=>x.item));
  C.splice(0,C.length,...contentList('course').filter(x=>!x.hidden).map(x=>x.item));
@@ -1616,11 +1650,12 @@ async function initContent(){
   e=>{clearTimeout(t);CNT.err='Content changes could not be loaded ('+esc(e?.code||'error')+'). The built-in content is showing.';renderAdmin()});
 }
 const AD={tab:'over',q:'',tier:'0',edit:null};
-const canWrite=()=>!!(CNT.db&&CNT.ready&&G.admin);
+const canWrite=()=>LV?!!(ME?.admin&&LA.ready):!!(CNT.db&&CNT.ready&&G.admin);
 function renderAdmin(){
  if(!ME?.admin||$('apanel').closest('.view').hidden)return;
  const el=$('astate');
- if(CNT.err==='nodb'){el.className='astate bad';el.textContent='Changes can\'t be saved from this view. Open the hub on claude.ai, signed in as its owner, to manage content.'}
+ if(LV){el.className=LA.ready?'astate ok':'astate';el.textContent=LA.ready?'Connected to the live database. Anything you save here goes live for every member straight away.':'Loading content…'}
+ else if(CNT.err==='nodb'){el.className='astate bad';el.textContent='Changes can\'t be saved from this view. Open the hub on claude.ai, signed in as its owner, to manage content.'}
  else if(CNT.err){el.className='astate bad';el.textContent=CNT.err}
  else if(!CNT.ready){el.className='astate';el.textContent='Loading content…'}
  else if(!G.admin){el.className='astate bad';el.textContent='You\'re signed in as Admin, but only the hub\'s owner or editors on claude.ai can save changes. You can look around, but saving is switched off.'}
@@ -1632,12 +1667,12 @@ function renderAdmin(){
   $('apanel').innerHTML=`<div class="astats">
    <div><b>${live.length}</b><span>Resources live · ${[1,2,3].map(n=>`${cnt(live,x=>x.item.tier===n)} ${TIERS[n].n}`).join(', ')}</span></div>
    <div><b>${liveC.length}</b><span>Training courses live · ${liveC.reduce((a,x)=>a+x.item.l.length,0)} lessons</span></div>
-   <div><b>${cnt(all2,x=>!x.builtin&&!x.hidden)}</b><span>Added by you</span></div>
-   <div><b>${cnt(all2,x=>x.edited)}</b><span>Built-in items you've edited</span></div>
+   ${LV?`<div><b>${cnt(all2,x=>x.id.startsWith('n-')&&!x.hidden)}</b><span>Added by you</span></div><div><b>${cnt(R,x=>x.item.fl||x.item.lk)}</b><span>Resources with a file or link</span></div>`:`<div><b>${cnt(all2,x=>!x.builtin&&!x.hidden)}</b><span>Added by you</span></div>
+   <div><b>${cnt(all2,x=>x.edited)}</b><span>Built-in items you've edited</span></div>`}
    <div><b>${cnt(all2,x=>x.hidden)}</b><span>Hidden from members</span></div>
    <div><b>${G.all.filter(r=>(r.status||'new')==='new').length}</b><span>New Guide requests</span></div></div>
    <div class="aa" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" data-aadd="res" ${canWrite()?'':'disabled'}>Add a resource</button><button class="btn" type="button" data-aadd="course" ${canWrite()?'':'disabled'}>Add a training course</button><a class="btn ghost" href="#inbox">Open the Guide inbox</a></div>
-   <p class="muted" style="font-size:14px;margin-top:16px">Built-in content can be edited or hidden, and restored to the original at any time. Hiding something removes it for members, but keeps it here so you can show it again.</p>`;
+   <p class="muted" style="font-size:14px;margin-top:16px">${LV?'Edit, hide or delete anything. Hiding something removes it for members, but keeps it here so you can show it again. Deleting can\'t be undone.':'Built-in content can be edited or hidden, and restored to the original at any time. Hiding something removes it for members, but keeps it here so you can show it again.'}</p>`;
   return;
  }
  const kind=AD.tab;
@@ -1655,7 +1690,7 @@ function adminList(){
   return `<div class="arow ${x.hidden?'hid':''}"><div class="ai"><h4>${esc(it.t)}<span class="ast ast-${s}">${STN[s]}</span>${x.hidden&&x.edited?'<span class="ast ast-edited">Edited</span>':''}</h4><p>${meta}</p></div>
   <div class="aa"><button class="btn small" type="button" data-aedit="${k}" ${w}>Edit</button>${x.hidden?'':`<button class="btn ghost small" type="button" data-aprev="${k}">Preview</button>`}
   <button class="btn ghost small" type="button" data-ahide="${k}" ${w}>${x.hidden?'Show':'Hide'}</button>
-  ${x.builtin?(x.edited?`<button class="btn ghost small" type="button" data-arestore="${k}" ${w}>Restore original</button>`:''):`<button class="btn ghost small" type="button" data-adel="${k}" ${w}>Delete</button>`}</div></div>`};
+  ${LV?`<button class="btn ghost small" type="button" data-adel="${k}" ${w}>Delete</button>`:x.builtin?(x.edited?`<button class="btn ghost small" type="button" data-arestore="${k}" ${w}>Restore original</button>`:''):`<button class="btn ghost small" type="button" data-adel="${k}" ${w}>Delete</button>`}</div></div>`};
  $('alist').innerHTML=!L.length?'<div class="req"><h4>Nothing matches</h4><p class="muted">Try another search or tier.</p></div>'
   :kind==='res'?L.map(row).join(''):SECS.map(sc=>{const g=L.filter(x=>x.item.sec===sc.id);return g.length?`<h3 class="asec">${sc.n}</h3>`+g.map(row).join(''):''}).join('');
 }
@@ -1667,9 +1702,9 @@ function renum(){document.querySelectorAll('#alessons .alesson').forEach((b,i,a)
 function adminEdit(kind,id){
  if(!canWrite())return;
  const x=id?contentList(kind).find(v=>v.id===id):null,it=x?x.item:kind==='res'?{tier:1,c:CATS[0],st:[]}:{tier:1,sec:'social',l:[{t:'',m:10,st:[]}]};
- AD.edit={kind,id:x?.id||null,builtin:!!x?.builtin};
+ AD.edit={kind,id:x?.id||null,builtin:!LV&&!!x?.builtin};
  $('atitle').textContent=x?`Edit ${kind==='res'?'resource':'course'}`:kind==='res'?'Add a resource':'Add a training course';
- $('asub').textContent=x?.builtin?'This is built-in content. Your version replaces it for members, and you can restore the original at any time.':x?'Changes go live for members as soon as you save.':`New ${kind==='res'?'resources appear in The Paddock':'courses appear in Training'} for members on the tier you choose and above.`;
+ $('asub').textContent=!LV&&x?.builtin?'This is built-in content. Your version replaces it for members, and you can restore the original at any time.':x?'Changes go live for members as soon as you save.':`New ${kind==='res'?'resources appear in The Paddock':'courses appear in Training'} for members on the tier you choose and above.`;
  $('aerr').textContent='';
  $('abody').innerHTML=`<label for="a-t">Title<input id="a-t" maxlength="120" required value="${esc(it.t||'')}"></label>
   <label for="a-s">Summary<textarea id="a-s" rows="2" maxlength="400" required>${esc(it.s||'')}</textarea><small>One or two sentences. Members see this on the card.</small></label>
@@ -1691,9 +1726,9 @@ function adminEdit(kind,id){
 }
 const ACCEPT='.pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.csv,.txt,.md,.json';
 async function fileBox(msg){
- const el=$('afilebox');if(!el)return;const assets=await window.claude?.use?.('assets');AD.assets=assets;
+ const el=$('afilebox');if(!el)return;const assets=LV?{live:1}:await window.claude?.use?.('assets');AD.assets=assets;
  el.innerHTML=(AD.fl?`<div class="achip"><b>${esc(AD.fl.n)}</b><span>${ftype(AD.fl.t)} · ${fsize(AD.fl.z)}</span>${assets?`<button class="btn ghost small" type="button" id="afrep">Replace</button>`:''}<button class="btn ghost small" type="button" id="afdel">Remove</button></div>`
-  :assets?`<label for="a-file">Upload a file<input id="a-file" type="file" accept="${ACCEPT}"><small>Word, Excel, PowerPoint, PDF, image, video, CSV or text. Up to 32 MB, or 23 MB for Word, Excel and PowerPoint.</small></label>`:`<p class="muted" style="margin:0;font-size:14px">Uploading files needs the hub's owner signed in on claude.ai. You can still add a link below.</p>`)
+  :assets?`<label for="a-file">Upload a file<input id="a-file" type="file" accept="${ACCEPT}"><small>Word, Excel, PowerPoint, PDF, image, video, CSV or text. ${LV?'Up to 50 MB.':'Up to 32 MB, or 23 MB for Word, Excel and PowerPoint.'}</small></label>`:`<p class="muted" style="margin:0;font-size:14px">Uploading files needs the hub's owner signed in on claude.ai. You can still add a link below.</p>`)
   +`<input id="a-file2" type="file" accept="${ACCEPT}" hidden><p class="aerr" id="aferr" role="status">${esc(msg||'')}</p>`;
  aiBox();
 }
@@ -1702,6 +1737,11 @@ async function pickFile(f){
  const ext=(f.name.split('.').pop()||'').toLowerCase(),t=EXT[ext];
  if(!t){fileBox(['doc','xls','ppt'].includes(ext)?'That\'s an older Office format. Open it in Word, Excel or PowerPoint and save it as .docx, .xlsx or .pptx, then upload that.':'That file type can\'t be uploaded. Use Word, Excel, PowerPoint, PDF, an image, video, CSV or text, or paste a share link instead.');return}
  const off=isOffice(t);
+ if(LV){if(f.size>50*1048576){fileBox('That file is over 50 MB. Make it smaller or use a share link instead.');return}
+  er().className='aerr';er().textContent='Uploading…';$('asave').disabled=true;
+  try{const r=await liveUpload(f,t);AD.fresh.push(r.id);AD.fl=r;AD.file=f;fileBox()}
+  catch(e){fileBox(e?.code==='too_large'?'That file is too large. The limit is 50 MB.':'The upload didn\'t work. Try again.')}
+  finally{$('asave').disabled=false}return}
  if(f.size>(off?23:32)*1048576){fileBox(`That file is over ${off?23:32} MB. Make it smaller or use a share link instead.`);return}
  er().className='aerr';er().textContent='Uploading…';$('asave').disabled=true;
  try{const r=off?await AD.assets.upload(new Blob([JSON.stringify({sheepdogFile:1,name:f.name.slice(0,120),type:t,size:f.size,data:b64(await f.arrayBuffer())})],{type:'application/json'}),{type:'application/json'}):await AD.assets.upload(f,{type:t});
@@ -1711,6 +1751,7 @@ async function pickFile(f){
  finally{$('asave').disabled=false}
 }
 async function releaseFile(id,keep,skip){
+ if(LV)return liveRelease(id,keep,skip);
  if(!id||id===keep||!AD.assets&&!(AD.assets=await window.claude?.use?.('assets')))return;
  if(Object.entries(CNT.docs).some(([k,d])=>k!==skip&&d?.item?.fl?.id===id))return;
  try{await AD.assets.delete(id)}catch(e){}
@@ -1773,6 +1814,11 @@ async function adminSave(){
  if(!item)return er.textContent='Something in this form isn\'t valid. Check each field and try again.';
  const cur=CNT.docs[id],{id:_,...data}=item;
  $('asave').disabled=true;er.textContent='';
+ if(LV){try{await liveAdminSave(E.kind,id,item,!E.id);const keep=item.fl?.id;AD.saved=true;$('adlg').close();
+   if(E.kind==='res'){await releaseFile(AD.orig,keep,id);for(const f of AD.fresh)await releaseFile(f,keep,id)}
+   toast(E.id?'Saved. Members see the change now.':'Added. Members can see it now.')}
+  catch(e){console.warn(e);er.textContent='That didn\'t save. Check you\'re connected and try again.'}
+  finally{$('asave').disabled=false}return}
  try{await CNT.db.doc('content/'+id).set({kind:E.kind,item:data,hidden:!!cur?.hidden,builtin:E.builtin,created:cur?.created||Date.now(),updated:Date.now()});
   const keep=item.fl?.id;AD.saved=true;$('adlg').close();
   if(E.kind==='res'){await releaseFile(AD.orig,keep,id);for(const f of AD.fresh)await releaseFile(f,keep,id)}
@@ -1787,6 +1833,10 @@ function askConfirm(title,msg,label,fn){
 }
 async function adminAct(act,key){
  if(!canWrite())return;const [kind,id]=key.split(':'),x=contentList(kind).find(v=>v.id===id);if(!x)return;
+ if(LV){const nm=`"${x.item.t}"`,run=async(ok)=>{try{await liveAdminAct(act,kind,x);toast(ok)}catch(e){console.warn(e);toast('That didn\'t save. Try again.')}};
+  if(act==='hide')return run(x.hidden?'Shown to members again.':'Hidden from members.');
+  if(act==='del')return askConfirm('Delete this for good?',`${nm} will be removed for every member, along with their progress on it${x.item.fl?' and its attached file':''}. This can't be undone. To take it away for now instead, use Hide.`,'Delete',()=>run('Deleted.'));
+  return}
  const ref=CNT.db.doc('content/'+id),d=CNT.docs[id],nm=`"${x.item.t}"`;
  const run=async(f,ok)=>{try{await f();toast(ok)}catch(e){toast('That didn\'t save. Try again.')}};
  if(act==='hide'){
@@ -1837,7 +1887,7 @@ function head(){
  const a=ME.admin?null:accts()[ME.id]||{},nm=ME.admin?'Admin':(a.name||'Member'),ini=nm.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'S';
  $('tiername').textContent=ME.admin?'Admin · all access':TIERS[S.tier].n;$('acname').textContent=nm;$('av').textContent=ini;$('pav').textContent=ini;
  $('hhi').textContent=ME.admin?'Welcome back, Admin.':`Welcome back, ${nm.split(' ')[0]}.`;
- $('inboxnav').hidden=!ME.admin;$('adminnav').hidden=!ME.admin||!!LV;
+ $('inboxnav').hidden=!ME.admin;$('adminnav').hidden=!ME.admin;
  profile();
 }
 function all(){if(!ME)return;head();chips();lib();courses();tiers();planner();kennel();home();renderQuota()}
