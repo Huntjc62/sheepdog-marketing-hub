@@ -399,7 +399,18 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
 #adlg[open] #aform{display:flex;flex-direction:column;gap:0;max-height:calc(100dvh - 24px)}
 #adlg .dh{flex:none;padding:18px 24px}#adlg .df{flex:none;padding-top:14px;border-top:1px solid var(--line)}
 #abody{display:flex;flex-direction:column;gap:14px;flex:1 1 auto;min-height:0;overflow:auto}
-#aerr:empty{display:none}#aerr{margin:10px 0 0}
+#aerr:empty{display:none}
+.afile{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.afile h3{margin:0;font-size:17px}
+.achip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sky);border-radius:10px;padding:10px 12px}
+.achip b{overflow-wrap:anywhere}.achip span{color:var(--soft);font-size:14px;margin-right:auto}
+.achip .btn{min-height:36px;padding:4px 12px;font-size:14px}
+.aai{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.aai .note{font-size:14px;color:var(--soft);flex:1 1 240px;margin:0}
+.dlbox{background:var(--sky);border-radius:12px;padding:14px 16px;margin:0 0 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.dlbox .dli{flex:1 1 240px;min-width:0}.dlbox b{display:block;overflow-wrap:anywhere}.dlbox span{color:var(--soft);font-size:14px}
+.dlbox p{margin:6px 0 0;font-size:15px}
+.dlbox .btn{min-height:40px}#aerr{margin:10px 0 0}
 .dh{background:var(--indigo);color:#fff;padding:22px 24px}
 .dh h2{font-size:clamp(24px,3.4vw,32px);margin:8px 0}
 .dh p{margin:0;color:#d6dbf5}
@@ -1030,7 +1041,7 @@ const card=x=>`<button class="card ${open(x)?'':'locked'}" type="button" data-id
  <div class="top"><span class="tier t${x.tier}">${TIERS[x.tier].n}</span><span class="pill">${x.f}</span></div>
  <h3>${esc(x.t)}</h3><p>${esc(x.s)}</p>
  ${open(x)&&pct(x)?`<div class="prog" aria-label="${pct(x)}% done"><i style="width:${pct(x)}%"></i></div>`:''}
- <div class="foot"><span>${x.c}</span><span>${x.m}${S.saved.includes(x.id)?' · saved':''}</span></div></button>`;
+ <div class="foot"><span>${x.c}</span><span>${x.m}${hasDl(x)?' · download':''}${S.saved.includes(x.id)?' · saved':''}</span></div></button>`;
 
 function chips(){
  $('hchips').innerHTML=CATS.map(c=>`<button class="chip" type="button" data-c="${c}">${c}</button>`).join('');
@@ -1383,10 +1394,30 @@ function onbNext(){
 const strip=(v,n)=>String(v??'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,n);
 const plain=(v,n)=>strip(v,n).replace(/[<>&"'`]/g,'');
 const lines=(v,max,n)=>(Array.isArray(v)?v:String(v||'').split('\n')).map(x=>strip(x,n)).filter(Boolean).slice(0,max);
+const FT={'application/pdf':['PDF','pdf'],'image/png':['PNG image','png'],'image/jpeg':['JPEG image','jpg'],'image/webp':['WebP image','webp'],'image/gif':['GIF image','gif'],'video/mp4':['MP4 video','mp4'],'video/webm':['WebM video','webm'],'text/csv':['CSV spreadsheet','csv'],'text/plain':['text file','txt'],'text/markdown':['Markdown file','md'],'application/json':['JSON file','json']};
+const EXT={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',mp4:'video/mp4',webm:'video/webm',csv:'text/csv',txt:'text/plain',md:'text/markdown',json:'application/json'};
+const ftype=t=>(FT[t]||['file'])[0];
+const fsize=z=>z>=1048576?(z/1048576).toFixed(1)+' MB':Math.max(1,Math.round(z/1024))+' KB';
+const hasDl=x=>!!(x.fl||x.lk);
+const dlName=f=>{const e=(FT[f.t]||[])[1]||'pdf';const b=f.n.replace(/\.[A-Za-z0-9]{1,5}$/,'').replace(/[\\/:*?"<>|]+/g,'').trim()||'download';return b+'.'+e};
+function dlBox(x){if(!hasDl(x))return '';
+ return `<div class="dlbox"><div class="dli">${x.fl?`<b>${esc(x.fl.n)}</b><span>${ftype(x.fl.t)} · ${fsize(x.fl.z)}</span>`:`<b>${esc(x.lkn||'Linked file')}</b><span>Opens in a new tab</span>`}${x.fd?`<p>${esc(x.fd)}</p>`:''}</div>
+  ${x.fl?`<button class="btn small" type="button" data-dl="${x.id}">Download</button>`:''}${x.lk?`<a class="btn ${x.fl?'ghost ':''}small" href="${esc(x.lk)}" target="_blank" rel="noopener noreferrer">${x.lkn?'Open '+esc(x.lkn):'Open link'}</a>`:''}</div>`}
+async function download(id){
+ const x=byId[id];if(!x?.fl||!open(x))return;
+ const url='/_blob/'+x.fl.id,dls=await window.claude?.use?.('downloads');
+ if(!dls){window.open(url,'_blank','noopener');return}
+ try{toast('Preparing your download…');const r=await fetch(url);if(!r.ok)throw{code:'missing'};
+  await dls.save({filename:dlName(x.fl),data:await r.blob()});toast('Downloaded.')}
+ catch(e){if(e?.code==='declined')return;toast(e?.code==='missing'?'That file isn\'t available right now. Please tell the Sheepdog team.':'The download didn\'t work. Try again.')}
+}
+function cleanFile(v){if(!v||typeof v!=='object')return null;const id=String(v.id||'');if(!/^[A-Za-z0-9_-]{8,80}$/.test(id)||!FT[v.t])return null;return {id,n:strip(v.n,120)||'file',t:v.t,z:Math.max(0,Math.round(+v.z)||0)}}
+const cleanLink=v=>{const u=strip(v,500);return /^https:\/\/[^\s<>"']+$/i.test(u)?u:''};
 function clean(kind,id,v){
  if(!v||typeof v!=='object')return null;
  const t=strip(v.t,120),sm=strip(v.s,400),tier=[1,2,3].includes(+v.tier)?+v.tier:0;if(!t||!sm||!tier)return null;
- if(kind==='res'){const c=CATS.includes(v.c)?v.c:'',f=plain(v.f,30),m=plain(v.m,20),st=lines(v.st,40,800);return c&&f&&m&&st.length?{id,t,s:sm,c,f,m,tier,st}:null}
+ if(kind==='res'){const c=CATS.includes(v.c)?v.c:'',f=plain(v.f,30),m=plain(v.m,20),st=lines(v.st,40,800);if(!(c&&f&&m&&st.length))return null;
+  const o={id,t,s:sm,c,f,m,tier,st},fl=cleanFile(v.fl),lk=cleanLink(v.lk);if(fl)o.fl=fl;if(lk){o.lk=lk;const ln=strip(v.lkn,80);if(ln)o.lkn=ln}if(fl||lk){const fd=strip(v.fd,300);if(fd)o.fd=fd}return o}
  const sec=SECS.some(x=>x.id===v.sec)?v.sec:'',l=(Array.isArray(v.l)?v.l:[]).slice(0,40).map(x=>({t:strip(x?.t,120),m:Math.min(Math.max(Math.round(+x?.m)||0,1),600),st:lines(x?.st,40,800)})).filter(x=>x.t&&x.st.length);
  return sec&&l.length?{id,tier,sec,t,s:sm,l}:null;
 }
@@ -1454,7 +1485,7 @@ function adminList(){
  const q=AD.q.toLowerCase(),L=contentList(kind).filter(x=>(AD.tier==='0'||x.item.tier===+AD.tier)&&(!q||JSON.stringify(x.item).toLowerCase().includes(q)));
  const w=canWrite()?'':'disabled';
  const row=x=>{const it=x.item,s=stOf(x),k=`${kind}:${x.id}`;
-  const meta=kind==='res'?`${esc(it.c)} · ${esc(it.f)} · ${TIERS[it.tier].n} · ${it.st.length} steps`:`${TIERS[it.tier].n} · ${it.l.length} lesson${it.l.length>1?'s':''} · ${it.l.reduce((a,l)=>a+l.m,0)} min`;
+  const meta=kind==='res'?`${esc(it.c)} · ${esc(it.f)} · ${TIERS[it.tier].n} · ${it.st.length} steps${it.fl?` · ${ftype(it.fl.t)} attached`:''}${it.lk?' · link attached':''}`:`${TIERS[it.tier].n} · ${it.l.length} lesson${it.l.length>1?'s':''} · ${it.l.reduce((a,l)=>a+l.m,0)} min`;
   return `<div class="arow ${x.hidden?'hid':''}"><div class="ai"><h4>${esc(it.t)}<span class="ast ast-${s}">${STN[s]}</span>${x.hidden&&x.edited?'<span class="ast ast-edited">Edited</span>':''}</h4><p>${meta}</p></div>
   <div class="aa"><button class="btn small" type="button" data-aedit="${k}" ${w}>Edit</button>${x.hidden?'':`<button class="btn ghost small" type="button" data-aprev="${k}">Preview</button>`}
   <button class="btn ghost small" type="button" data-ahide="${k}" ${w}>${x.hidden?'Show':'Hide'}</button>
@@ -1481,19 +1512,92 @@ function adminEdit(kind,id){
    <label for="a-m">Time to complete<input id="a-m" maxlength="20" value="${esc(it.m||'')}" placeholder="2 hrs"></label>`
    :`<label for="a-sec">Section<select id="a-sec">${SECS.map(sc=>`<option value="${sc.id}" ${it.sec===sc.id?'selected':''}>${sc.n}</option>`).join('')}</select></label>`}
    <label for="a-tier">Tier<select id="a-tier">${tierOpts(it.tier)}</select><small>Members on this tier and above get it.</small></label></div>
-  ${kind==='res'?`<label for="a-st">Steps<textarea id="a-st" rows="9" maxlength="30000">${esc((it.st||[]).join('\n'))}</textarea><small>One step per line. Members tick them off as they go.</small></label>`
+  ${kind==='res'?`<div class="afile"><h3>Downloadable file</h3><div id="afilebox"></div>
+   <label for="a-lk">Or link to a file<input id="a-lk" type="url" inputmode="url" maxlength="500" placeholder="https://" value="${esc(it.lk||'')}"><small>For Word, Excel, PowerPoint or Canva files: paste a share link from Google Drive, OneDrive, Dropbox or Canva.</small></label>
+   <label for="a-lkn">Link label (optional)<input id="a-lkn" maxlength="80" placeholder="Canva template" value="${esc(it.lkn||'')}"></label>
+   <label for="a-fd">What's in the file (optional)<textarea id="a-fd" rows="2" maxlength="300">${esc(it.fd||'')}</textarea><small>Members see this next to the download. It also helps Claude rewrite the steps.</small></label></div>
+  <label for="a-st">Steps<textarea id="a-st" rows="9" maxlength="30000">${esc((it.st||[]).join('\n'))}</textarea><small>One step per line. Members tick them off as they go.</small></label>
+  <div class="aai" id="aai"></div>`
    :`<h3 style="margin:6px 0 0">Lessons</h3><div id="alessons" style="display:flex;flex-direction:column;gap:12px">${it.l.map(lessonBox).join('')}</div><button class="btn ghost small" type="button" id="aaddl" style="align-self:flex-start">Add a lesson</button>`}`;
  if(kind==='course')renum();
+ if(kind==='res'){AD.fl=it.fl?{...it.fl}:null;AD.orig=it.fl?.id||null;AD.fresh=[];AD.undo=null;fileBox();aiBox()}
  $('adlg').showModal();$('a-t').focus();
+}
+const ACCEPT='.pdf,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.csv,.txt,.md,.json';
+async function fileBox(msg){
+ const el=$('afilebox');if(!el)return;const assets=await window.claude?.use?.('assets');AD.assets=assets;
+ el.innerHTML=(AD.fl?`<div class="achip"><b>${esc(AD.fl.n)}</b><span>${ftype(AD.fl.t)} · ${fsize(AD.fl.z)}</span>${assets?`<button class="btn ghost small" type="button" id="afrep">Replace</button>`:''}<button class="btn ghost small" type="button" id="afdel">Remove</button></div>`
+  :assets?`<label for="a-file">Upload a file<input id="a-file" type="file" accept="${ACCEPT}"><small>PDF, image, video, CSV or text file, up to 32 MB.</small></label>`:`<p class="muted" style="margin:0;font-size:14px">Uploading files needs the hub's owner signed in on claude.ai. You can still add a link below.</p>`)
+  +`<input id="a-file2" type="file" accept="${ACCEPT}" hidden><p class="aerr" id="aferr" role="status">${esc(msg||'')}</p>`;
+ aiBox();
+}
+async function pickFile(f){
+ const er=()=>$('aferr');if(!f)return;
+ const ext=(f.name.split('.').pop()||'').toLowerCase(),t=EXT[ext];
+ if(!t){fileBox('That file type can\'t be uploaded. Save Word, Excel or PowerPoint files as PDF, or paste a share link instead.');return}
+ if(f.size>32*1048576){fileBox('That file is over 32 MB. Compress it or use a link instead.');return}
+ er().className='aerr';er().textContent='Uploading…';$('asave').disabled=true;
+ try{const r=await AD.assets.upload(f,{type:t});AD.fresh.push(r.id);AD.fl={id:r.id,n:f.name.slice(0,120),t,z:r.sizeBytes||f.size};AD.file=f;fileBox();
+}
+ catch(e){fileBox(e?.code==='unsupported_type'?String(e.message||'That file type can\'t be uploaded.'):e?.code==='too_large'?'That file is too large. The limit is 32 MB.':e?.code==='quota_or_state'?'The hub\'s file storage is full. Remove files you no longer use.':'The upload didn\'t work. Try again.')}
+ finally{$('asave').disabled=false}
+}
+async function releaseFile(id,keep,skip){
+ if(!id||id===keep||!AD.assets&&!(AD.assets=await window.claude?.use?.('assets')))return;
+ if(Object.entries(CNT.docs).some(([k,d])=>k!==skip&&d?.item?.fl?.id===id))return;
+ try{await AD.assets.delete(id)}catch(e){}
+}
+let aiCtl=null;
+async function aiBox(){
+ const el=$('aai');if(!el)return;const sample=await window.claude?.use?.('sample');AD.sample=sample;
+ if(!sample){el.innerHTML='';return}
+ const has=AD.fl||cleanLink($('a-lk')?.value);
+ el.innerHTML=`<button class="btn small" type="button" id="aairun" ${has?'':'disabled'}>Rewrite steps to fit the file</button>${AD.undo?'<button class="btn ghost small" type="button" id="aaiundo">Undo rewrite</button>':''}<p class="note">${has?'Claude keeps the useful tips and rewrites them around the attached file. You check them before saving.':'Attach a file or link to rewrite the steps around it.'}</p>`;
+}
+async function aiRewrite(){
+ const sample=AD.sample;if(!sample)return;const btn=$('aairun'),note=()=>$('aai').querySelector('.note');
+ if(aiCtl){aiCtl.abort();return}
+ const fl=AD.fl,lk=cleanLink($('a-lk').value),fd=strip($('a-fd').value,300),cur=lines($('a-st').value,40,800);
+ let excerpt='',images;
+ try{if(fl&&/^text\/|json/.test(fl.t)){const tx=AD.file&&AD.file.name===fl.n?await AD.file.text():await (await fetch('/_blob/'+fl.id)).text();excerpt=tx.slice(0,12000)}
+  else if(fl&&/^image\//.test(fl.t)&&fl.t!=='image/gif'){const lim=await sample.limits().catch(()=>null);if(lim?.images&&fl.z<=lim.images.maxInputBytes)images=[AD.file&&AD.file.name===fl.n?AD.file:await (await fetch('/_blob/'+fl.id)).blob()]}}catch(e){}
+ const prompt=`You write instructions for The Sheepdog Marketing Hub, a members' site that gives small UK businesses marketing resources. Each resource has a short list of steps that tell the member how to use it. The admin has attached a downloadable file to this resource. Rewrite the steps so they explain how to use THIS file to get the result the resource promises.
+
+Rules:
+- Keep the useful advice from the current steps, but reshape it around the file: say which part of the file to use and when.
+- Start with a step to download or open the file.
+- 4 to 10 steps. Each is one or two plain sentences, written to the member ("you"), in UK English.
+- Only mention what is in the file if you can see it below or it is in the description. If you can't see inside the file, keep the steps about how to use a file like this, without inventing its sections, pages or column names.
+- No markdown, numbering or emoji in the steps.
+
+Resource title: ${strip($('a-t').value,120)}
+Summary: ${strip($('a-s').value,400)}
+Category: ${$('a-c').value} · Format: ${plain($('a-f').value,30)} · Tier: ${TIERS[+$('a-tier').value].n}
+Current steps:
+${cur.map((x,i)=>`${i+1}. ${x}`).join('\n')||'(none yet)'}
+
+Attached file: ${fl?`${fl.n} (${ftype(fl.t)})`:'none uploaded'}${lk?`\nLinked file: ${lk}${$('a-lkn').value?` (${strip($('a-lkn').value,80)})`:''}`:''}
+What the admin says is in the file: ${fd||'(not given)'}
+${excerpt?`\nThe file's contents (may be cut short):\n<<<\n${excerpt}\n>>>`:images?'\nThe file is the image attached to this message.':'\nYou cannot see inside the file.'}
+
+Reply with only JSON in this shape: {"steps": ["First step.", "Second step."]}`;
+ aiCtl=new AbortController();btn.textContent='Stop';note().textContent='Claude is rewriting the steps. This can take up to a minute…';
+ try{const r=await sample.json(prompt,{signal:aiCtl.signal,cache:false,...(images?{images}:{})});
+  const st=lines(Array.isArray(r?.steps)?r.steps:[],40,800);if(st.length<2)throw{code:'invalid_json'};
+  AD.undo=$('a-st').value;$('a-st').value=st.join('\n');$('aerr').textContent='';aiCtl=null;await aiBox();
+  $('aai').querySelector('.note').textContent='Steps rewritten for this file. Read them through, change anything you like, then save.';$('a-st').focus();return}
+ catch(e){aiCtl=null;await aiBox();const n=$('aai').querySelector('.note');
+  n.textContent=e?.code==='cancelled'?'Stopped. Your steps haven\'t changed.':e?.code==='not_granted'||e?.code==='sampling_disabled'?'Claude isn\'t available here, so the steps weren\'t changed. You can edit them yourself.':e?.code==='rate_limited'?'Claude is busy or you\'ve reached a usage limit. Try again later.':'That didn\'t work, and your steps haven\'t changed. Try again.'}
 }
 const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'item';
 async function adminSave(){
  const E=AD.edit,er=$('aerr');if(!E||!canWrite())return;
  const v={t:$('a-t').value,s:$('a-s').value,tier:+$('a-tier').value};
- if(E.kind==='res')Object.assign(v,{c:$('a-c').value,f:$('a-f').value,m:$('a-m').value,st:$('a-st').value});
+ if(E.kind==='res')Object.assign(v,{c:$('a-c').value,f:$('a-f').value,m:$('a-m').value,st:$('a-st').value,fl:AD.fl,lk:$('a-lk').value,lkn:$('a-lkn').value,fd:$('a-fd').value});
  else Object.assign(v,{sec:$('a-sec').value,l:[...document.querySelectorAll('#alessons .alesson')].map(b=>({t:b.querySelector('[data-f=t]').value,m:b.querySelector('[data-f=m]').value,st:b.querySelector('[data-f=st]').value}))});
  if(!strip(v.t,120))return er.textContent='Please add a title.';
  if(!strip(v.s,400))return er.textContent='Please add a short summary.';
+ if(E.kind==='res'&&strip(v.lk,500)&&!cleanLink(v.lk))return er.textContent='The file link must be a full web address starting with https://.';
  if(E.kind==='res'){if(!plain(v.f,30))return er.textContent='Please add a format, such as Checklist or Template.';if(!plain(v.m,20))return er.textContent='Please add how long it takes, such as 2 hrs.';if(!lines(v.st,40,800).length)return er.textContent='Please add at least one step.'}
  else{const bad=v.l.findIndex(l=>!strip(l.t,120)||!lines(l.st,40,800).length);if(bad>=0)return er.textContent=`Lesson ${bad+1} needs a title and at least one step.`}
  const id=E.id||('n-'+slug(v.t)+'-'+Math.random().toString(36).slice(2,6)),item=clean(E.kind,id,v);
@@ -1501,7 +1605,9 @@ async function adminSave(){
  const cur=CNT.docs[id],{id:_,...data}=item;
  $('asave').disabled=true;er.textContent='';
  try{await CNT.db.doc('content/'+id).set({kind:E.kind,item:data,hidden:!!cur?.hidden,builtin:E.builtin,created:cur?.created||Date.now(),updated:Date.now()});
-  $('adlg').close();toast(E.id?'Saved. Members see the change now.':'Added. Members can see it now.')}
+  const keep=item.fl?.id;AD.saved=true;$('adlg').close();
+  if(E.kind==='res'){await releaseFile(AD.orig,keep,id);for(const f of AD.fresh)await releaseFile(f,keep,id)}
+  toast(E.id?'Saved. Members see the change now.':'Added. Members can see it now.')}
  catch(e){er.textContent='That didn\'t save. Check you\'re connected and try again.'}
  finally{$('asave').disabled=false}
 }
@@ -1518,8 +1624,8 @@ async function adminAct(act,key){
   if(x.hidden)return run(()=>d?.item?ref.update({hidden:false,updated:Date.now()}):ref.delete(),'Shown to members again.');
   return run(()=>d?ref.update({hidden:true,updated:Date.now()}):ref.set({kind,hidden:true,builtin:true,created:Date.now(),updated:Date.now()}),'Hidden from members.');
  }
- if(act==='restore')return askConfirm('Restore the original?',`Your changes to ${nm} will be removed and members will see the built-in version${x.hidden?'. It will also be shown again':''}.`,'Restore original',()=>run(()=>ref.delete(),'Original restored.'));
- if(act==='del')return askConfirm('Delete this for good?',`${nm} will be removed for every member, along with their progress on it. To take it away for now instead, use Hide.`,'Delete',()=>run(()=>ref.delete(),'Deleted.'));
+ if(act==='restore')return askConfirm('Restore the original?',`Your changes to ${nm} will be removed and members will see the built-in version${x.hidden?'. It will also be shown again':''}.${d?.item?.fl?' The attached file will be deleted.':''}`,'Restore original',()=>run(async()=>{const f=d?.item?.fl?.id;await ref.delete();delete CNT.docs[id];await releaseFile(f)},'Original restored.'));
+ if(act==='del')return askConfirm('Delete this for good?',`${nm} will be removed for every member, along with their progress on it${d?.item?.fl?' and its attached file':''}. To take it away for now instead, use Hide.`,'Delete',()=>run(async()=>{const f=d?.item?.fl?.id;await ref.delete();delete CNT.docs[id];await releaseFile(f)},'Deleted.'));
 }
 function profile(){
  if(!ME)return;
@@ -1565,7 +1671,7 @@ function show(id){
  $('dbody').innerHTML=`<div class="dh"><button class="x" type="button" data-close aria-label="Close">×</button>
   <span class="tier t${x.tier}">${TIERS[x.tier].n}</span> <span class="pill" style="background:#3a3d8f;color:#fff">${x.f} · ${x.c}</span>
   <h2 id="dtitle">${esc(x.t)}</h2><p>${esc(x.s)} · ${x.m}</p></div>
-  <div class="db">${o?'':`<div class="lockbox"><div><b>This one's still in the field.</b><br><span class="muted">Unlock it with the ${TIERS[x.tier].n} tier to see every step.</span></div><button class="btn" type="button" data-up="${x.tier}">Move up to ${TIERS[x.tier].n}</button></div>`}
+  <div class="db">${o?dlBox(x):''}${o?'':`<div class="lockbox"><div><b>This one's still in the field.</b><br><span class="muted">Unlock it with the ${TIERS[x.tier].n} tier to see every step${hasDl(x)?` and download the ${x.fl?ftype(x.fl.t):'linked file'}`:''}.</span></div><button class="btn" type="button" data-up="${x.tier}">Move up to ${TIERS[x.tier].n}</button></div>`}
   <ol class="${o?'':'blur'}" aria-hidden="${!o}">${x.st.map((s,i)=>o?`<li class="${d.includes(i)?'done':''}"><input type="checkbox" id="st-${id}-${i}" data-i="${i}" ${d.includes(i)?'checked':''}><label for="st-${id}-${i}"><span>${esc(s)}</span></label></li>`:`<li><span>${i<1?esc(s):'Step details are available to members on this tier.'}</span></li>`).join('')}</ol></div>
   <div class="df">${o?`<button class="btn small" type="button" data-save="${id}">${sv?'Remove from kennel':'Save to kennel'}</button><button class="btn ghost small" type="button" data-copy="${id}">Copy steps</button>`:''}<button class="btn ghost small" type="button" data-close>Close</button></div>`;
  const dl=$('dlg');dl.dataset.id=id;dl.dataset.course='';if(!dl.open)dl.showModal();
@@ -1602,6 +1708,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.up){$('dlg').close();pickTier(+b.dataset.up);return}
  if(b.dataset.confirm){S.tier=+b.dataset.confirm;save();$('tdlg').close();all();toast(`Welcome to the ${TIERS[S.tier].n} pack.`);return}
  if(b.dataset.save){const id=b.dataset.save,i=S.saved.indexOf(id);i<0?S.saved.push(id):S.saved.splice(i,1);save();lib();kennel();show(id);toast(i<0?'Saved to your kennel.':'Removed from your kennel.');return}
+ if(b.dataset.dl){download(b.dataset.dl);return}
  if(b.dataset.copy){const x=byId[b.dataset.copy];navigator.clipboard?.writeText(x.t+'\n\n'+x.st.map((s,i)=>(i+1)+'. '+s).join('\n')).then(()=>toast('Steps copied.'),()=>toast('Copy was blocked here.'));return}
  if(b.hasAttribute('data-close')){b.closest('dialog').close()}
 });
@@ -1611,7 +1718,9 @@ $('fin').addEventListener('submit',e=>{e.preventDefault();doSignIn()});
 $('fup').addEventListener('submit',e=>{e.preventDefault();doSignUp()});
 $('oform').addEventListener('submit',e=>{e.preventDefault();onbNext()});
 $('aform').addEventListener('submit',e=>{e.preventDefault();adminSave()});
-$('aform').addEventListener('input',()=>{$('aerr').textContent=''});
+$('aform').addEventListener('input',e=>{$('aerr').textContent='';if(e.target.id==='a-lk')aiBox()});
+$('adlg').addEventListener('close',async()=>{aiCtl?.abort();if(AD.saved){AD.saved=false;return}const fr=AD.fresh||[];AD.fresh=[];for(const f of fr)await releaseFile(f,AD.orig)});
+$('aform').addEventListener('change',e=>{if(e.target.id==='a-file'||e.target.id==='a-file2')pickFile(e.target.files[0])});
 document.querySelector('[data-view=admin]').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.atab){AD.tab=b.dataset.atab;renderAdmin();return}
  if(b.dataset.aadd){adminEdit(b.dataset.aadd,null);return}
@@ -1623,6 +1732,10 @@ document.querySelector('[data-view=admin]').addEventListener('click',e=>{const b
 document.querySelector('[data-view=admin]').addEventListener('input',e=>{if(e.target.id==='aq'){AD.q=e.target.value;adminList()}});
 document.querySelector('[data-view=admin]').addEventListener('change',e=>{if(e.target.id==='aqt'){AD.tier=e.target.value;adminList()}});
 $('adlg').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===$('adlg')){$('adlg').close();return}if(!b)return;
+ if(b.id==='afrep'){$('a-file2').click();return}
+ if(b.id==='afdel'){AD.fl=null;fileBox();return}
+ if(b.id==='aairun'){aiRewrite();return}
+ if(b.id==='aaiundo'){if(AD.undo!=null){$('a-st').value=AD.undo;AD.undo=null;aiBox()}return}
  if(b.id==='aaddl'){$('alessons').insertAdjacentHTML('beforeend',lessonBox({t:'',m:10,st:[]}));renum();$('alessons').lastElementChild.querySelector('input').focus();return}
  const box=b.closest('.alesson');if(!box)return;
  if(b.hasAttribute('data-ldel')){box.remove();renum();return}

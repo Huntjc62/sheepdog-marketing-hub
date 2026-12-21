@@ -99,4 +99,17 @@ select pg_temp.ok(not exists(select 1 from public.resource_catalog where id='hom
 select pg_temp.ok(not exists(select 1 from public.courses where id='mbs-setup') and not exists(select 1 from public.lessons where course_id='mbs-setup'),'hidden course and its lessons are gone for members');
 select pg_temp.ok((select count(*) from public.lessons where course_id='n-gbp')=1,'member sees the new course''s lessons');
 reset role;
+-- Resource files: the admin attaches them; locked previews only say a download exists
+select pg_temp.as_user('00000000-0000-0000-0000-000000000003');
+update public.resources set file_path='rhythm/calendar.pdf', file_name='calendar.pdf', file_type='application/pdf', file_size=1024 where id='rhythm';
+update public.resources set file_link='https://example.com/template' where id='year-plan';
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+select pg_temp.ok((select file_name from public.resources where id='rhythm')='calendar.pdf','Pup sees the file on an unlocked resource');
+select pg_temp.ok(not exists(select 1 from public.resources where id='year-plan') and (select has_download from public.resource_catalog where id='year-plan'),'locked resource only shows that a download exists');
+update public.resources set file_path='evil' where id='rhythm';
+reset role;
+select pg_temp.ok((select file_path from public.resources where id='rhythm')='rhythm/calendar.pdf','member cannot change a file');
+do $$ begin update public.resources set file_link='http://not-secure' where id='rhythm'; raise exception 'FAIL: http link allowed';
+ exception when check_violation then raise notice 'PASS: file links must be https'; end $$;
 select 'ALL RLS TESTS PASSED';

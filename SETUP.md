@@ -48,6 +48,15 @@ In the demo hub, changes are saved in the page's shared storage under `content/`
 
 In the live version, the same actions write to `resources`, `courses` and `lessons`. The `20261221040000_admin_content.sql` migration lets only the admin insert, update or delete them, adds a `hidden` flag that removes an item for members, and keeps hidden resources out of `resource_catalog`.
 
+### Files on resources
+Each resource can carry a downloadable file, a link to a file, or both, plus a short "What's in the file" note that members see:
+- **Upload:** PDF, images, MP4/WebM video, CSV, text, Markdown or JSON, up to 32 MB in the demo hub. Word, Excel and PowerPoint files can't be uploaded there: save them as PDF, or paste a share link (Google Drive, OneDrive, Dropbox or Canva).
+- **Rewrite steps to fit the file:** Claude takes the resource's current steps and rewrites them around the attached file. It reads CSV, text and JSON files and looks at images; for PDFs and links it works from the file name and the note. The new steps go into the editor to check and change before saving, and there's an Undo button.
+- Replacing or removing a file deletes the old one when you save. An upload you cancel is deleted, as is the file on a resource you delete or restore to the original.
+- Members see a Download button (and Open link) on unlocked resources. Locked resources only say that a download is included.
+
+In the demo hub, uploaded files are reachable by anyone who can open the hub if they know the file's address; the hub only shows the button to members whose tier unlocks the resource. In the live version, `20261221050000_resource_files.sql` adds the file columns and a private `resource-files` Storage bucket where a member can download a file only if a visible resource at or below their tier points at it, and only the admin can upload or delete. Any file type works there (50 MB limit).
+
 Note: lesson progress is stored by position, so reordering or removing lessons in a course members have started can shift their ticks.
 
 ## Legal pages
