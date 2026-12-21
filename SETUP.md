@@ -8,9 +8,9 @@
 | `supabase/migrations/` | Database: profiles, subscriptions, content, member progress, Guide requests, files, security rules | **Live** on Supabase project `jtsrawoxskcgrmjmfjvk` (Ireland, eu-west-1), 21 December 2026 |
 | `supabase/seed.sql` | All 32 resources, 16 courses and 52 lessons, generated from `index.html` | **Loaded** into the live project |
 | `supabase/tests/` | 36 security checks | All pass, on plain Postgres and on the live project (test accounts removed afterwards) |
-| `supabase/functions/create-checkout` | Sends a member to Stripe Checkout (7-day trial on Herder, the first time) | Built, type-checked |
-| `supabase/functions/customer-portal` | Opens Stripe's billing portal (change plan, card, cancel) | Built, type-checked |
-| `supabase/functions/stripe-webhook` | Stripe tells the database which tier a member has paid for | Built, type-checked |
+| `supabase/functions/create-checkout` | Sends a member to Stripe Checkout (7-day trial on Herder, the first time) | **Deployed** |
+| `supabase/functions/customer-portal` | Opens Stripe's billing portal (change plan, card, cancel) | **Deployed** |
+| `supabase/functions/stripe-webhook` | Stripe tells the database which tier a member has paid for | **Deployed**; Stripe test webhook connected (8 events) |
 | `scripts/stripe-setup.mjs` | Creates the three products with monthly and yearly GBP prices in Stripe | **Run** in the Stripe test sandbox, 21 December 2026 |
 | `STRIPE-PLAN.md` | Stripe's integration plan for the hub, and the review of this code against it | New |
 | `scripts/make-seed.mjs` | Rebuilds `seed.sql` from the content in `index.html` | Built |

@@ -3,10 +3,20 @@ import { createClient, type User } from "npm:@supabase/supabase-js@2.49.1";
 
 // The SDK pins its API version (2026-12-16.endive for 23.4.0), so a Dashboard
 // change to the account's default version can't change how these functions behave.
-export const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") ?? "", {
-  httpClient: Stripe.createFetchHttpClient(),
-  maxNetworkRetries: 2,
-});
+// Made on first use: the library refuses to start without a key, and a missing
+// key should give a clear error, not stop the function from booting.
+export class StripeNotConfigured extends Error {
+  constructor() { super("STRIPE_SECRET_KEY is not set in the Edge Function secrets"); }
+}
+let client: Stripe | undefined;
+export function stripe(): Stripe {
+  if (!client) {
+    const key = Deno.env.get("STRIPE_SECRET_KEY");
+    if (!key) throw new StripeNotConfigured();
+    client = new Stripe(key, { httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 2 });
+  }
+  return client;
+}
 
 // A subscription is "live" in any of these states: the member keeps a billing
 // account and changes plans in the portal rather than starting a second subscription.
@@ -48,7 +58,7 @@ export async function getUser(req: Request): Promise<User | null> {
 
 export async function priceForTier(tier: number, billing: Billing) {
   const key = lookupKey(tier, billing);
-  const { data } = await stripe.prices.list({ lookup_keys: [key], active: true, limit: 1 });
+  const { data } = await stripe().prices.list({ lookup_keys: [key], active: true, limit: 1 });
   if (!data.length) throw new Error(`No active Stripe price with lookup key ${key}`);
   return data[0];
 }

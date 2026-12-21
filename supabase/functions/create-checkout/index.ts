@@ -1,7 +1,7 @@
 // POST { tier: 1 | 2 | 3, billing?: "monthly" | "yearly" } -> { url }
 // New members go to Stripe Checkout. Only Herder has a free trial: 7 days, once per member.
 // Members who already pay go to the billing portal to change plan.
-import { admin, cors, getUser, json, LIVE_STATUSES, priceForTier, SITE_URL, stripe, TRIAL_DAYS, TRIAL_TIER } from "../_shared/common.ts";
+import { admin, cors, getUser, json, LIVE_STATUSES, priceForTier, SITE_URL, stripe, StripeNotConfigured, TRIAL_DAYS, TRIAL_TIER } from "../_shared/common.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
     const { data: sub } = await db.from("subscriptions").select("*").eq("user_id", user.id).maybeSingle();
 
     if (sub?.stripe_subscription_id && LIVE_STATUSES.includes(sub.status)) {
-      const portal = await stripe.billingPortal.sessions.create({
+      const portal = await stripe().billingPortal.sessions.create({
         customer: sub.stripe_customer_id,
         return_url: `${SITE_URL}/#profile`,
       });
@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
     if (!customer) {
       // One Stripe customer per member, even if two requests race: the idempotency
       // key makes Stripe return the same customer for the same member.
-      const c = await stripe.customers.create(
+      const c = await stripe().customers.create(
         { email: user.email, metadata: { user_id: user.id } },
         { idempotencyKey: `customer-${user.id}` },
       );
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
     // instead of a second one (which could start a second subscription). The key
     // changes every hour, so a member who comes back later gets a fresh page.
     const hour = Math.floor(Date.now() / 3_600_000);
-    const session = await stripe.checkout.sessions.create({
+    const session = await stripe().checkout.sessions.create({
       mode: "subscription",
       customer,
       client_reference_id: user.id,
@@ -66,6 +66,7 @@ Deno.serve(async (req) => {
     return json({ url: session.url });
   } catch (e) {
     console.error(e);
+    if (e instanceof StripeNotConfigured) return json({ error: "stripe_not_configured" }, 503);
     return json({ error: "checkout_failed" }, 500);
   }
 });

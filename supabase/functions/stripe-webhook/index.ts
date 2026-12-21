@@ -18,7 +18,7 @@ const idOf = (x: string | { id: string } | null | undefined) => (typeof x === "s
 class Mismatch extends Error {}
 
 async function sync(subscriptionId: string) {
-  const s = await stripe.subscriptions.retrieve(subscriptionId);
+  const s = await stripe().subscriptions.retrieve(subscriptionId);
   const db = admin();
   const customer = idOf(s.customer)!;
 
@@ -89,7 +89,8 @@ Deno.serve(async (req) => {
   const body = await req.text();
   let event: Stripe.Event;
   try {
-    event = await stripe.webhooks.constructEventAsync(body, sig, secret, undefined, crypto);
+    // Checking the signature needs only the signing secret, not the API key.
+    event = await Stripe.webhooks.constructEventAsync(body, sig, secret, undefined, crypto);
   } catch {
     return new Response("invalid signature", { status: 400 });
   }
