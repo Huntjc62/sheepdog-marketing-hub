@@ -1,7 +1,7 @@
 // POST { tier: 1 | 2 | 3, billing?: "monthly" | "yearly" } -> { url }
-// New members go to Stripe Checkout (7-day trial the first time).
+// New members go to Stripe Checkout. Only Herder has a free trial: 7 days, once per member.
 // Members who already pay go to the billing portal to change plan.
-import { admin, cors, getUser, json, priceForTier, SITE_URL, stripe, TRIAL_DAYS } from "../_shared/common.ts";
+import { admin, cors, getUser, json, priceForTier, SITE_URL, stripe, TRIAL_DAYS, TRIAL_TIER } from "../_shared/common.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
       line_items: [{ price: price.id, quantity: 1 }],
       subscription_data: {
         metadata: { user_id: user.id },
-        ...(sub?.had_trial ? {} : { trial_period_days: TRIAL_DAYS }),
+        ...(tier === TRIAL_TIER && !sub?.had_trial ? { trial_period_days: TRIAL_DAYS } : {}),
       },
       allow_promotion_codes: true,
       custom_text: {

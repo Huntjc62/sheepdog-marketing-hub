@@ -8,7 +8,7 @@
 | `supabase/migrations/…_init.sql` | Database: profiles, subscriptions, content, member progress, Guide requests, security rules | Built and tested |
 | `supabase/seed.sql` | All 32 resources, 16 courses and 52 lessons, generated from `index.html` | Built |
 | `supabase/tests/` | 23 security checks run against plain Postgres | All pass |
-| `supabase/functions/create-checkout` | Sends a member to Stripe Checkout (7-day trial the first time) | Built, type-checked |
+| `supabase/functions/create-checkout` | Sends a member to Stripe Checkout (7-day trial on Herder, the first time) | Built, type-checked |
 | `supabase/functions/customer-portal` | Opens Stripe's billing portal (change plan, card, cancel) | Built, type-checked |
 | `supabase/functions/stripe-webhook` | Stripe tells the database which tier a member has paid for | Built, type-checked |
 | `scripts/stripe-setup.mjs` | Creates the three products with monthly and yearly GBP prices in Stripe | Built |
@@ -17,7 +17,7 @@
 
 ## Decisions made
 - Prices: Pup £29.99, Herder £59.99, Top Dog £139.99 a month, or yearly at 10× monthly (two months free): £299.90, £599.90 and £1,399.90. Members can switch between monthly and yearly in the billing portal.
-- Free trial: 7 days, once per member, card taken at sign-up.
+- Free trial: Herder only, 7 days, once per member, card taken at sign-up. Herder is pre-selected and marked Recommended. During a trial, access is capped at Herder, so switching to Top Dog in the billing portal can't unlock a free Top Dog trial.
 - Sign-in: email and password, with email verification and password reset.
 - Guide requests: none on Pup, 2 a month on Herder, 6 on Top Dog. The database enforces this, with months running on UK time.
 - A failed payment (`past_due`) keeps access while Stripe retries. Cancelling keeps access to the end of the paid period.

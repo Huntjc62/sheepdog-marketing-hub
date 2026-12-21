@@ -88,6 +88,9 @@ nav a:hover{background:#1c1f45}
 @media(max-width:860px){.tgrid{grid-template-columns:minmax(0,1fr)}}
 .tc{background:#0c0d14;border:1px solid #2f3270;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px}
 .tc.best{border:2px solid var(--gold)}
+.tc.best{position:relative}
+.tc .rec{position:absolute;top:-14px;left:22px;background:var(--gold);color:#16130a;font-weight:700;font-size:13px;letter-spacing:.02em;padding:4px 12px;border-radius:99px}
+.tc .trial{margin:0;color:var(--gold);font-weight:600;font-size:15px}
 .tc .price{font:800 40px Archivo,sans-serif}
 .tc .price small{font:500 15px Inter,sans-serif;color:#a9aec8}
 .tc ul{margin:0;padding-left:20px;color:#d6dbf5}
@@ -360,9 +363,9 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
         <label for="sup">Password<input id="sup" type="password" autocomplete="new-password" minlength="8" required><small class="muted">At least 8 characters.</small></label>
         <label for="sub">Business name<input id="sub" maxlength="120"></label>
         <label for="sut">Type of business<select id="sut"></select></label>
-        <label for="sutier">Starting tier<select id="sutier"><option value="1">Pup · £29.99 a month</option><option value="2">Herder · £59.99 a month</option><option value="3">Top Dog · £139.99 a month</option></select></label>
+        <label for="sutier">Starting tier<select id="sutier"><option value="1">Pup · £29.99 a month</option><option value="2" selected>Herder · £59.99 a month ★</option><option value="3">Top Dog · £139.99 a month</option></select><small class="muted">★ Recommended. Herder starts with a 7-day free trial. Pup and Top Dog are charged from day one.</small></label>
         <label for="subill">Billing<select id="subill"><option value="monthly">Monthly</option><option value="yearly">Yearly · 2 months free</option></select></label>
-        <label class="chk" for="suterms"><input type="checkbox" id="suterms" required><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>, including automatic renewal after the 7-day free trial, and I've read the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+        <label class="chk" for="suterms"><input type="checkbox" id="suterms" required><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>, including automatic renewal until I cancel, and I've read the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
         <p class="aerr" id="eup" role="alert"></p>
         <button class="btn" type="submit">Create account</button>
         <p class="muted anote">Already a member? <button type="button" class="lnk" id="go-in">Sign in</button></p>
@@ -653,7 +656,7 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
       <button type="button" role="radio" data-bill="yearly">Yearly <span>2 months free</span></button>
     </div>
     <div class="tgrid" id="tgrid"></div>
-    <p class="note">Demo mode: choosing a tier here switches your access instantly, and no payment is taken yet. Yearly plans give you two months free. Memberships renew automatically until you cancel; see the <a href="terms.html">Terms of Service</a>.</p>
+    <p class="note">Demo mode: choosing a tier here switches your access instantly, and no payment is taken yet. Herder starts with a 7-day free trial. Yearly plans give you two months free. Memberships renew automatically until you cancel; see the <a href="terms.html">Terms of Service</a>.</p>
   </div>
 </section>
 
@@ -924,9 +927,9 @@ function lib(){
 function tiers(){
  document.querySelectorAll('[data-bill]').forEach(b=>b.setAttribute('aria-checked',b.dataset.bill===(S.billing||'monthly')));
  $('tgrid').innerHTML=[1,2,3].map(n=>{const t=TIERS[n],c=I.filter(x=>x.tier<=n).length,cur=S.tier===n;
-  return `<div class="tc ${n===2?'best':''}"><div class="meter" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>
+  return `<div class="tc ${n===2?'best':''}">${n===2?'<span class="rec">Recommended</span>':''}<div class="meter" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>
   <h3 style="font-size:24px">${t.n}</h3><div class="price">£${price(n)}<small> a ${yr()?'year':'month'}</small></div>${yr()?`<p style="margin:-8px 0 0;color:var(--gold);font-weight:600;font-size:15px">Save £${save2(n)} · 2 months free</p>`:`<p style="margin:-8px 0 0;color:#a9aec8;font-size:15px">or £${price(n,1)} a year</p>`}
-  <p style="margin:0;color:#fff;font-weight:600">${t.tag}</p><p style="margin:0;color:#a9aec8;font-size:15px">${t.for}</p>
+  ${n===2?'<p class="trial">Starts with a 7-day free trial</p>':''}<p style="margin:0;color:#fff;font-weight:600">${t.tag}</p><p style="margin:0;color:#a9aec8;font-size:15px">${t.for}</p>
   <ul>${t.f.map(f=>`<li>${f}</li>`).join('')}</ul><p style="margin:0;font-size:15px"><b style="color:var(--gold)">${c}</b> resources unlocked</p>
   <button class="btn ${cur?'ghost':''}" type="button" data-tier="${n}" ${cur?'disabled':''}>${cur?'Your current tier':(n>S.tier?'Move up to '+t.n:'Switch to '+t.n)}</button></div>`}).join('');
 }

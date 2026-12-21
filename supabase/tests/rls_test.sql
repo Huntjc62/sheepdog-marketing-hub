@@ -65,4 +65,14 @@ reset role;
 select pg_temp.as_user('00000000-0000-0000-0000-000000000002');
 select pg_temp.ok((select reply from public.guide_requests where type like 'Build%')='Here is your plan','member sees the admin reply');
 reset role;
+-- Free trial is Herder only: a trial switched to Top Dog stays at Herder until paid
+insert into auth.users (id,email) values ('00000000-0000-0000-0000-000000000005','swap@x.test');
+update public.subscriptions set tier=3,status='trialing' where user_id='00000000-0000-0000-0000-000000000005';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000005');
+select pg_temp.ok(public.current_tier()=2 and (select count(*) from public.resources)=23,'Top Dog on trial gets Herder access only');
+reset role;
+update public.subscriptions set status='active' where user_id='00000000-0000-0000-0000-000000000005';
+select pg_temp.as_user('00000000-0000-0000-0000-000000000005');
+select pg_temp.ok(public.current_tier()=3 and (select count(*) from public.resources)=32,'Top Dog unlocks once paid');
+reset role;
 select 'ALL RLS TESTS PASSED';

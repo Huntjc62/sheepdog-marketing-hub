@@ -13,6 +13,8 @@ const TIER_ID: Record<number, string> = { 1: "pup", 2: "herder", 3: "topdog" };
 export type Billing = "monthly" | "yearly";
 export const lookupKey = (tier: number, billing: Billing) => `${TIER_ID[tier]}_${billing}`;
 export const TRIAL_DAYS = 7;
+// The free trial is on Herder only. Pup and Top Dog are charged from day one.
+export const TRIAL_TIER = 2;
 
 export const cors = {
   "Access-Control-Allow-Origin": SITE_URL || "*",
