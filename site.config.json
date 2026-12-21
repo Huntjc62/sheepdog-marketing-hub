@@ -1,0 +1,6 @@
+{
+  "_note": "Public settings for the live site. The publishable key is meant to be public: what it can reach is decided by the database's security rules.",
+  "supabaseUrl": "https://jtsrawoxskcgrmjmfjvk.supabase.co",
+  "supabaseKey": "sb_publishable_eac4HvrSF5DrEXwELKWqRQ_DRUOUC7u",
+  "siteUrl": "https://sheepdog-marketing-hub.vercel.app"
+}

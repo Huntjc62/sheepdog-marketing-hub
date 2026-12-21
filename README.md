@@ -12,7 +12,7 @@ Herder is the recommended tier and the only one with a free trial: 7 days, once 
 
 ## Status
 
-**`index.html` is the working MVP.** It's a single page with no build step: open it in a browser. It includes:
+**`index.html` is the working MVP.** It runs as the claude.ai demo as it is, and Vercel builds it into the live site (real sign-in, Supabase and Stripe; see SETUP.md, "The live site"). It includes:
 
 - a sign-in screen on every visit, member accounts and profiles, and one admin account
 - a dashboard home page

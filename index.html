@@ -425,6 +425,7 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
 .x{float:right;background:none;border:0;color:#fff;font-size:28px;line-height:1;width:44px;height:44px;margin:-10px -12px 0 0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0c0d14;color:#fff;border:1px solid var(--gold);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
 #toast.on{opacity:1}
+.lvwait{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(12,13,20,.72)}.lvwait[hidden]{display:none}.lvwait>div{background:#fff;color:#0c0d14;border-radius:16px;padding:24px 28px;max-width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}.lvwait b{display:block;font-size:19px;margin-bottom:6px}.lvwait span{color:#4b4f63}
 </style>
 </head>
 <body class="locked">
@@ -458,12 +459,13 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
         <p class="muted anote" style="margin-top:-4px">Next, we'll ask about your goals and business, then help you pick the right tier.</p>
         <p class="muted anote">Already a member? <button type="button" class="lnk" id="go-in">Sign in</button></p>
       </form>
-      <p class="muted anote" style="margin-top:14px">Demo sign-in for this MVP: accounts are stored in this browser only, and no payment is taken. You'll be asked to sign in each time you open the hub.</p>
+      <p class="muted anote" style="margin-top:14px" id="gnote">Demo sign-in for this MVP: accounts are stored in this browser only, and no payment is taken. You'll be asked to sign in each time you open the hub.</p>
       <nav class="legal-links" aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="cookies.html">Cookie Notice</a></nav>
     </div>
   </div>
 </div>
 
+<div id="lvwait" class="lvwait" role="status" hidden><div><b>Setting up your membership…</b><span>Stripe is confirming your payment. This takes a few seconds.</span></div></div>
 <div id="onb" class="onb" hidden>
   <div class="obar">
     <div class="owrap">
@@ -753,7 +755,7 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
         <p style="margin:10px 0 4px;font:800 30px Archivo,sans-serif;color:#fff" id="ptier"></p>
         <p style="margin:0;color:#d6dbf5" id="ptierd"></p>
         <div class="pst" id="pstats"></div>
-        <a class="btn small" href="#tiers" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:14px" id="ptierbtn">Change tier</a>
+        <a class="btn small" href="#tiers" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:14px" id="ptierbtn">Change tier</a> <button class="btn ghost small" type="button" id="pbillbtn" style="margin-top:14px" hidden>Billing and invoices</button>
       </div>
       <form id="pwf" class="gform" style="margin-top:18px" novalidate>
         <h3>Change password</h3>
@@ -856,7 +858,7 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
 <script>
 {
 const TIERS=[
- null,
+ {n:'No plan',p:'0',tag:'Choose a tier to unlock resources',for:'',f:[]},
  {n:'Pup',p:'29.99',tag:'Basic marketing for small businesses',for:'Sole traders and small teams getting social media and their website working.',f:['Starter training: Meta Business Suite setup and scheduling, Canva, photos and website basics','Social media starter plans and caption formulas','Website, homepage and Google profile checklists','Basic on-page SEO and review collection','Weekly posting rhythm and content pillars']},
  {n:'Herder',p:'59.99',tag:'Advanced tactics and projects',for:'Businesses ready to run campaigns, ads and email that bring in leads.',f:['Everything in Pup','Herder training: inbox automation, insights, boosting, Ads Manager, Reels, blogs and Search Console','Ask a Guide: 2 done-for-you requests a month','Email sequences and lead magnet projects','Meta, Google and retargeting ad playbooks','SEO content clusters, video systems, referrals and partnerships']},
  {n:'Top Dog',p:'139.99',tag:'Full-suite marketing support',for:'Growing companies that want the whole strategy, from brand to budget to measurement.',f:['Everything in Herder','Top Dog training: Meta Pixel tracking, Google Analytics 4, Canva Brand Kit and team workflows','Ask a Guide: 6 done-for-you requests a month','12-month strategy and budget allocation model','Brand positioning and customer research programmes','Launch campaigns, PR, automation and attribution']}
@@ -1032,7 +1034,7 @@ const $=id=>document.getElementById(id);
 const byId=Object.fromEntries(I.map(x=>[x.id,x]));
 const cById=Object.fromEntries(C.map(x=>[x.id,x]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const save=()=>{if(!ME)return;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(!ME)return;if(LV){liveSave();return}try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const open=x=>x.tier<=S.tier;
 const pct=x=>Math.round(((S.done[x.id]||[]).length/x.st.length)*100);
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
@@ -1169,7 +1171,8 @@ const ROUTES=['home','paddock','training','plan','guide','inbox','admin','profil
 const go=r=>{if(location.hash==='#'+r)route();else location.hash=r};
 function route(){
  let r=ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'home';
- if((r==='inbox'||r==='admin')&&!ME?.admin)r='home';
+ if((r==='inbox'||r==='admin')&&!ME?.admin||r==='admin'&&LV)r='home';
+ if(LV&&ME&&(r==='guide'||r==='inbox'))liveGuideLoad();
  document.querySelectorAll('.view').forEach(v=>v.hidden=v.dataset.view!==r);
  if(r==='admin')renderAdmin();
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -1251,6 +1254,7 @@ async function renderInbox(){
 document.addEventListener('focusout',()=>setTimeout(()=>{if(G.pend)renderInbox()},0));
 async function initGuide(){
  const timer=setTimeout(()=>{if(!G.ready){G.err='Your requests can\'t be reached right now. Try again in a moment.';renderMine();renderInbox()}},10000);
+ if(LV){clearTimeout(timer);G.db=sb;G.uid=ME?.id;G.admin=!!ME?.admin;return liveGuideLoad()}
  const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');
  G.db=db;G.user=user;
  if(!db){clearTimeout(timer);G.err='Requests can\'t be sent from this view. Open the hub on claude.ai while signed in.';G.ready=false;gState(G.err,'bad');$('gsend').disabled=true;renderMine();return}
@@ -1268,6 +1272,9 @@ async function sendGuide(){
  if(!G.db||!G.uid||G.busy||!G.ready)return;
  if(!gQuota().left){renderQuota();gState('You have no requests left this month on your tier.','bad');return}
  G.busy=true;$('gsend').disabled=true;gState('Sending…');
+ if(LV){try{await liveGuideSend(v);GF.forEach(k=>{const el=$(k);el.value=el.tagName==='SELECT'?el.options[0].value:''});$('gtone').selectedIndex=0;$('gdue').selectedIndex=0;S.gdraft={};save();gState('Sent. A Guide will pick it up soon, and you\'ll see updates in My requests.','ok');toast('Request sent to a Guide.')}
+  catch(e){gState(e.code==='allowance'?'You have no requests left this month on your tier.':'That didn\'t send. Check your connection and try again.','bad')}
+  G.busy=false;$('gsend').disabled=false;renderQuota();return}
  const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const req={type:v.gtype,biz:v.gbiz,link:v.glink,want:v.gwant,aud:v.gaud,tone:v.gtone,due:v.gdue,email:v.gmail,notes:v.gnotes,tier:TIERS[S.tier].n,status:'new',reply:'',created:Date.now()};
  const ref=G.db.doc('requests/'+G.uid);
@@ -1280,19 +1287,139 @@ async function sendGuide(){
 }
 async function saveReply(k){
  const [uid,id]=k.split('~'),st=$('is-'+k).value,rp=$('ir-'+k).value;
+ if(LV){try{await liveReply(id,st,rp);toast('Saved. The member can see it now.');document.activeElement?.blur()}catch(e){toast('That didn\'t save. Try again.')}return}
  try{await G.db.doc('requests/'+uid).update({items:{[id]:{status:st,reply:rp,updated:Date.now()}}});toast('Saved. The member can see it now.');document.activeElement?.blur();renderInbox()}
  catch(e){toast('That didn\'t save. Try again.')}
+}
+// ---- live mode: Supabase sign-in, data and Stripe (only on the deployed site; see scripts/build-site.mjs) ----
+const LV=window.SHEEPDOG_LIVE&&window.supabase?.createClient?window.SHEEPDOG_LIVE:null;
+// Sessions live in sessionStorage: closing the tab signs the member out, so they sign in on each visit.
+const sb=LV?window.supabase.createClient(LV.url,LV.key,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}}):null;
+let LP=null,LSUB=null,lvTimer=0,lvBusy=false;
+const LIVE_PLAN=['goal','goalSet','hours','biz','budget','len','start','pdone','secs','cat','billing','planSet','gdraft'];
+const lvErr=(e,fb)=>{const m=String(e?.message||e||'');console.warn(m);return fb};
+function liveState(){const plan={};LIVE_PLAN.forEach(k=>{if(S[k]!==undefined)plan[k]=S[k]});
+ return {saved:S.saved,done:S.done,lessons:S.les,plan,onboarding_step:S.onb||0,level:S.level||null}}
+// Progress saves shortly after each change, in one write.
+function liveSave(){if(!ME)return;clearTimeout(lvTimer);lvTimer=setTimeout(liveFlush,500)}
+async function liveFlush(){clearTimeout(lvTimer);lvTimer=0;if(!ME)return;
+ const {error}=await sb.from('member_state').update(liveState()).eq('user_id',ME.id);if(error){lvErr(error);toast('Your progress didn\'t save. Check your connection.')}}
+addEventListener('pagehide',()=>{if(LV&&lvTimer)liveFlush()});
+async function liveProfile(p){if(!ME||!p)return;
+ const bt=BIZ.some(b=>b.id===p.bizType)?p.bizType:'local';
+ const {error}=await sb.from('profiles').update({name:strip(p.name,80),business:strip(p.biz,120),business_type:bt,website:strip(p.site,300)}).eq('id',ME.id);
+ if(error){lvErr(error);toast('Your profile didn\'t save. Check your connection.')}}
+// A member's tier comes only from their Stripe subscription (written by the webhook); the trial is capped at Herder.
+async function liveTier(){
+ // One after the other: the details are read no earlier than the tier, so they're never older than it.
+ const t=await sb.rpc('current_tier');
+ const s=await sb.from('subscriptions').select('tier,status,billing,had_trial,trial_end,current_period_end,cancel_at_period_end').eq('user_id',ME.id).maybeSingle();
+ LSUB=s.data||null;return ME.admin?3:(+t.data||0)}
+function liveApplySub(){if(!LSUB)return;S.hadTrial=LSUB.had_trial?1:0;S.trialEnd=LSUB.status==='trialing'&&LSUB.trial_end?Date.parse(LSUB.trial_end):0;if(S.tier>0&&LSUB.billing)S.billing=LSUB.billing}
+async function liveEnter(u){
+ const gate=$('ein');gate.textContent='Opening your hub…';gate.className='aerr ok';
+ const [p,st]=await Promise.all([sb.from('profiles').select('*').eq('id',u.id).single(),sb.from('member_state').select('*').eq('user_id',u.id).single()]);
+ if(p.error||st.error){lvErr(p.error||st.error);gate.className='aerr';gate.textContent='Your account couldn\'t be opened. Try again in a moment.';await sb.auth.signOut();return}
+ const r=p.data,m=st.data;
+ LP={name:r.name,biz:r.business,bizType:r.business?r.business_type:'',site:r.website,created:Date.parse(r.created_at),email:u.email};
+ ME={id:u.id,admin:r.role==='admin',email:u.email};
+ const tier=await liveTier();
+ const LS={...(m.plan||{}),saved:m.saved||[],done:m.done||{},les:m.lessons||{},onb:m.onboarding_step||0,level:m.level||undefined,tier};
+ gate.textContent='';gate.className='aerr';
+ enter(u.id,ME.admin,LS);
+ liveApplySub();
+ await liveContent();
+ liveCheckoutReturn();
+}
+// ---- content: everything comes from the database; locked items arrive as outlines only ----
+const lvRes=(r,full)=>{const x={id:r.id,t:r.title,s:r.summary,c:r.category,f:r.format,m:r.time_label,tier:r.tier,st:full?r.steps:Array(r.step_count||1).fill('')};
+ if(full){if(r.file_path)x.fl={path:r.file_path,n:r.file_name||'file',t:r.file_type||'application/octet-stream',z:+r.file_size||0};if(r.file_link){x.lk=r.file_link;if(r.file_link_label)x.lkn=r.file_link_label}if((r.file_path||r.file_link)&&r.file_note)x.fd=r.file_note}
+ else if(r.has_download)x.dlx=1;return x};
+async function liveContent(){
+ const q=await Promise.all([sb.from('resource_catalog').select('*').order('sort'),sb.from('resources').select('*').order('sort'),sb.from('course_catalog').select('*').order('sort'),sb.from('courses').select('*').order('sort'),sb.from('lessons').select('*').order('idx')]);
+ const bad=q.find(x=>x.error);if(bad){lvErr(bad.error);toast('Some content couldn\'t load. Refresh to try again.');return}
+ const [cat,res,ccat,crs,les]=q.map(x=>x.data||[]);
+ const full=Object.fromEntries(res.filter(r=>!r.hidden).map(r=>[r.id,r]));
+ const ri=cat.map(r=>full[r.id]?lvRes(full[r.id],true):lvRes(r,false));
+ const lby={};les.forEach(l=>(lby[l.course_id]=lby[l.course_id]||[]).push({t:l.title,m:l.minutes,st:l.steps}));
+ const cfull=Object.fromEntries(crs.filter(c=>!c.hidden).map(c=>[c.id,c]));
+ const ci=ccat.map(c=>({id:c.id,tier:c.tier,sec:c.section,t:c.title,s:c.summary,l:cfull[c.id]?(lby[c.id]||[]):[]}));
+ I.splice(0,I.length,...ri);C.splice(0,C.length,...ci);
+ for(const k in byId)delete byId[k];I.forEach(x=>byId[x.id]=x);
+ for(const k in cById)delete cById[k];C.forEach(x=>cById[x.id]=x);
+ FORMS.splice(0,FORMS.length,...[...new Set(I.map(x=>x.f))].sort());
+ const ff=$('fform'),fv=ff.value;ff.innerHTML='<option value="">All formats</option>'+FORMS.map(f=>`<option>${esc(f)}</option>`).join('');ff.value=FORMS.includes(fv)?fv:'';
+ if(ME&&!document.body.classList.contains('onboarding'))all();
+}
+async function liveDownload(x){
+ try{toast('Preparing your download…');
+  const {data,error}=await sb.storage.from('resource-files').createSignedUrl(x.fl.path,120,{download:dlName(x.fl)});
+  if(error||!data?.signedUrl)throw error||new Error('no url');
+  const a=document.createElement('a');a.href=data.signedUrl;a.rel='noopener';document.body.append(a);a.click();a.remove();
+ }catch(e){lvErr(e);toast('That file isn\'t available right now. Please tell the Sheepdog team.')}}
+// ---- Stripe: Checkout for new members, the billing portal for changes ----
+async function liveCheckout(tier,billing){
+ if(lvBusy)return;lvBusy=true;toast('Opening secure checkout…');
+ try{await liveFlush();const {data,error}=await sb.functions.invoke('create-checkout',{body:{tier,billing}});
+  if(error||!data?.url)throw error||new Error('no url');location.assign(data.url)}
+ catch(e){lvErr(e);lvBusy=false;toast('Checkout couldn\'t open. Try again in a moment.');const er=$('oerr');if(er&&!$('onb').hidden)er.textContent='Checkout couldn\'t open. Please try again.'}}
+async function livePortal(){
+ if(lvBusy)return;lvBusy=true;toast('Opening your billing settings…');
+ try{const {data,error}=await sb.functions.invoke('customer-portal',{body:{}});if(error||!data?.url)throw error||new Error('no url');location.assign(data.url)}
+ catch(e){lvErr(e);lvBusy=false;toast('Billing settings couldn\'t open. Try again in a moment.')}}
+// Back from Stripe: wait for the webhook to confirm the membership before saying it's done.
+async function liveCheckoutReturn(){
+ const u=new URL(location.href),c=u.searchParams.get('checkout');if(!c)return;
+ u.searchParams.delete('checkout');history.replaceState(null,'',u.pathname+(u.search||'')+location.hash);
+ if(c!=='success'){toast('Checkout was cancelled. No payment was taken.');return}
+ const wait=$('lvwait');wait.hidden=false;
+ for(let i=0;i<20;i++){const t=await liveTier();if(t>0){S.tier=t;liveApplySub();break}await new Promise(r=>setTimeout(r,1500))}
+ wait.hidden=true;
+ if(S.tier>0){if(S.onb===5){S.onb=6;save();onbShow()}else{all();toast(`Welcome to the ${TIERS[S.tier].n} pack.`)}}
+ else toast('Your payment is still being confirmed. Refresh in a minute to see your new tier.');
+}
+// ---- Ask a Guide: the guide_requests table; the database enforces each tier's monthly allowance ----
+const lvReq=r=>({id:r.id,uid:r.user_id,type:r.type,biz:r.business,link:r.link,want:r.want,aud:r.audience,tone:r.tone,due:r.due,email:r.email,notes:r.notes,tier:(TIERS[r.tier_at_send]||TIERS[0]).n,status:r.status,reply:r.reply,created:Date.parse(r.created_at),updated:Date.parse(r.updated_at)});
+async function liveGuideLoad(){if(!ME)return;
+ const mine=await sb.from('guide_requests').select('*').eq('user_id',ME.id).order('created_at',{ascending:false});
+ if(mine.error){G.err='Your requests could not load.';renderMine();return}
+ G.mine=mine.data.map(lvReq);
+ if(ME.admin){const al=await sb.from('guide_requests').select('*').order('created_at',{ascending:false});if(!al.error)G.all=al.data.map(lvReq);renderInbox()}
+ G.ready=true;G.err='';renderMine();renderQuota();home()}
+async function liveGuideSend(v){
+ const {error}=await sb.from('guide_requests').insert({type:v.gtype,business:v.gbiz,link:v.glink,want:v.gwant,audience:v.gaud,tone:v.gtone,due:v.gdue,email:v.gmail,notes:v.gnotes});
+ if(error)throw {code:/guide_allowance_used/.test(error.message)?'allowance':'failed'};await liveGuideLoad()}
+async function liveReply(id,status,reply){const {error}=await sb.from('guide_requests').update({status,reply}).eq('id',id);if(error)throw error;await liveGuideLoad()}
+// ---- the sign-in screen on the live site ----
+function liveGate(){
+ $('siu').previousSibling.textContent='Email';$('siu').type='email';$('siu').autocomplete='email';
+ $('gnote').textContent='Your membership is kept securely on our servers. For your security you\'ll sign in each time you open the hub.';
+ $('fin').querySelector('.anote').insertAdjacentHTML('beforebegin','<p class="muted anote" style="margin:-6px 0 0"><button type="button" class="lnk" id="forgot">Forgot your password?</button></p>');
+ $('fup').querySelector('.anote').insertAdjacentHTML('beforebegin','<p class="aerr ok" id="eupok" role="status"></p>');
+}
+async function liveForgot(){
+ const em=$('siu').value.trim().toLowerCase(),e=$('ein');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){e.className='aerr';e.textContent='Enter your email above, then choose "Forgot your password?" again.';$('siu').focus();return}
+ const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:LV.site+'/'});
+ e.className=error?'aerr':'aerr ok';e.textContent=error?(/rate/i.test(error.message)?'Too many emails have been sent. Try again in an hour.':'That didn\'t work. Try again in a moment.'):'If there\'s an account with that email, a link to reset your password is on its way.'}
+async function liveStart(){
+ liveGate();
+ sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')G.recovery=true});
+ const {data}=await sb.auth.getSession();
+ if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname+location.search);
+ if(data.session?.user)await liveEnter(data.session.user);
+ if(G.recovery&&ME){go('profile');$('pw0').closest('label').hidden=true;$('epw').className='aerr ok';$('epw').textContent='Choose a new password below.';$('pw1').focus()}
 }
 // ---- sign-in (demo, stored in this browser) ----
 const ACC='sheepdog-accounts',ADMIN_H='2e38b730e03b6cb128b97f791421675e3194667a1081764b57a88a0146d8d988';
 let ME=null;
 const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
-const accts=()=>{try{return JSON.parse(localStorage.getItem(ACC)||'{}')||{}}catch(e){return {}}};
-const saveAccts=a=>{try{localStorage.setItem(ACC,JSON.stringify(a));return true}catch(e){return false}};
+const accts=()=>{if(LV)return ME&&LP?{[ME.id]:LP}:{};try{return JSON.parse(localStorage.getItem(ACC)||'{}')||{}}catch(e){return {}}};
+const saveAccts=a=>{if(LV){if(ME&&a[ME.id]){LP=a[ME.id];liveProfile(LP)}return true}try{localStorage.setItem(ACC,JSON.stringify(a));return true}catch(e){return false}};
 function authTab(t){$('fin').hidden=t!=='in';$('fup').hidden=t!=='up';$('tab-in').setAttribute('aria-selected',t==='in');$('tab-up').setAttribute('aria-selected',t==='up');$(t==='in'?'siu':'sun').focus()}
-function enter(id,admin){
- ME={id,admin};K='sheepdog-hub-v1:'+id;S=DEF();
- try{const v=JSON.parse(localStorage.getItem(K)||'null');if(v)S={...S,...v}}catch(e){}
+function enter(id,admin,live){
+ if(!LV)ME={id,admin};K='sheepdog-hub-v1:'+id;S=DEF();
+ if(live)S={...S,...live};else try{const v=JSON.parse(localStorage.getItem(K)||'null');if(v)S={...S,...v}}catch(e){}
  if(admin){S.tier=3;S.onb=0}
  if(!dparse(S.start))S.start=dstr(lastMonday());
  ['siu','sip','sun','sue','sup'].forEach(k=>$(k).value='');$('suterms').checked=false;$('ein').textContent='';$('eup').textContent='';
@@ -1308,6 +1435,7 @@ function openHub(){
  if(!G.started){G.started=1;initGuide()}
 }
 function signOut(){
+ if(LV){if(lvTimer)liveFlush();sb.auth.signOut();LP=null;LSUB=null;G.started=0;G.mine=[];G.all=[];G.ready=false;G.recovery=false;const l=$('pw0').closest('label');if(l)l.hidden=false}
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
  document.body.classList.remove('onboarding');$('onb').hidden=true;
  ME=null;S=DEF();K='sheepdog-hub-v1';
@@ -1317,6 +1445,11 @@ function signOut(){
 }
 async function doSignIn(){
  const u=$('siu').value.trim(),pw=$('sip').value;
+ if(LV){const e=$('ein');e.className='aerr';if(!u||!pw){e.textContent='Enter your email and password.';return}
+  e.className='aerr ok';e.textContent='Signing in…';
+  const {data,error}=await sb.auth.signInWithPassword({email:u.toLowerCase(),password:pw});
+  if(error){e.className='aerr';e.textContent=/confirm/i.test(error.message)?'Please confirm your email first: open the link we sent you, then sign in.':/rate|many/i.test(error.message)?'Too many attempts. Wait a few minutes and try again.':'That email or password isn\'t right.';$('sip').value='';$('sip').focus();return}
+  $('sip').value='';return liveEnter(data.user)}
  if(!u||!pw){$('ein').textContent='Enter your username or email and password.';return}
  if(u.toLowerCase()==='admin'){if(await sha('sheepdog:admin:'+pw)===ADMIN_H)return enter('admin',true)}
  else{const id=u.toLowerCase(),a=accts()[id];if(a&&await sha('sheepdog:'+id+':'+pw)===a.hash)return enter(id,false)}
@@ -1328,6 +1461,13 @@ async function doSignUp(){
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return er.textContent='Please enter a valid email address.';
  if(pw.length<8)return er.textContent='Your password needs at least 8 characters.';
  if(!$('suterms').checked)return er.textContent='Please agree to the Terms of Service to create your account.';
+ if(LV){er.className='aerr ok';er.textContent='Creating your account…';$('eupok').textContent='';
+  const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:n,terms_version:'2026-12-21'},emailRedirectTo:LV.site+'/'}});
+  er.className='aerr';er.textContent='';
+  if(error)return er.textContent=error.code==='email_address_invalid'?'That email address can\'t receive mail. Check it and try again.':error.code==='user_already_exists'?'There\'s already an account with that email. Sign in instead.':/rate/i.test(error.message)?'Too many sign-ups right now. Try again in an hour.':/password/i.test(error.message)?'Please choose a stronger password.':'Your account couldn\'t be created. Try again in a moment.';
+  if(data.session)return liveEnter(data.user);
+  ['sun','sup'].forEach(k=>$(k).value='');$('suterms').checked=false;
+  return $('eupok').textContent=`Nearly there. We've sent a link to ${em}. Open it to confirm your email, then sign in.`}
  const a=accts();if(a[em])return er.textContent='There\'s already an account with that email. Sign in instead.';
  a[em]={name:n,biz:'',bizType:'',site:'',hash:await sha('sheepdog:'+em+':'+pw),created:Date.now(),terms:'2026-12-21',termsAt:Date.now()};
  if(!saveAccts(a))return er.textContent='This browser won\'t let the hub save accounts. Check your privacy settings.';
@@ -1366,7 +1506,7 @@ function onbShow(){
   ${bud>=2000||g.id==='full'?'<p style="margin-top:8px;color:#d6dbf5;font-size:15px">With your plans, Top Dog\'s 12-month strategy and 6 Guide requests a month are also worth a look.</p>':''}</div>
   <fieldset class="obill"><legend class="sr">Billing</legend><label><input type="radio" name="obill" value="monthly" ${yrly?'':'checked'}>Monthly</label><label><input type="radio" name="obill" value="yearly" ${yrly?'checked':''}>Yearly · 2 months free</label></fieldset>
   <fieldset class="ochoices otiers"><legend class="sr">Tier</legend>${[1,2,3].map(n=>`<label class="ochoice"><input type="radio" name="otier" value="${n}" ${sel===n?'checked':''}>${n===2?'<span class="rec">Recommended</span>':''}<b style="font-size:20px">${TIERS[n].n}</b><span class="oprice">£${pr(n)}<small> a ${yrly?'year':'month'}</small></span>${n===2?'<span class="otrial">7-day free trial</span>':'<span>Charged from day one</span>'}<span>${TIERS[n].tag}</span><ul>${feats(n).map(f=>`<li>${esc(f)}</li>`).join('')}</ul></label>`).join('')}</fieldset>
-  <p class="onote">Memberships renew automatically until you cancel; see the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>. Demo mode: no card is taken. In the live hub, this step opens secure checkout.</p>`;
+  <p class="onote">Memberships renew automatically until you cancel; see the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>. ${LV?'Next, you\'ll enter your card on Stripe\'s secure checkout.'+(S.hadTrial?'':' On Herder, nothing is taken until your 7-day trial ends.'):'Demo mode: no card is taken. In the live hub, this step opens secure checkout.'}</p>`;
  }
  if(st===6){
   const g=GOALS.find(x=>x.id===S.goal)||GOALS[0],b=BIZ.find(x=>x.id===S.biz)||BIZ[0],w1=buildPlan().weeks[0]||{tasks:[]},wt=[...w1.tasks.filter(t=>!t.rt),...w1.tasks.filter(t=>t.rt)].slice(0,5);
@@ -1386,6 +1526,7 @@ function onbNext(){
   let w=$('osite').value.trim();if(w&&!/^https?:\/\//i.test(w))w='https://'+w;if(w&&!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(w))return er.textContent='That website address doesn\'t look right. Check it or leave it blank.';
   me.biz=bn;me.bizType=t;me.site=w;a[ME.id]=me;saveAccts(a);S.biz=t}
  if(st===4){const h=pick('ohours'),b=pick('obudget'),l=pick('olevel');if(!h||!b||!l)return er.textContent='Answer all three questions to carry on.';S.hours=h;S.budget=b;S.level=l;S.planSet=1}
+ if(st===5&&LV){const t=+pick('otier');if(!t)return er.textContent='Choose a tier to carry on.';S.billing=pick('obill')||'monthly';save();liveCheckout(t,S.billing);return}
  if(st===5){const t=+pick('otier');S.tier=t;S.billing=pick('obill')||'monthly';
   if(t===2&&!S.hadTrial){S.hadTrial=1;S.trialEnd=Date.now()+7*864e5}}
  if(st===6){S.onb=0;save();openHub();toast(`Welcome to the pack. You're on ${TIERS[S.tier].n}.`);return}
@@ -1422,13 +1563,13 @@ async function officeText(buf,t){
 }
 const ftype=t=>(FT[t]||['file'])[0];
 const fsize=z=>z>=1048576?(z/1048576).toFixed(1)+' MB':Math.max(1,Math.round(z/1024))+' KB';
-const hasDl=x=>!!(x.fl||x.lk);
+const hasDl=x=>!!(x.fl||x.lk||x.dlx);
 const dlName=f=>{const e=(FT[f.t]||[])[1]||'pdf';const b=f.n.replace(/\.[A-Za-z0-9]{1,5}$/,'').replace(/[\\/:*?"<>|]+/g,'').trim()||'download';return b+'.'+e};
 function dlBox(x){if(!hasDl(x))return '';
  return `<div class="dlbox"><div class="dli">${x.fl?`<b>${esc(x.fl.n)}</b><span>${ftype(x.fl.t)} · ${fsize(x.fl.z)}</span>`:`<b>${esc(x.lkn||'Linked file')}</b><span>Opens in a new tab</span>`}${x.fd?`<p>${esc(x.fd)}</p>`:''}</div>
   ${x.fl?`<button class="btn small" type="button" data-dl="${x.id}">Download</button>`:''}${x.lk?`<a class="btn ${x.fl?'ghost ':''}small" href="${esc(x.lk)}" target="_blank" rel="noopener noreferrer">${x.lkn?'Open '+esc(x.lkn):'Open link'}</a>`:''}</div>`}
 async function download(id){
- const x=byId[id];if(!x?.fl||!open(x))return;
+ const x=byId[id];if(!x?.fl||!open(x))return;if(LV)return liveDownload(x);
  const url='/_blob/'+x.fl.id,dls=await window.claude?.use?.('downloads');
  if(!dls){if(!x.fl.w){window.open(url,'_blank','noopener');return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(await fileBytes(x.fl));a.download=dlName(x.fl);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch(e){toast('The download didn\'t work. Try again.')}return}
@@ -1659,9 +1800,9 @@ function profile(){
  if(!ME)return;
  $('pft').innerHTML=BIZ.map(b=>`<option value="${b.id}">${b.n}</option>`).join('');
  const ad=ME.admin,a=ad?{name:'Admin',biz:'The Sheepdog Marketing Hub',bizType:'b2b',site:''}:accts()[ME.id]||{};
- $('pfn').value=a.name||'';$('pfe').value=ad?'Admin':ME.id;$('pfb').value=a.biz||'';$('pft').value=a.bizType||'local';$('pfw').value=a.site||'';
+ $('pfn').value=a.name||'';$('pfe').value=LV?ME.email:ad?'Admin':ME.id;$('pfb').value=a.biz||'';$('pft').value=a.bizType||'local';$('pfw').value=a.site||'';
  for(const k of ['pfn','pfb','pft','pfw','pfsave','pw0','pw1','pw2'])$(k).disabled=ad;
- $('padminnote').hidden=!ad;$('pwf').hidden=ad;$('ptierbtn').hidden=ad;
+ $('padminnote').hidden=!ad;$('pwf').hidden=ad&&!LV;$('ptierbtn').hidden=ad;$('pbillbtn').hidden=!LV||ad||!(LSUB&&LSUB.status&&LSUB.status!=='none');
  $('pttl').textContent=a.name||'Your profile';
  $('pmeta').textContent=ad?'Admin account · full access to every tier and the Guide inbox':`${a.biz||'Member'} · member since ${new Date(a.created||Date.now()).toLocaleDateString(undefined,{month:'long',year:'numeric'})}`;
  $('ptier').textContent=ad?'Admin':TIERS[S.tier].n;
@@ -1677,7 +1818,14 @@ async function saveProfile(){
  S.biz=me.bizType;save();planner();head();$('epf').className='aerr ok';$('epf').textContent='Saved.';toast('Profile saved.');
 }
 async function changePw(){
- const e=$('epw');e.className='aerr';if(!ME||ME.admin)return;
+ const e=$('epw');e.className='aerr';
+ if(LV&&ME){const p1=$('pw1').value;
+  if(!G.recovery){const c=await sb.auth.signInWithPassword({email:ME.email,password:$('pw0').value});if(c.error)return e.textContent='Your current password isn\'t right.'}
+  if(p1.length<8)return e.textContent='Your new password needs at least 8 characters.';
+  if(p1!==$('pw2').value)return e.textContent='The new passwords don\'t match.';
+  const {error}=await sb.auth.updateUser({password:p1});if(error)return e.textContent=/different/i.test(error.message)?'Choose a password you haven\'t used here before.':'Your password couldn\'t be changed. Try again.';
+  G.recovery=false;const l=$('pw0').closest('label');if(l)l.hidden=false;['pw0','pw1','pw2'].forEach(k=>$(k).value='');e.className='aerr ok';e.textContent='Password updated.';return}
+ if(!ME||ME.admin)return;
  const a=accts(),me=a[ME.id];
  if(await sha('sheepdog:'+ME.id+':'+$('pw0').value)!==me.hash)return e.textContent='Your current password isn\'t right.';
  if($('pw1').value.length<8)return e.textContent='Your new password needs at least 8 characters.';
@@ -1689,7 +1837,7 @@ function head(){
  const a=ME.admin?null:accts()[ME.id]||{},nm=ME.admin?'Admin':(a.name||'Member'),ini=nm.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'S';
  $('tiername').textContent=ME.admin?'Admin · all access':TIERS[S.tier].n;$('acname').textContent=nm;$('av').textContent=ini;$('pav').textContent=ini;
  $('hhi').textContent=ME.admin?'Welcome back, Admin.':`Welcome back, ${nm.split(' ')[0]}.`;
- $('inboxnav').hidden=!ME.admin;$('adminnav').hidden=!ME.admin;
+ $('inboxnav').hidden=!ME.admin;$('adminnav').hidden=!ME.admin||!!LV;
  profile();
 }
 function all(){if(!ME)return;head();chips();lib();courses();tiers();planner();kennel();home();renderQuota()}
@@ -1699,8 +1847,8 @@ function show(id){
  $('dbody').innerHTML=`<div class="dh"><button class="x" type="button" data-close aria-label="Close">×</button>
   <span class="tier t${x.tier}">${TIERS[x.tier].n}</span> <span class="pill" style="background:#3a3d8f;color:#fff">${x.f} · ${x.c}</span>
   <h2 id="dtitle">${esc(x.t)}</h2><p>${esc(x.s)} · ${x.m}</p></div>
-  <div class="db">${o?dlBox(x):''}${o?'':`<div class="lockbox"><div><b>This one's still in the field.</b><br><span class="muted">Unlock it with the ${TIERS[x.tier].n} tier to see every step${hasDl(x)?` and download the ${x.fl?ftype(x.fl.t):'linked file'}`:''}.</span></div><button class="btn" type="button" data-up="${x.tier}">Move up to ${TIERS[x.tier].n}</button></div>`}
-  <ol class="${o?'':'blur'}" aria-hidden="${!o}">${x.st.map((s,i)=>o?`<li class="${d.includes(i)?'done':''}"><input type="checkbox" id="st-${id}-${i}" data-i="${i}" ${d.includes(i)?'checked':''}><label for="st-${id}-${i}"><span>${esc(s)}</span></label></li>`:`<li><span>${i<1?esc(s):'Step details are available to members on this tier.'}</span></li>`).join('')}</ol></div>
+  <div class="db">${o?dlBox(x):''}${o?'':`<div class="lockbox"><div><b>This one's still in the field.</b><br><span class="muted">Unlock it with the ${TIERS[x.tier].n} tier to see every step${hasDl(x)?` and download the ${x.fl?ftype(x.fl.t):x.lk?'linked file':'file that comes with it'}`:''}.</span></div><button class="btn" type="button" data-up="${x.tier}">Move up to ${TIERS[x.tier].n}</button></div>`}
+  <ol class="${o?'':'blur'}" aria-hidden="${!o}">${x.st.map((s,i)=>o?`<li class="${d.includes(i)?'done':''}"><input type="checkbox" id="st-${id}-${i}" data-i="${i}" ${d.includes(i)?'checked':''}><label for="st-${id}-${i}"><span>${esc(s)}</span></label></li>`:`<li><span>${i<1&&s?esc(s):'Step details are available to members on this tier.'}</span></li>`).join('')}</ol></div>
   <div class="df">${o?`<button class="btn small" type="button" data-save="${id}">${sv?'Remove from kennel':'Save to kennel'}</button><button class="btn ghost small" type="button" data-copy="${id}">Copy steps</button>`:''}<button class="btn ghost small" type="button" data-close>Close</button></div>`;
  const dl=$('dlg');dl.dataset.id=id;dl.dataset.course='';if(!dl.open)dl.showModal();
 }
@@ -1712,7 +1860,7 @@ function pickTier(n){
  const t=TIERS[n],up=n>S.tier,gain=I.filter(x=>x.tier<=n&&x.tier>S.tier).length;
  $('tbody').innerHTML=`<div class="dh"><button class="x" type="button" data-close aria-label="Close">×</button><h2 id="ttitle">${up?'Move up to':'Switch to'} ${t.n}</h2><p>${t.tag} · £${price(n)} a ${yr()?'year':'month'}</p></div>
   <div class="db"><p style="margin-top:0">${up?`You'll unlock <b>${gain}</b> more resources straight away.`:`You'll keep access to everything in ${t.n}. Higher-tier resources will lock again, but your saved progress stays.`}</p>
-  <p class="muted" style="font-size:14px">Demo mode: no payment is taken. In the full product this step opens secure checkout.</p></div>
+  <p class="muted" style="font-size:14px">${LV?(S.tier>0?'You\'ll confirm the change in your secure billing settings, powered by Stripe.':'You\'ll enter your card on Stripe\'s secure checkout.'+(n===2&&!S.hadTrial?' Herder starts with a 7-day free trial.':'')):'Demo mode: no payment is taken. In the full product this step opens secure checkout.'}</p></div>
   <div class="df"><button class="btn" type="button" data-confirm="${n}">Confirm ${t.n}</button><button class="btn ghost small" type="button" data-close>Cancel</button></div>`;
  $('tdlg').showModal();
 }
@@ -1727,6 +1875,8 @@ document.addEventListener('click',e=>{
  if(b.id==='acctbtn'){go('profile');return}
  if(b.dataset.bill){S.billing=b.dataset.bill;save();tiers();profile();return}
  if(b.id==='signout'){signOut();return}
+ if(b.id==='pbillbtn'){livePortal();return}
+ if(b.id==='forgot'){liveForgot();return}
  if(b.id==='tab-in'||b.id==='go-in'){authTab('in');return}
  if(b.id==='tab-up'||b.id==='go-up'){authTab('up');return}
  if(b.dataset.if){G.filt=b.dataset.if;renderInbox();return}
@@ -1734,6 +1884,7 @@ document.addEventListener('click',e=>{
  if(b.id==='pexp'){expandAll=!expandAll;planner();return}
  if(b.id==='pcopy'){navigator.clipboard?.writeText(planText()).then(()=>toast('Plan copied.'),()=>toast('Copy was blocked here.'));return}
  if(b.dataset.up){$('dlg').close();pickTier(+b.dataset.up);return}
+ if(b.dataset.confirm&&LV){liveCheckout(+b.dataset.confirm,S.billing);return}
  if(b.dataset.confirm){S.tier=+b.dataset.confirm;save();$('tdlg').close();all();toast(`Welcome to the ${TIERS[S.tier].n} pack.`);return}
  if(b.dataset.save){const id=b.dataset.save,i=S.saved.indexOf(id);i<0?S.saved.push(id):S.saved.splice(i,1);save();lib();kennel();show(id);toast(i<0?'Saved to your kennel.':'Removed from your kennel.');return}
  if(b.dataset.dl){download(b.dataset.dl);return}
@@ -1797,6 +1948,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#grid',I.map(x=>({Title:x.
 const start=()=>{
  document.body.classList.add('locked');
  const art=document.querySelector('.hero svg');if(art)$('gart').append(art.cloneNode(true));
+ if(LV){authTab('in');liveStart();return}
  if(!Object.keys(accts()).length)authTab('up');else $('siu').focus();
  initContent();
 };

@@ -76,6 +76,29 @@ Also:
 - When the terms change, update the date on the page, the `terms:'2026-12-21'` value in `index.html` and the `terms_version` sent at sign-up, and email members 30 days before a significant change.
 - These pages are a solid starting point written for a UK subscription business, not legal advice. Have a solicitor or a service such as a trade body's template check them, especially if your setup differs.
 
+## The live site (Vercel)
+
+`index.html` is two things at once:
+
+- **The claude.ai demo.** All content is inside the page, accounts are kept in the browser, and no payment is taken.
+- **The live site.** Vercel runs `node scripts/build-site.mjs` (set in `vercel.json`) and serves `dist/`. The build empties
+  the built-in resources and courses, adds the Supabase address and its *publishable* key from `site.config.json`,
+  and stops if any paid step text would still be in the page. In this version the hub:
+  - signs people in with Supabase (email and password, confirmation email, password reset; the session ends when the tab closes);
+  - saves onboarding, profile and progress to `profiles` and `member_state`;
+  - takes the tier only from the member's Stripe subscription, through Checkout and the billing portal;
+  - loads content from the database, with locked items sent as outlines only (`resource_catalog`, `course_catalog`);
+  - stores Guide requests in `guide_requests`, with the monthly allowance enforced by the database;
+  - downloads files through short-lived Storage links.
+
+Not yet on the live site: **editing content in the Admin centre** (the link is hidden there for now) and the AI step rewrite.
+
+**Content is still public in this repository** (`index.html`, `supabase/seed.sql`). Make the GitHub repository private
+before you launch; Vercel keeps deploying from a private repository.
+
+**Sign-up emails** use Supabase's built-in sender until you add your own (Supabase: Authentication → Emails → SMTP).
+It sends only a couple of emails an hour, so set up an email provider before inviting testers.
+
 ## Deploy steps (Claude runs these once access is set up)
 ```bash
 supabase link --project-ref <ref>
@@ -86,7 +109,7 @@ supabase secrets set STRIPE_SECRET_KEY=... STRIPE_WEBHOOK_SECRET=... SITE_URL=ht
 supabase functions deploy create-checkout customer-portal
 supabase functions deploy stripe-webhook --no-verify-jwt
 ```
-Then add a webhook endpoint in Stripe pointing at `https://<ref>.supabase.co/functions/v1/stripe-webhook` with these events: `checkout.session.completed` and `customer.subscription.created`, `.updated`, `.deleted`, `.paused` and `.resumed`.
+Then add a webhook endpoint in Stripe pointing at `https://<ref>.supabase.co/functions/v1/stripe-webhook` with these events: `checkout.session.completed`, `customer.subscription.created`, `.updated`, `.deleted`, `.paused` and `.resumed`, `invoice.paid` and `invoice.payment_failed`. (Done for the test sandbox on 21 December 2026.)
 
 ## Making yourself admin
 After you sign up on the real site, run this once in Supabase's SQL editor:
