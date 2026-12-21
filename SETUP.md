@@ -5,9 +5,9 @@
 | Path | What it is | Status |
 |---|---|---|
 | `index.html` | The current MVP (demo sign-in, browser storage) | Live as a claude.ai page |
-| `supabase/migrations/…_init.sql` | Database: profiles, subscriptions, content, member progress, Guide requests, security rules | Built and tested |
-| `supabase/seed.sql` | All 32 resources, 16 courses and 52 lessons, generated from `index.html` | Built |
-| `supabase/tests/` | 23 security checks run against plain Postgres | All pass |
+| `supabase/migrations/` | Database: profiles, subscriptions, content, member progress, Guide requests, files, security rules | **Live** on Supabase project `jtsrawoxskcgrmjmfjvk` (Ireland, eu-west-1), 21 December 2026 |
+| `supabase/seed.sql` | All 32 resources, 16 courses and 52 lessons, generated from `index.html` | **Loaded** into the live project |
+| `supabase/tests/` | 36 security checks | All pass, on plain Postgres and on the live project (test accounts removed afterwards) |
 | `supabase/functions/create-checkout` | Sends a member to Stripe Checkout (7-day trial on Herder, the first time) | Built, type-checked |
 | `supabase/functions/customer-portal` | Opens Stripe's billing portal (change plan, card, cancel) | Built, type-checked |
 | `supabase/functions/stripe-webhook` | Stripe tells the database which tier a member has paid for | Built, type-checked |
@@ -24,7 +24,7 @@
 
 ## What the owner needs to do
 1. **Connect GitHub to Claude** at https://claude.ai/connect-github so the code can live in a repository.
-2. **Create a Supabase project** at https://supabase.com. Pick the London (eu-west-2) region. Note the project's reference: the short code in its web address.
+2. ~~Create a Supabase project~~ Done: `jtsrawoxskcgrmjmfjvk`, in Ireland (eu-west-1).
 3. **Create a Stripe account** at https://stripe.com and stay in **test mode** for now.
 4. Tell Claude when these are ready. Claude will then ask for the Supabase project reference, and for the keys through a secure form, never in chat.
 
