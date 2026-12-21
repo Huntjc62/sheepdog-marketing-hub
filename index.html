@@ -241,6 +241,53 @@ nav a[aria-current]{background:#1c1f45;color:var(--gold)}
 @media(max-width:860px){.gart{display:none}.gbrand{padding-bottom:12px}}
 body.locked>header,body.locked .view,body.locked>footer{display:none!important}
 body:not(.locked) #gate{display:none}
+body.onboarding>header,body.onboarding .view,body.onboarding>footer,body.onboarding #gate{display:none!important}
+.onb{min-height:100vh;background:var(--sky);display:flex;flex-direction:column}
+.obar{background:var(--indigo);color:#fff}
+.obar .owrap{max-width:860px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
+.obrand{display:flex;align-items:center;gap:10px;font:700 17px Archivo,sans-serif;margin-right:auto}
+.obrand svg{width:32px;height:32px}
+.ostep{font-size:14px;color:#d6dbf5}
+.obar .lnk{color:#fff;font-size:14px}
+.oprog{height:6px;background:#1d1f5e}.oprog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.obody{flex:1;width:100%;max-width:860px;margin:0 auto;padding:clamp(24px,5vw,48px) 20px 48px}
+.oform{background:var(--card);border-radius:18px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:18px;box-shadow:0 2px 10px rgba(12,13,20,.06)}
+.oform h2{font-size:clamp(24px,3.6vw,32px);margin:0;text-wrap:balance}
+.oform .olead{margin:-8px 0 0;color:var(--soft);font-size:17px;max-width:40em}
+.oform h3{font-size:17px;margin:6px 0 -6px}
+.oform label.ofield{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+.oform .ofield input{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--ink);font-weight:400}
+.oform .ofield small{font-weight:400;font-size:13px;color:var(--soft)}
+.ochoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;border:0;margin:0;padding:0;min-width:0}
+.ochoices legend{font-weight:700;font-size:17px;margin-bottom:10px;padding:0}
+.ochoice{position:relative;display:flex;flex-direction:column;gap:4px;border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;background:var(--bg)}
+.ochoice input{position:absolute;opacity:0;pointer-events:none}
+.ochoice b{font-size:16px}.ochoice span{color:var(--soft);font-size:14px}
+.ochoice:hover{border-color:var(--blue)}
+.ochoice:has(input:checked){border-color:var(--gold);background:light-dark(#fbf6e4,#211d0d)}
+.ochoice:has(input:checked)::after{content:'✓';position:absolute;top:10px;right:12px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#16130a;font-weight:800;display:grid;place-items:center;font-size:14px}
+.ochoice:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.otiers .ochoice{padding:18px 16px;gap:6px}
+.otiers .oprice{font:800 28px Archivo,sans-serif;color:var(--ink)}.otiers .oprice small{font:500 14px Inter,sans-serif;color:var(--soft)}
+.otiers ul{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--soft)}
+.otiers .rec{position:absolute;top:-12px;left:14px;background:var(--gold);color:#16130a;font-weight:700;font-size:12px;padding:3px 10px;border-radius:99px}
+.otiers .otrial{color:light-dark(#7a5f12,var(--gold));font-weight:600;font-size:14px}
+.orec{background:var(--indigo);color:#fff;border-radius:14px;padding:16px 20px}
+.orec b{color:var(--gold)}.orec ul{margin:8px 0 0;padding-left:20px;color:#d6dbf5}.orec p{margin:0}
+.obill{display:inline-flex;width:fit-content;background:var(--sky);border-radius:12px;padding:4px;gap:4px;border:0;margin:0}
+.obill label{min-height:40px;padding:8px 16px;border-radius:9px;font-weight:600;cursor:pointer;display:flex;align-items:center}
+.obill input{position:absolute;opacity:0}
+.obill label:has(input:checked){background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.obill label:has(input:focus-visible){outline:3px solid var(--gold)}
+.onote{font-size:14px;color:var(--soft);margin:0}
+.osum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.osum div{background:var(--sky);border-radius:12px;padding:12px 14px}.osum dt{font-size:13px;color:var(--soft)}.osum dd{margin:2px 0 0;font-weight:700}
+.oweek{border:1px solid var(--line);border-radius:14px;padding:14px 18px}.oweek ol{margin:6px 0 0;padding-left:20px}.oweek li{margin:4px 0}
+.onav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:18px}
+.onav .btn{min-width:140px}
+@media(max-width:520px){.onav{flex-wrap:nowrap}.onav .btn{min-width:0;flex:1}.onav #onext{flex:2}}.onav .btn:only-child,.onav .btn.ml{margin-left:auto}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ostepnote{font-size:13px;font-weight:600;color:var(--soft);margin:0 0 -6px;text-transform:uppercase;letter-spacing:.05em}
 .gate{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--indigo);color:#fff}
 @media(max-width:860px){.gate{grid-template-columns:minmax(0,1fr)}}
 .gbrand{padding:clamp(28px,5vw,64px) max(5vw,16px);display:flex;flex-direction:column;justify-content:center;gap:14px}
@@ -358,22 +405,38 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
         <p class="muted anote">New here? <button type="button" class="lnk" id="go-up">Create an account</button></p>
       </form>
       <form id="fup" class="authf" novalidate hidden>
+        <p class="ostepnote">Step 1 of 6 · Create your account</p>
         <label for="sun">Your name<input id="sun" autocomplete="name" maxlength="80" required></label>
         <label for="sue">Email<input id="sue" type="email" autocomplete="email" maxlength="200" required></label>
         <label for="sup">Password<input id="sup" type="password" autocomplete="new-password" minlength="8" required><small class="muted">At least 8 characters.</small></label>
-        <label for="sub">Business name<input id="sub" maxlength="120"></label>
-        <label for="sut">Type of business<select id="sut"></select></label>
-        <label for="sutier">Starting tier<select id="sutier"><option value="1">Pup · £29.99 a month</option><option value="2" selected>Herder · £59.99 a month ★</option><option value="3">Top Dog · £139.99 a month</option></select><small class="muted">★ Recommended. Herder starts with a 7-day free trial. Pup and Top Dog are charged from day one.</small></label>
-        <label for="subill">Billing<select id="subill"><option value="monthly">Monthly</option><option value="yearly">Yearly · 2 months free</option></select></label>
         <label class="chk" for="suterms"><input type="checkbox" id="suterms" required><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>, including automatic renewal until I cancel, and I've read the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
         <p class="aerr" id="eup" role="alert"></p>
-        <button class="btn" type="submit">Create account</button>
+        <button class="btn" type="submit">Create account and continue</button>
+        <p class="muted anote" style="margin-top:-4px">Next, we'll ask about your goals and business, then help you pick the right tier.</p>
         <p class="muted anote">Already a member? <button type="button" class="lnk" id="go-in">Sign in</button></p>
       </form>
       <p class="muted anote" style="margin-top:14px">Demo sign-in for this MVP: accounts are stored in this browser only, and no payment is taken. You'll be asked to sign in each time you open the hub.</p>
       <nav class="legal-links" aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="cookies.html">Cookie Notice</a></nav>
     </div>
   </div>
+</div>
+
+<div id="onb" class="onb" hidden>
+  <div class="obar">
+    <div class="owrap">
+      <span class="obrand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#c9a845"/><path d="M9 13l5 6-1 5c1 6 5 9 7 9s6-3 7-9l-1-5 5-6-7 2c-2-1-6-1-8 0z" fill="#0c0d14"/><path d="M18 15h4l1 9c0 3-1 6-3 6s-3-3-3-6z" fill="#fff"/><circle cx="20" cy="28" r="2" fill="#0c0d14"/></svg>The Sheepdog Marketing Hub</span>
+      <span class="ostep" id="ostep" aria-live="polite"></span>
+      <button type="button" class="lnk" id="olater">Finish later</button>
+    </div>
+    <div class="oprog" role="progressbar" aria-label="Setup progress" aria-valuemin="1" aria-valuemax="6" id="oprogbar"><i id="oprog"></i></div>
+  </div>
+  <main class="obody">
+    <form id="oform" class="oform" novalidate>
+      <div id="ostage" style="display:contents"></div>
+      <p class="aerr" id="oerr" role="alert"></p>
+      <div class="onav"><button type="button" class="btn ghost" id="oback">Back</button><button class="btn" type="submit" id="onext">Continue</button></div>
+    </form>
+  </main>
 </div>
 
 <header>
@@ -1160,10 +1223,15 @@ function authTab(t){$('fin').hidden=t!=='in';$('fup').hidden=t!=='up';$('tab-in'
 function enter(id,admin){
  ME={id,admin};K='sheepdog-hub-v1:'+id;S=DEF();
  try{const v=JSON.parse(localStorage.getItem(K)||'null');if(v)S={...S,...v}}catch(e){}
- if(admin)S.tier=3;
+ if(admin){S.tier=3;S.onb=0}
  if(!dparse(S.start))S.start=dstr(lastMonday());
+ ['siu','sip','sun','sue','sup'].forEach(k=>$(k).value='');$('suterms').checked=false;$('ein').textContent='';$('eup').textContent='';
  document.body.classList.remove('locked');
- ['siu','sip','sun','sue','sup','sub'].forEach(k=>$(k).value='');$('ein').textContent='';$('eup').textContent='';
+ if(S.onb){document.body.classList.add('onboarding');$('onb').hidden=false;onbShow();return}
+ openHub();
+}
+function openHub(){
+ document.body.classList.remove('onboarding');$('onb').hidden=true;
  GF.forEach(k=>{const el=$(k);el.value=el.tagName==='SELECT'?el.options[0].value:''});
  const gd=S.gdraft||{};GF.forEach(k=>{if(gd[k])$(k).value=gd[k]});
  all();route();renderMine();renderInbox();
@@ -1171,6 +1239,7 @@ function enter(id,admin){
 }
 function signOut(){
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
+ document.body.classList.remove('onboarding');$('onb').hidden=true;
  ME=null;S=DEF();K='sheepdog-hub-v1';
  document.body.classList.add('locked');$('inboxnav').hidden=true;
  ['pw0','pw1','pw2'].forEach(k=>$(k).value='');$('epf').textContent='';$('epw').textContent='';
@@ -1190,10 +1259,67 @@ async function doSignUp(){
  if(pw.length<8)return er.textContent='Your password needs at least 8 characters.';
  if(!$('suterms').checked)return er.textContent='Please agree to the Terms of Service to create your account.';
  const a=accts();if(a[em])return er.textContent='There\'s already an account with that email. Sign in instead.';
- a[em]={name:n,biz:$('sub').value.trim(),bizType:$('sut').value,site:'',hash:await sha('sheepdog:'+em+':'+pw),created:Date.now(),terms:'2026-12-21',termsAt:Date.now()};
+ a[em]={name:n,biz:'',bizType:'',site:'',hash:await sha('sheepdog:'+em+':'+pw),created:Date.now(),terms:'2026-12-21',termsAt:Date.now()};
  if(!saveAccts(a))return er.textContent='This browser won\'t let the hub save accounts. Check your privacy settings.';
- try{localStorage.setItem('sheepdog-hub-v1:'+em,JSON.stringify({...DEF(),tier:+$('sutier').value,billing:$('subill').value,biz:$('sut').value}))}catch(e){}
- enter(em,false);toast(`Welcome to the pack, ${n.split(' ')[0]}.`);
+ try{localStorage.setItem('sheepdog-hub-v1:'+em,JSON.stringify({...DEF(),tier:0,onb:2}))}catch(e){}
+ enter(em,false);
+}
+// ---- onboarding: steps 2-6 (step 1 is creating the account) ----
+const GD={local:'Show up on Google and Maps when people nearby search for what you do.',social:'Post with a plan and turn followers into customers.',leads:'Get more enquiries, bookings and sign-ups coming in.',launch:'Get a new product, service or business noticed.',full:'Put a joined-up plan behind all your marketing.'};
+const HRS=[['2','About 2 hours','A spare hour here and there'],['5','About 5 hours','An hour most weekdays'],['10','10 hours or more','Marketing is a big part of the week']];
+const BUDS=[['0','No ad budget','Free and organic tactics only'],['250','About £250 a month','Small, tested ad campaigns'],['750','About £750 a month','Regular ads on one or two platforms'],['2000','£2,000 or more','Ads across several platforms']];
+const LVLS=[['new','Brand new to it','I\'m not sure where to start'],['some','Know the basics','I post and have a website, but want more from them'],['pro','Fairly confident','I run campaigns and want advanced tactics']];
+const OTITLE={2:'Your goal',3:'Your business',4:'Time and budget',5:'Choose your tier',6:'All set'};
+const radios=(name,list,cur)=>list.map(([v,b,sp])=>`<label class="ochoice"><input type="radio" name="${name}" value="${v}" ${String(cur)===v?'checked':''}><b>${b}</b>${sp?`<span>${sp}</span>`:''}</label>`).join('');
+const pick=n=>document.querySelector(`#oform input[name="${n}"]:checked`)?.value;
+function onbShow(){
+ const st=S.onb,a=accts()[ME.id]||{},first=(a.name||'').split(' ')[0];
+ $('ostep').textContent=`Step ${st} of 6 · ${OTITLE[st]}`;$('oprog').style.width=(st/6*100)+'%';$('oprogbar').setAttribute('aria-valuenow',st);
+ $('oerr').textContent='';$('oback').hidden=st<=2;$('onext').classList.toggle('ml',st<=2);$('olater').hidden=st===6;
+ let h='';
+ if(st===2)h=`<h2>Welcome to the pack${first?', '+esc(first):''}. What do you want to round up first?</h2><p class="olead">Pick the goal that matters most right now. We'll build your Herding plan around it, and you can change it any time.</p>
+  <fieldset class="ochoices"><legend class="sr">Main goal</legend>${radios('ogoal',GOALS.map(g=>[g.id,g.n,GD[g.id]]),S.goalSet?S.goal:'')}</fieldset>`;
+ if(st===3)h=`<h2>Tell us about your flock</h2><p class="olead">This tailors your tips, resources and plan to the way your customers buy.</p>
+  <label class="ofield" for="obiz">Business name<input id="obiz" maxlength="120" autocomplete="organization" value="${esc(a.biz||'')}"><small>Leave it blank if you haven't named it yet.</small></label>
+  <fieldset class="ochoices"><legend>What kind of business is it?</legend>${radios('otype',BIZ.map(b=>{const [m,x]=b.n.split(' (');return [b.id,m,x?x.replace(')',''):'']}),a.bizType||'')}</fieldset>
+  <label class="ofield" for="osite">Website (optional)<input id="osite" type="url" inputmode="url" maxlength="300" placeholder="https://" value="${esc(a.site||'')}"><small>A Guide can look at it when you ask for help.</small></label>`;
+ if(st===4)h=`<h2>How much time and budget can you give it?</h2><p class="olead">Be honest. A plan you can keep up beats an ambitious one you can't.</p>
+  <fieldset class="ochoices"><legend>Time for marketing each week</legend>${radios('ohours',HRS,S.planSet?S.hours:'')}</fieldset>
+  <fieldset class="ochoices"><legend>Monthly budget for ads</legend>${radios('obudget',BUDS,S.planSet?S.budget:'')}</fieldset>
+  <fieldset class="ochoices"><legend>How confident are you with marketing?</legend>${radios('olevel',LVLS,S.level||'')}</fieldset>`;
+ if(st===5){
+  const g=GOALS.find(x=>x.id===S.goal)||GOALS[0],bud=+S.budget,yrly=S.billing==='yearly',sel=S.tier||2;
+  const why={local:'SEO content clusters and review campaigns to climb local search',social:'Reels, boosting and Insights training to grow your following',leads:'Email sequences and lead magnet projects that turn visitors into enquiries',launch:'Meta and Google ad playbooks to get your launch seen',full:'Advanced tactics across social, search, email and ads'}[g.id];
+  const pr=n=>gbp(+TIERS[n].p*(yrly?10:1)),feats=n=>(n===1?TIERS[n].f.slice(0,3):TIERS[n].f.slice(1,4));
+  h=`<h2>Pick your place in the pack</h2><p class="olead">Each tier includes everything below it, and you can move up or down whenever you like.</p>
+  <div class="orec"><p><b>We recommend Herder for you.</b> To ${g.n.toLowerCase()}, it gives you:</p><ul><li>${why}</li>${bud?`<li>Ads Manager and retargeting training, so your £${bud.toLocaleString('en-GB')} a month works harder</li>`:'<li>Referral and partnership projects that cost nothing but time</li>'}<li>2 done-for-you Guide requests a month: a real person writes your page, plan or strategy</li>${S.level==='new'?'<li>Step-by-step Herder training courses, so you\'re never stuck</li>':''}</ul>
+  ${bud>=2000||g.id==='full'?'<p style="margin-top:8px;color:#d6dbf5;font-size:15px">With your plans, Top Dog\'s 12-month strategy and 6 Guide requests a month are also worth a look.</p>':''}</div>
+  <fieldset class="obill"><legend class="sr">Billing</legend><label><input type="radio" name="obill" value="monthly" ${yrly?'':'checked'}>Monthly</label><label><input type="radio" name="obill" value="yearly" ${yrly?'checked':''}>Yearly · 2 months free</label></fieldset>
+  <fieldset class="ochoices otiers"><legend class="sr">Tier</legend>${[1,2,3].map(n=>`<label class="ochoice"><input type="radio" name="otier" value="${n}" ${sel===n?'checked':''}>${n===2?'<span class="rec">Recommended</span>':''}<b style="font-size:20px">${TIERS[n].n}</b><span class="oprice">£${pr(n)}<small> a ${yrly?'year':'month'}</small></span>${n===2?'<span class="otrial">7-day free trial</span>':'<span>Charged from day one</span>'}<span>${TIERS[n].tag}</span><ul>${feats(n).map(f=>`<li>${esc(f)}</li>`).join('')}</ul></label>`).join('')}</fieldset>
+  <p class="onote">Memberships renew automatically until you cancel; see the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>. Demo mode: no card is taken. In the live hub, this step opens secure checkout.</p>`;
+ }
+ if(st===6){
+  const g=GOALS.find(x=>x.id===S.goal)||GOALS[0],b=BIZ.find(x=>x.id===S.biz)||BIZ[0],w1=buildPlan().weeks[0]||{tasks:[]},wt=[...w1.tasks.filter(t=>!t.rt),...w1.tasks.filter(t=>t.rt)].slice(0,5);
+  h=`<h2>Your pack is ready${first?', '+esc(first):''}.</h2><p class="olead">${S.tier===2&&S.trialEnd?`Your Herder free trial runs until ${new Date(S.trialEnd).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}. `:''}We've built your first Herding plan from your answers.</p>
+  <dl class="osum"><div><dt>Goal</dt><dd>${g.n}</dd></div><div><dt>Business</dt><dd>${esc(a.biz||b.n.split(' (')[0])}</dd></div><div><dt>Each week</dt><dd>${HRS.find(x=>x[0]===S.hours)?.[1]||''}</dd></div><div><dt>Tier</dt><dd>${TIERS[S.tier].n} · ${S.billing==='yearly'?'yearly':'monthly'}</dd></div></dl>
+  <div class="oweek"><h3 style="margin:0">Your first week</h3><ol>${wt.map(t=>`<li>${esc(t.t)}</li>`).join('')}</ol></div>
+  <p class="onote">You can change any of this later in your Herding plan and profile.</p>`;
+ }
+ $('ostage').innerHTML=h;$('onext').textContent=st===5?(+(pick('otier')||2)===2&&!S.hadTrial?'Start my free trial':'Continue to payment'):st===6?'Go to my dashboard':'Continue';
+ scrollTo(0,0);const f=document.querySelector('#oform h2');if(f){f.tabIndex=-1;f.focus({preventScroll:true})}
+}
+onbShow.btn=()=>{$('onext').textContent=+pick('otier')===2&&!S.hadTrial?'Start my free trial':'Continue to payment'};
+function onbNext(){
+ const st=S.onb,er=$('oerr'),a=accts(),me=a[ME.id]||{};
+ if(st===2){const v=pick('ogoal');if(!v)return er.textContent='Pick the goal that matters most to you.';S.goal=v;S.goalSet=1}
+ if(st===3){const t=pick('otype');if(!t)return er.textContent='Choose the kind of business that fits best.';
+  let w=$('osite').value.trim();if(w&&!/^https?:\/\//i.test(w))w='https://'+w;if(w&&!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(w))return er.textContent='That website address doesn\'t look right. Check it or leave it blank.';
+  me.biz=$('obiz').value.trim();me.bizType=t;me.site=w;a[ME.id]=me;saveAccts(a);S.biz=t}
+ if(st===4){const h=pick('ohours'),b=pick('obudget'),l=pick('olevel');if(!h||!b||!l)return er.textContent='Answer all three questions to carry on.';S.hours=h;S.budget=b;S.level=l;S.planSet=1}
+ if(st===5){const t=+pick('otier');S.tier=t;S.billing=pick('obill')||'monthly';
+  if(t===2&&!S.hadTrial){S.hadTrial=1;S.trialEnd=Date.now()+7*864e5}}
+ if(st===6){S.onb=0;save();openHub();toast(`Welcome to the pack. You're on ${TIERS[S.tier].n}.`);return}
+ S.onb=st+1;save();onbShow();
 }
 function profile(){
  if(!ME)return;
@@ -1283,6 +1409,10 @@ $('pform').addEventListener('submit',e=>e.preventDefault());
 $('gform').addEventListener('submit',e=>{e.preventDefault();sendGuide()});
 $('fin').addEventListener('submit',e=>{e.preventDefault();doSignIn()});
 $('fup').addEventListener('submit',e=>{e.preventDefault();doSignUp()});
+$('oform').addEventListener('submit',e=>{e.preventDefault();onbNext()});
+$('oform').addEventListener('change',e=>{const n=e.target.name;if(n==='obill'){S.billing=e.target.value;S.tier=+(pick('otier')||2);onbShow()}else if(n==='otier')onbShow.btn()});
+$('oback').addEventListener('click',()=>{if(S.onb>2){S.onb--;save();onbShow()}});
+$('olater').addEventListener('click',()=>{save();signOut();$('ein').textContent='';toast('Your answers are saved. Sign in to carry on where you left off.')});
 $('prof').addEventListener('submit',e=>{e.preventDefault();saveProfile()});
 $('pwf').addEventListener('submit',e=>{e.preventDefault();changePw()});
 $('gform').addEventListener('input',e=>{if(GF.includes(e.target.id)){S.gdraft=S.gdraft||{};S.gdraft[e.target.id]=e.target.value;save()}});
@@ -1308,7 +1438,6 @@ addEventListener('claude:export',e=>e.detail.setRows('#grid',I.map(x=>({Title:x.
 
 const start=()=>{
  document.body.classList.add('locked');
- $('sut').innerHTML=BIZ.map(b=>`<option value="${b.id}">${b.n}</option>`).join('');
  const art=document.querySelector('.hero svg');if(art)$('gart').append(art.cloneNode(true));
  if(!Object.keys(accts()).length)authTab('up');else $('siu').focus();
 };

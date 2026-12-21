@@ -28,6 +28,16 @@
 3. **Create a Stripe account** at https://stripe.com and stay in **test mode** for now.
 4. Tell Claude when these are ready. Claude will then ask for the Supabase project reference, and for the keys through a secure form, never in chat.
 
+## Sign-up and onboarding
+Signing up asks only for name, email, password and agreement to the terms. New members then go through five onboarding steps before they reach the hub:
+1. main goal;
+2. business name, type and website;
+3. weekly time, ad budget and experience;
+4. choice of tier (Herder pre-selected and recommended, with reasons based on their answers) and monthly or yearly billing;
+5. a summary with their first week's plan.
+
+"Finish later" saves the answers, and the member picks up at the same step next time they sign in. The admin account skips onboarding. In the live version, step 2 to 4 answers go to `profiles` and `member_state` (`onboarding_step`, `level`), and step 5 calls `create-checkout`: Herder starts the free trial, Pup and Top Dog go straight to payment.
+
 ## Legal pages
 `privacy.html`, `terms.html` and `cookies.html` share `legal.css` and are linked from the sign-in screen, the footer, the tiers page and the sign-up form, which needs a tick to agree to the terms. The database records the terms version and time each member agreed (`profiles.terms_version`, `terms_accepted_at`). Checkout shows a renewal and terms notice, and the billing portal links to both pages when `SITE_URL` is set for `stripe-setup.mjs`.
 
