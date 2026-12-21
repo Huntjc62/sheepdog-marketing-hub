@@ -49,6 +49,23 @@ Verified in the Stripe test sandbox: the products and six prices exist, a re-run
 new, and Stripe accepts the Checkout settings (flexible billing, the trial, the terms message;
 a repeated request returns the same page).
 
+## Live test, 21 December 2026 (Stripe test sandbox → live Supabase project)
+
+Functions deployed; webhook `we_1UpF1TJt24gBTS0gSE6TOoSq` sends 8 events. With a throwaway member:
+
+| Step | Result |
+|---|---|
+| Unsigned or forged webhook request | Rejected (400) |
+| Herder subscription with a 7-day trial | Member's row: Herder, trialing, monthly, trial end and renewal date stored |
+| Switch to Top Dog during the trial | Row says Top Dog; member still gets Herder (23 resources, no Top Dog ones) |
+| Cancel | Row says canceled; member gets nothing |
+| Stripe's delivery | All 5 events delivered and accepted, none waiting |
+
+The test member and Stripe customer were deleted afterwards.
+
+The functions read the Stripe key from the Edge Function secret `STRIPE_SECRET_KEY`, or
+`Stripe Secret Key` (the name used in this project's dashboard).
+
 ## Still to do
 
 - **Front end**: after Checkout, show "Setting up your membership…" until the webhook has

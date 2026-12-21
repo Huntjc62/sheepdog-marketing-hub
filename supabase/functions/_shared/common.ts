@@ -6,12 +6,13 @@ import { createClient, type User } from "npm:@supabase/supabase-js@2.49.1";
 // Made on first use: the library refuses to start without a key, and a missing
 // key should give a clear error, not stop the function from booting.
 export class StripeNotConfigured extends Error {
-  constructor() { super("STRIPE_SECRET_KEY is not set in the Edge Function secrets"); }
+  constructor() { super("No Stripe key in the Edge Function secrets (STRIPE_SECRET_KEY or \"Stripe Secret Key\")"); }
 }
 let client: Stripe | undefined;
 export function stripe(): Stripe {
   if (!client) {
-    const key = Deno.env.get("STRIPE_SECRET_KEY");
+    // The conventional name first; "Stripe Secret Key" is the name used in this project's dashboard.
+    const key = Deno.env.get("STRIPE_SECRET_KEY") || Deno.env.get("Stripe Secret Key");
     if (!key) throw new StripeNotConfigured();
     client = new Stripe(key, { httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 2 });
   }
