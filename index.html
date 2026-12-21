@@ -1471,7 +1471,7 @@ function signOut(){
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
  document.body.classList.remove('onboarding');$('onb').hidden=true;
  ME=null;S=DEF();K='sheepdog-hub-v1';
- document.body.classList.add('locked');$('inboxnav').hidden=true;$('adminnav').hidden=true;
+ document.body.classList.add('locked');adminDom(false);
  ['pw0','pw1','pw2'].forEach(k=>$(k).value='');$('epf').textContent='';$('epw').textContent='';
  location.hash='home';authTab('in');
 }
@@ -1882,12 +1882,18 @@ async function changePw(){
  if($('pw1').value!==$('pw2').value)return e.textContent='The new passwords don\'t match.';
  me.hash=await sha('sheepdog:'+ME.id+':'+$('pw1').value);saveAccts(a);['pw0','pw1','pw2'].forEach(k=>$(k).value='');e.className='aerr ok';e.textContent='Password updated.';
 }
+// Admin-only screens (the Admin centre, the Guide inbox, their menu links and the editing dialog) are
+// taken out of the page for everyone but the admin, and put back only when the admin signs in.
+// The data behind them is guarded separately by the database's security rules.
+const ADMIN_DOM=[...['inboxnav','adminnav','adlg'].map(id=>$(id)),...document.querySelectorAll('[data-view=admin],[data-view=inbox]')]
+ .map(n=>({n,mark:document.createComment('admin only')}));
+function adminDom(on){for(const x of ADMIN_DOM){if(on){if(x.mark.isConnected)x.mark.replaceWith(x.n)}else if(x.n.isConnected){if(x.n.open)x.n.close();x.n.replaceWith(x.mark)}}}
 function head(){
  if(!ME)return;
  const a=ME.admin?null:accts()[ME.id]||{},nm=ME.admin?'Admin':(a.name||'Member'),ini=nm.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'S';
  $('tiername').textContent=ME.admin?'Admin · all access':TIERS[S.tier].n;$('acname').textContent=nm;$('av').textContent=ini;$('pav').textContent=ini;
  $('hhi').textContent=ME.admin?'Welcome back, Admin.':`Welcome back, ${nm.split(' ')[0]}.`;
- $('inboxnav').hidden=!ME.admin;$('adminnav').hidden=!ME.admin;
+ adminDom(!!ME.admin);if(ME.admin){$('inboxnav').hidden=false;$('adminnav').hidden=false}
  profile();
 }
 function all(){if(!ME)return;head();chips();lib();courses();tiers();planner();kennel();home();renderQuota()}
@@ -1996,7 +2002,7 @@ $('fform').insertAdjacentHTML('beforeend',FORMS.map(f=>`<option>${esc(f)}</optio
 addEventListener('claude:export',e=>e.detail.setRows('#grid',I.map(x=>({Title:x.t,Tier:TIERS[x.tier].n,Type:x.c,Format:x.f,Time:x.m,Summary:x.s,Steps:x.st.map((s,i)=>(i+1)+'. '+s).join(' '),Unlocked:open(x)?'Yes':'No',Saved:S.saved.includes(x.id)?'Yes':'No'}))));
 
 const start=()=>{
- document.body.classList.add('locked');
+ document.body.classList.add('locked');adminDom(false);
  const art=document.querySelector('.hero svg');if(art)$('gart').append(art.cloneNode(true));
  if(LV){authTab('in');liveStart();return}
  if(!Object.keys(accts()).length)authTab('up');else $('siu').focus();
