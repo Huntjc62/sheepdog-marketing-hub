@@ -253,6 +253,11 @@ body:not(.locked) #gate{display:none}
 .authf label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
 .authf input,.authf select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--ink);font-weight:400}
 .authf small{font-weight:400;font-size:13px}
+.authf label.chk{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:14px}
+.authf label.chk input{min-height:0;width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--indigo)}
+.legal-links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:10px}
+.gcard .legal-links a{color:var(--soft)}
+footer a{color:#d6d9f0}
 .aerr{margin:0;color:#b3261e;font-size:15px;font-weight:600}.aerr:empty{display:none}.aerr.ok{color:#1d6b33}
 .anote{margin:0;font-size:14px}
 .lnk{background:none;border:0;padding:0;color:var(--blue);font-weight:600;text-decoration:underline;min-height:0;font-size:inherit}
@@ -357,11 +362,13 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
         <label for="sut">Type of business<select id="sut"></select></label>
         <label for="sutier">Starting tier<select id="sutier"><option value="1">Pup · £29.99 a month</option><option value="2">Herder · £59.99 a month</option><option value="3">Top Dog · £139.99 a month</option></select></label>
         <label for="subill">Billing<select id="subill"><option value="monthly">Monthly</option><option value="yearly">Yearly · 2 months free</option></select></label>
+        <label class="chk" for="suterms"><input type="checkbox" id="suterms" required><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>, including automatic renewal after the 7-day free trial, and I've read the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
         <p class="aerr" id="eup" role="alert"></p>
         <button class="btn" type="submit">Create account</button>
         <p class="muted anote">Already a member? <button type="button" class="lnk" id="go-in">Sign in</button></p>
       </form>
       <p class="muted anote" style="margin-top:14px">Demo sign-in for this MVP: accounts are stored in this browser only, and no payment is taken. You'll be asked to sign in each time you open the hub.</p>
+      <nav class="legal-links" aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="cookies.html">Cookie Notice</a></nav>
     </div>
   </div>
 </div>
@@ -646,7 +653,7 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
       <button type="button" role="radio" data-bill="yearly">Yearly <span>2 months free</span></button>
     </div>
     <div class="tgrid" id="tgrid"></div>
-    <p class="note">Demo mode: choosing a tier here switches your access instantly, and no payment is taken yet. Yearly plans give you two months free.</p>
+    <p class="note">Demo mode: choosing a tier here switches your access instantly, and no payment is taken yet. Yearly plans give you two months free. Memberships renew automatically until you cancel; see the <a href="terms.html">Terms of Service</a>.</p>
   </div>
 </section>
 
@@ -706,6 +713,7 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
   <div class="wrap">
     <span>The Sheepdog Marketing Hub · MVP</span>
     <span>Demo mode: accounts, tiers and progress are kept in this browser. Guide requests go to the Sheepdog team.</span>
+    <nav class="legal-links" aria-label="Legal" style="margin-top:0"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="cookies.html">Cookie Notice</a></nav>
   </div>
 </footer>
 
@@ -1177,8 +1185,9 @@ async function doSignUp(){
  if(!n)return er.textContent='Please add your name.';
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return er.textContent='Please enter a valid email address.';
  if(pw.length<8)return er.textContent='Your password needs at least 8 characters.';
+ if(!$('suterms').checked)return er.textContent='Please agree to the Terms of Service to create your account.';
  const a=accts();if(a[em])return er.textContent='There\'s already an account with that email. Sign in instead.';
- a[em]={name:n,biz:$('sub').value.trim(),bizType:$('sut').value,site:'',hash:await sha('sheepdog:'+em+':'+pw),created:Date.now()};
+ a[em]={name:n,biz:$('sub').value.trim(),bizType:$('sut').value,site:'',hash:await sha('sheepdog:'+em+':'+pw),created:Date.now(),terms:'2026-12-21',termsAt:Date.now()};
  if(!saveAccts(a))return er.textContent='This browser won\'t let the hub save accounts. Check your privacy settings.';
  try{localStorage.setItem('sheepdog-hub-v1:'+em,JSON.stringify({...DEF(),tier:+$('sutier').value,billing:$('subill').value,biz:$('sut').value}))}catch(e){}
  enter(em,false);toast(`Welcome to the pack, ${n.split(' ')[0]}.`);

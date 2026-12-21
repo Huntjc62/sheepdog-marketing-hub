@@ -34,6 +34,7 @@ In the MVP, accounts, tiers and progress are stored in the visitor's browser, an
 | `supabase/tests/` | Security tests that run on plain Postgres |
 | `scripts/` | Seed generator and Stripe product setup |
 | `launch-plan.html` | The plan for moving to real logins and payments |
+| `privacy.html`, `terms.html`, `cookies.html` | Privacy policy, terms of service and cookie notice, styled by `legal.css`. Fill in the highlighted placeholders before launch |
 
 ## Never commit secrets
 

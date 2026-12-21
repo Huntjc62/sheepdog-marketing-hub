@@ -1,9 +1,11 @@
 // One-off: creates the three Sheepdog products with monthly and yearly GBP prices in Stripe
 // (yearly = 10 x monthly, so two months free),
 // plus the billing portal settings. Safe to run again: it skips what exists.
-// Usage: STRIPE_SECRET_KEY=sk_test_... node scripts/stripe-setup.mjs
+// Usage: STRIPE_SECRET_KEY=sk_test_... SITE_URL=https://your-site node scripts/stripe-setup.mjs
 const KEY = process.env.STRIPE_SECRET_KEY;
 if (!KEY) { console.error('Set STRIPE_SECRET_KEY (use a test key first).'); process.exit(1); }
+// Optional: the live site's address, so the billing portal links to the terms and privacy pages.
+const SITE = (process.env.SITE_URL ?? '').replace(/\/$/, '');
 
 const api = async (method, path, params) => {
   const body = params ? new URLSearchParams(params).toString() : undefined;
@@ -49,6 +51,10 @@ for (const t of TIERS) {
 // Billing portal: switch between the three plans, update card, cancel at period end, see invoices.
 const portal = {
   'business_profile[headline]': 'Manage your Sheepdog Marketing Hub membership',
+  ...(SITE ? {
+    'business_profile[privacy_policy_url]': `${SITE}/privacy.html`,
+    'business_profile[terms_of_service_url]': `${SITE}/terms.html`,
+  } : {}),
   'features[payment_method_update][enabled]': 'true',
   'features[invoice_history][enabled]': 'true',
   'features[subscription_cancel][enabled]': 'true',

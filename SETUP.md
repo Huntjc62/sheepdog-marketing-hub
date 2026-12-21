@@ -28,6 +28,22 @@
 3. **Create a Stripe account** at https://stripe.com and stay in **test mode** for now.
 4. Tell Claude when these are ready. Claude will then ask for the Supabase project reference, and for the keys through a secure form, never in chat.
 
+## Legal pages
+`privacy.html`, `terms.html` and `cookies.html` share `legal.css` and are linked from the sign-in screen, the footer, the tiers page and the sign-up form, which needs a tick to agree to the terms. The database records the terms version and time each member agreed (`profiles.terms_version`, `terms_accepted_at`). Checkout shows a renewal and terms notice, and the billing portal links to both pages when `SITE_URL` is set for `stripe-setup.mjs`.
+
+Before going live, the owner fills in the highlighted placeholders:
+- business legal name and registered address (all three pages);
+- company number and VAT number, if they apply, or delete those lines (terms, privacy);
+- support and privacy contact emails;
+- website host and email provider, once chosen (privacy);
+- the Guide reply target, currently 5 working days (terms).
+
+Also:
+- Register with the ICO and pay the data protection fee (from £52 a year) unless exempt: https://ico.org.uk/fee
+- In Stripe, add the terms and privacy page addresses under Settings, Public details.
+- When the terms change, update the date on the page, the `terms:'2026-12-21'` value in `index.html` and the `terms_version` sent at sign-up, and email members 30 days before a significant change.
+- These pages are a solid starting point written for a UK subscription business, not legal advice. Have a solicitor or a service such as a trade body's template check them, especially if your setup differs.
+
 ## Deploy steps (Claude runs these once access is set up)
 ```bash
 supabase link --project-ref <ref>

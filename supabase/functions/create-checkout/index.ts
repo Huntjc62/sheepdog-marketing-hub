@@ -42,6 +42,11 @@ Deno.serve(async (req) => {
         ...(sub?.had_trial ? {} : { trial_period_days: TRIAL_DAYS }),
       },
       allow_promotion_codes: true,
+      custom_text: {
+        submit: {
+          message: `Your membership renews automatically until you cancel. By starting it you agree to our Terms of Service (${SITE_URL}/terms.html) and Privacy Policy (${SITE_URL}/privacy.html).`,
+        },
+      },
       success_url: `${SITE_URL}/?checkout=success`,
       cancel_url: `${SITE_URL}/?checkout=cancelled`,
     });
