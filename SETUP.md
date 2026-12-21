@@ -11,7 +11,8 @@
 | `supabase/functions/create-checkout` | Sends a member to Stripe Checkout (7-day trial on Herder, the first time) | Built, type-checked |
 | `supabase/functions/customer-portal` | Opens Stripe's billing portal (change plan, card, cancel) | Built, type-checked |
 | `supabase/functions/stripe-webhook` | Stripe tells the database which tier a member has paid for | Built, type-checked |
-| `scripts/stripe-setup.mjs` | Creates the three products with monthly and yearly GBP prices in Stripe | Built |
+| `scripts/stripe-setup.mjs` | Creates the three products with monthly and yearly GBP prices in Stripe | **Run** in the Stripe test sandbox, 21 December 2026 |
+| `STRIPE-PLAN.md` | Stripe's integration plan for the hub, and the review of this code against it | New |
 | `scripts/make-seed.mjs` | Rebuilds `seed.sql` from the content in `index.html` | Built |
 | Front end using Supabase and Stripe | The site itself, signing in for real | Next, once accounts exist |
 

@@ -1,11 +1,14 @@
 // One-off: creates the three Sheepdog products with monthly and yearly GBP prices in Stripe
 // (yearly = 10 x monthly, so two months free),
 // plus the billing portal settings. Safe to run again: it skips what exists.
-// Usage: STRIPE_SECRET_KEY=sk_test_... SITE_URL=https://your-site node scripts/stripe-setup.mjs
+// Usage: STRIPE_SECRET_KEY=sk_test_... SITE_URL=https://your-site [TAX_CODE=txcd_...] node scripts/stripe-setup.mjs
 const KEY = process.env.STRIPE_SECRET_KEY;
 if (!KEY) { console.error('Set STRIPE_SECRET_KEY (use a test key first).'); process.exit(1); }
 // Optional: the live site's address, so the billing portal links to the terms and privacy pages.
 const SITE = (process.env.SITE_URL ?? '').replace(/\/$/, '');
+// Optional: a Stripe product tax code (txcd_...), so Stripe Tax can watch your sales against
+// VAT thresholds. Choose it yourself from https://docs.stripe.com/tax/tax-codes; it's a tax decision.
+const TAX_CODE = process.env.TAX_CODE ?? '';
 
 const api = async (method, path, params) => {
   const body = params ? new URLSearchParams(params).toString() : undefined;
@@ -26,13 +29,28 @@ const TIERS = [
 ];
 const PLANS = [{ interval: 'month', suffix: 'monthly', times: 1 }, { interval: 'year', suffix: 'yearly', times: 10 }];
 
+// Existing products, found by listing (search results can lag by a minute,
+// which would make a quick re-run create duplicates).
+const mine = [];
+for (let after = ''; ;) {
+  const page = await api('GET', 'products', { limit: '100', ...(after ? { starting_after: after } : {}) });
+  mine.push(...page.data.filter((p) => p.metadata?.sheepdog_tier));
+  if (!page.has_more) break;
+  after = page.data[page.data.length - 1].id;
+}
+
 const products = [];
 for (const t of TIERS) {
-  const found = await api('GET', 'products/search', { query: `metadata['sheepdog_tier']:'${t.tier}'`, limit: '1' });
+  const found = { data: mine.filter((p) => p.metadata.sheepdog_tier === String(t.tier) && p.active) };
   const product = found.data[0] ?? await api('POST', 'products', {
     name: `Sheepdog Hub · ${t.name}`, description: t.desc,
     'metadata[tier]': String(t.tier), 'metadata[sheepdog_tier]': String(t.tier),
+    ...(TAX_CODE ? { tax_code: TAX_CODE } : {}),
   });
+  if (TAX_CODE && found.data[0] && found.data[0].tax_code !== TAX_CODE) {
+    await api('POST', `products/${product.id}`, { tax_code: TAX_CODE });
+    console.log(`✓ ${t.name}: tax code set to ${TAX_CODE}`);
+  }
   const entry = { product: product.id, prices: [] };
   for (const p of PLANS) {
     const key = `${t.id}_${p.suffix}`, amount = t.pence * p.times;

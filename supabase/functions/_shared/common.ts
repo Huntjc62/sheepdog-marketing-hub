@@ -1,9 +1,16 @@
-import Stripe from "npm:stripe@17.7.0";
+import Stripe from "npm:stripe@23.4.0";
 import { createClient, type User } from "npm:@supabase/supabase-js@2.49.1";
 
+// The SDK pins its API version (2026-12-16.endive for 23.4.0), so a Dashboard
+// change to the account's default version can't change how these functions behave.
 export const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") ?? "", {
   httpClient: Stripe.createFetchHttpClient(),
+  maxNetworkRetries: 2,
 });
+
+// A subscription is "live" in any of these states: the member keeps a billing
+// account and changes plans in the portal rather than starting a second subscription.
+export const LIVE_STATUSES = ["active", "trialing", "past_due", "unpaid", "paused"];
 
 export const SITE_URL = (Deno.env.get("SITE_URL") ?? "").replace(/\/$/, "");
 
