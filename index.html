@@ -368,6 +368,38 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 /* dialog */
 dialog{border:0;border-radius:16px;padding:0;width:min(720px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(8,9,24,.7)}
+.admin .astate{margin:0 0 16px;padding:12px 16px;border-radius:12px;background:var(--sky);font-size:15px}
+.admin .astate.bad{background:light-dark(#fbe6e1,#3a1712)}.admin .astate.ok{background:light-dark(#e4f3e7,#12301a)}
+.atabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.atabs .chip{border-color:var(--line)}
+.astats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px;margin-bottom:18px}
+.astats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.astats b{display:block;font:800 32px Archivo,sans-serif}.astats span{color:var(--soft);font-size:14px}
+.atool{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.atool label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+.atool input,.atool select,.aform input,.aform select,.aform textarea{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);font-weight:400}
+.atool .grow{flex:1 1 220px}.atool .btn{margin-left:auto}
+.arow{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+.arow.hid{opacity:.65;border-style:dashed}
+.arow .ai{flex:1 1 260px;min-width:0}.arow h4{margin:0;font-size:16px;overflow-wrap:anywhere}.arow p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.arow .aa{display:flex;gap:6px;flex-wrap:wrap}
+.arow .aa .btn{min-height:38px;padding:6px 12px;font-size:14px}
+.ast{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.ast-builtin{background:var(--sky);color:var(--soft)}.ast-edited{background:#dbe8fa;color:#173c72}.ast-new{background:#d5ecd9;color:#123d1d}.ast-hidden{background:#3a3d50;color:#fff}
+.asec{margin:22px 0 10px;font-size:19px}
+.aform{display:flex;flex-direction:column;gap:14px}
+.aform label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+.aform small{font-weight:400;color:var(--soft);font-size:13px}
+.aform textarea{resize:vertical;line-height:1.5}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.alesson{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--sky)}
+.alesson .lh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.alesson .lh b{margin-right:auto}
+.alesson .lh .btn{min-height:36px;padding:4px 10px;font-size:13px}
+#adlg{overflow:hidden}
+#adlg[open] #aform{display:flex;flex-direction:column;gap:0;max-height:calc(100dvh - 24px)}
+#adlg .dh{flex:none;padding:18px 24px}#adlg .df{flex:none;padding-top:14px;border-top:1px solid var(--line)}
+#abody{display:flex;flex-direction:column;gap:14px;flex:1 1 auto;min-height:0;overflow:auto}
+#aerr:empty{display:none}#aerr{margin:10px 0 0}
 .dh{background:var(--indigo);color:#fff;padding:22px 24px}
 .dh h2{font-size:clamp(24px,3.4vw,32px);margin:8px 0}
 .dh p{margin:0;color:#d6dbf5}
@@ -452,6 +484,7 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
       <a href="#plan">Herding plan</a>
       <a href="#guide">Ask a Guide</a>
       <a href="#inbox" id="inboxnav" hidden>Guide inbox <b id="inboxn"></b></a>
+      <a href="#admin" id="adminnav" hidden>Admin centre</a>
       <a href="#tiers">Tiers</a>
       <a href="#kennel">My kennel</a>
     </nav>
@@ -648,6 +681,22 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
 </section>
 </div>
 
+<div class="view" data-view="admin" hidden>
+<section class="band planhead">
+  <div class="wrap">
+    <h2>Admin centre</h2>
+    <p style="margin:10px 0 0;max-width:46em;color:#d6dbf5">Add, edit and hide the resources and training courses members see. Changes go live for every member straight away. Only the Admin account can open this page.</p>
+  </div>
+</section>
+<section class="band admin">
+  <div class="wrap">
+    <p class="astate" id="astate" role="status"></p>
+    <div class="atabs" role="tablist" aria-label="Admin sections" id="atabs"></div>
+    <div id="apanel"></div>
+  </div>
+</section>
+</div>
+
 <div class="view" data-view="inbox" hidden>
 <section class="band planhead">
   <div class="wrap">
@@ -785,6 +834,12 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
 
 <dialog id="dlg" aria-labelledby="dtitle"><div id="dbody"></div></dialog>
 <dialog id="tdlg" aria-labelledby="ttitle"><div id="tbody"></div></dialog>
+<dialog id="adlg" aria-labelledby="atitle"><form id="aform" class="aform" novalidate>
+  <div class="dh"><button class="x" type="button" data-close aria-label="Close">×</button><h2 id="atitle"></h2><p id="asub"></p></div>
+  <div class="db" id="abody"></div>
+  <p class="aerr" id="aerr" role="alert" style="padding:0 24px"></p>
+  <div class="df"><button class="btn" type="submit" id="asave">Save and publish</button><button class="btn ghost small" type="button" data-close>Cancel</button></div>
+</form></dialog>
 <div id="toast" role="status"></div>
 
 <script>
@@ -907,6 +962,9 @@ const SECS=[
 ];
 const CT=2;
 const FORMS=[...new Set(I.map(x=>x.f))].sort();
+// ---- content: built-in items, plus the admin's changes from the shared database ----
+const I0=JSON.parse(JSON.stringify(I)),C0=JSON.parse(JSON.stringify(C));
+const CNT={db:null,ready:false,err:'',docs:{}};
 const BIZ=[
  {id:'local',n:'Local service (trades, salons, clinics)',tips:['Lead with your service area and how fast you respond. It matters most to local buyers.','Before-and-after photos and stories from named neighbourhoods build trust quickly.','Ask happy customers to mention the service and their area in reviews.']},
  {id:'shop',n:'Shop or retail',tips:['Show your shopfront, opening hours and parking. Make the visit easy.','Feature new stock and staff picks to give people a reason to drop in.','Reward repeat visits with a loyalty card or a members\' evening.']},
@@ -1024,8 +1082,8 @@ function buildPlan(){
 const isDone=k=>!!S.pdone[k];
 function planStats(P){const all=P.weeks.flatMap(w=>w.tasks);const d=all.filter(t=>isDone(t.key)).length;return {all,d,p:all.length?Math.round(d/all.length*100):0}}
 function taskRes(t){
- if(t.r){const x=byId[t.r];return open(x)?`<button class="go" type="button" data-id="${x.id}">Open: ${esc(x.t)}</button>`:`<button class="go lk" type="button" data-id="${x.id}">Unlocks with ${TIERS[x.tier].n}</button>`}
- if(t.c){const x=cById[t.c];return x.tier<=S.tier?`<button class="go" type="button" data-course="${x.id}">Course: ${esc(x.t)}</button>`:`<button class="go lk" type="button" data-up="${x.tier}">Course with ${TIERS[x.tier].n}</button>`}
+ if(t.r){const x=byId[t.r];if(!x)return '';return open(x)?`<button class="go" type="button" data-id="${x.id}">Open: ${esc(x.t)}</button>`:`<button class="go lk" type="button" data-id="${x.id}">Unlocks with ${TIERS[x.tier].n}</button>`}
+ if(t.c){const x=cById[t.c];if(!x)return '';return x.tier<=S.tier?`<button class="go" type="button" data-course="${x.id}">Course: ${esc(x.t)}</button>`:`<button class="go lk" type="button" data-up="${x.tier}">Course with ${TIERS[x.tier].n}</button>`}
  return '';
 }
 let expandAll=false;
@@ -1043,7 +1101,7 @@ function planner(){
  $('tl').innerHTML=P.g.ph.map((ph,i)=>{const n=P.sp[i],a=s0+1;s0+=n;return `<div class="p${i}" style="flex:${n}" title="${esc(ph.n)}">${esc(ph.n)}</div>`}).join('');
  $('tlk').innerHTML=P.cur>=0&&P.cur<len?`<i style="left:${((P.cur+.5)/len*100).toFixed(1)}%">You are here</i>`:'';
  $('pbud').innerHTML=`<h3>${bud?`Suggested split of £${bud.toLocaleString()} a month`:'No marketing budget? No problem.'}</h3>`+(bud?P.g.bud.map(([n,pc])=>`<div class="brow"><span>${n}</span><b>£${Math.round(bud*pc/100).toLocaleString()}</b><span class="bb"><i style="width:${pc}%"></i></span></div>`).join('')+'<p class="muted" style="margin:6px 0 0;font-size:13px">A starting point. Move money to whatever gets the lowest cost per customer.</p>':'<p class="muted" style="margin:0;font-size:15px">Paid tasks are left out of your plan. Everything here works with time instead of money. Add a budget later and the plan adds ad tasks.</p>');
- const lk=st.all.filter(t=>(t.r&&!open(byId[t.r]))||(t.c&&cById[t.c].tier>S.tier)).length;
+ const lk=st.all.filter(t=>(t.r&&byId[t.r]&&!open(byId[t.r]))||(t.c&&cById[t.c]&&cById[t.c].tier>S.tier)).length;
  $('pnote').innerHTML=`<h3>${lk?`${lk} task${lk>1?'s':''} use${lk>1?'':'s'} higher-tier guides`:'Every guide in this plan is unlocked'}</h3><p class="muted" style="margin:0 0 12px;font-size:15px">${lk?'You can still do these tasks. A higher tier adds the step-by-step guide or course for each one.':'Each task links to the resource or course that walks you through it.'}</p>${lk&&S.tier<3?`<button class="btn small" type="button" data-up="${S.tier+1}">See ${TIERS[S.tier+1].n}</button>`:''}`;
  $('pexp').textContent=expandAll?'Show current weeks only':'Open all weeks';
  let out='';
@@ -1079,7 +1137,7 @@ function courses(){
  const vis=C.filter(x=>x.tier<=S.tier);
  $('cgrid').innerHTML=SECS.map(s=>{const cs=vis.filter(x=>x.sec===s.id),more=C.filter(x=>x.sec===s.id&&x.tier>S.tier).length,o=true,tl=cs.reduce((a,x)=>a+x.l.length,0),dn=cs.reduce((a,x)=>a+cdone(x),0);
   return `<details class="sec" data-sec="${s.id}" ${S.secs[s.id]?'open':''}><summary><div class="si"><h3>${s.n}</h3><p>${s.s}</p></div>
-  <div class="sm"><span>${cs.length} course${cs.length>1?'s':''} · ${tl} lessons</span>${o?`<span class="prog" style="width:120px" aria-label="${dn} of ${tl} lessons done"><i style="width:${Math.round(dn/tl*100)}%"></i></span>`:''}</div><span class="chev" aria-hidden="true"></span></summary>
+  <div class="sm"><span>${cs.length} course${cs.length>1?'s':''} · ${tl} lessons</span>${o?`<span class="prog" style="width:120px" aria-label="${dn} of ${tl} lessons done"><i style="width:${tl?Math.round(dn/tl*100):0}%"></i></span>`:''}</div><span class="chev" aria-hidden="true"></span></summary>
   <div class="sg">${cs.map(ccard).join('')}</div>${more?`<p class="muted" style="margin:0;padding:0 22px 20px;font-size:14px">More advanced courses in this section come with higher tiers. <a href="#tiers">Compare tiers</a></p>`:''}</details>`}).join('');
  $('ccount').textContent=`${vis.length} courses on your tier · ${vis.reduce((a,x)=>a+x.l.length,0)} lessons`;
 }
@@ -1096,12 +1154,13 @@ function showCourse(id){
   <div class="df"><button class="btn ghost small" type="button" data-close>Close</button></div>`;
  const dl=$('dlg');dl.dataset.id='';dl.dataset.course=id;if(!dl.open)dl.showModal();
 }
-const ROUTES=['home','paddock','training','plan','guide','inbox','profile','tiers','kennel'];
+const ROUTES=['home','paddock','training','plan','guide','inbox','admin','profile','tiers','kennel'];
 const go=r=>{if(location.hash==='#'+r)route();else location.hash=r};
 function route(){
  let r=ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'home';
- if(r==='inbox'&&!ME?.admin)r='home';
+ if((r==='inbox'||r==='admin')&&!ME?.admin)r='home';
  document.querySelectorAll('.view').forEach(v=>v.hidden=v.dataset.view!==r);
+ if(r==='admin')renderAdmin();
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  window.scrollTo(0,0);
 }
@@ -1126,7 +1185,7 @@ function home(){
  ].map(([r,b,s,p])=>`<a class="stat" href="#${r}"><b>${b}</b><span>${s}</span>${p}</a>`).join('');
  const cont=[...I.filter(x=>open(x)&&pct(x)>0&&pct(x)<100).map(x=>({k:'paddock',id:x.id,t:x.t,s:'Paddock · '+x.f,p:pct(x)})),
   ...vis.filter(x=>cdone(x)>0&&cdone(x)<x.l.length).map(x=>({k:'training',id:x.id,t:x.t,s:'Training · '+cdone(x)+' of '+x.l.length+' lessons',p:Math.round(cdone(x)/x.l.length*100)}))].slice(0,6);
- const first=PS.all.filter(t=>t.r&&!isDone(t.key)).map(t=>byId[t.r]).find(x=>open(x)&&pct(x)<100);
+ const first=PS.all.filter(t=>t.r&&!isDone(t.key)).map(t=>byId[t.r]).filter(Boolean).find(x=>open(x)&&pct(x)<100);
  $('cont').innerHTML=cont.length?cont.map(c=>`<button class="ci" type="button" data-go="${c.k}" data-open="${c.id}"><span class="ring" style="--p:${c.p}"><span>${c.p}%</span></span><span><b>${esc(c.t)}</b><small>${esc(c.s)}</small></span></button>`).join('')
   :`<div class="ci" style="grid-column:1/-1"><span><b>Nothing on the go yet.</b><small>${first?'A good place to start for your goal: ':''}</small></span>${first?`<button class="btn small" type="button" data-go="paddock" data-open="${first.id}" style="margin-left:auto">${esc(first.t)}</button>`:''}</div>`;
 }
@@ -1185,7 +1244,7 @@ async function initGuide(){
  G.db=db;G.user=user;
  if(!db){clearTimeout(timer);G.err='Requests can\'t be sent from this view. Open the hub on claude.ai while signed in.';G.ready=false;gState(G.err,'bad');$('gsend').disabled=true;renderMine();return}
  G.uid=await user?.id?.();
- G.admin=!!(await user?.canEdit?.());
+ G.admin=!!(await user?.canEdit?.());renderAdmin();
  if(G.admin){renderInbox();
   db.collection('requests').onSnapshot(s=>{G.all=s.docs.flatMap(d=>items(d.data()).map(r=>({...r,uid:d.id})));if(!s.metadata.fromCache){G.ready=true;clearTimeout(timer)}renderInbox()},e=>{G.err='The inbox could not load ('+e.code+').';renderInbox()});}
  if(!G.uid){clearTimeout(timer);G.err='Sign in to claude.ai to send requests.';gState(G.err,'bad');$('gsend').disabled=true;renderMine();return}
@@ -1241,7 +1300,7 @@ function signOut(){
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
  document.body.classList.remove('onboarding');$('onb').hidden=true;
  ME=null;S=DEF();K='sheepdog-hub-v1';
- document.body.classList.add('locked');$('inboxnav').hidden=true;
+ document.body.classList.add('locked');$('inboxnav').hidden=true;$('adminnav').hidden=true;
  ['pw0','pw1','pw2'].forEach(k=>$(k).value='');$('epf').textContent='';$('epw').textContent='';
  location.hash='home';authTab('in');
 }
@@ -1321,6 +1380,147 @@ function onbNext(){
  if(st===6){S.onb=0;save();openHub();toast(`Welcome to the pack. You're on ${TIERS[S.tier].n}.`);return}
  S.onb=st+1;save();onbShow();
 }
+const strip=(v,n)=>String(v??'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,n);
+const plain=(v,n)=>strip(v,n).replace(/[<>&"'`]/g,'');
+const lines=(v,max,n)=>(Array.isArray(v)?v:String(v||'').split('\n')).map(x=>strip(x,n)).filter(Boolean).slice(0,max);
+function clean(kind,id,v){
+ if(!v||typeof v!=='object')return null;
+ const t=strip(v.t,120),sm=strip(v.s,400),tier=[1,2,3].includes(+v.tier)?+v.tier:0;if(!t||!sm||!tier)return null;
+ if(kind==='res'){const c=CATS.includes(v.c)?v.c:'',f=plain(v.f,30),m=plain(v.m,20),st=lines(v.st,40,800);return c&&f&&m&&st.length?{id,t,s:sm,c,f,m,tier,st}:null}
+ const sec=SECS.some(x=>x.id===v.sec)?v.sec:'',l=(Array.isArray(v.l)?v.l:[]).slice(0,40).map(x=>({t:strip(x?.t,120),m:Math.min(Math.max(Math.round(+x?.m)||0,1),600),st:lines(x?.st,40,800)})).filter(x=>x.t&&x.st.length);
+ return sec&&l.length?{id,tier,sec,t,s:sm,l}:null;
+}
+function contentList(kind){
+ const base=kind==='res'?I0:C0,out=[];
+ for(const b of base){const d=CNT.docs[b.id],it=d&&d.kind===kind&&d.item?clean(kind,b.id,d.item):null;
+  out.push({id:b.id,kind,item:it||b,builtin:true,hidden:!!(d&&d.kind===kind&&d.hidden),edited:!!it})}
+ Object.entries(CNT.docs).filter(([id,d])=>d.kind===kind&&!base.some(b=>b.id===id)).sort((a,b)=>(a[1].created||0)-(b[1].created||0))
+  .forEach(([id,d])=>{const it=clean(kind,id,d.item);if(it)out.push({id,kind,item:it,builtin:false,hidden:!!d.hidden,edited:false})});
+ return out;
+}
+const stOf=x=>x.hidden?'hidden':!x.builtin?'new':x.edited?'edited':'builtin';
+const STN={builtin:'Built-in',edited:'Edited',new:'New',hidden:'Hidden'};
+function applyContent(){
+ I.splice(0,I.length,...contentList('res').filter(x=>!x.hidden).map(x=>x.item));
+ C.splice(0,C.length,...contentList('course').filter(x=>!x.hidden).map(x=>x.item));
+ for(const k in byId)delete byId[k];I.forEach(x=>byId[x.id]=x);
+ for(const k in cById)delete cById[k];C.forEach(x=>cById[x.id]=x);
+ FORMS.splice(0,FORMS.length,...[...new Set(I.map(x=>x.f))].sort());
+ const ff=$('fform'),fv=ff.value;ff.innerHTML='<option value="">All formats</option>'+FORMS.map(f=>`<option>${esc(f)}</option>`).join('');ff.value=FORMS.includes(fv)?fv:'';
+ if(ME&&!document.body.classList.contains('onboarding'))all();
+ renderAdmin();
+}
+async function initContent(){
+ const db=await window.claude?.use?.('db');CNT.db=db;
+ if(!db){CNT.err='nodb';renderAdmin();return}
+ const t=setTimeout(()=>{if(!CNT.ready){CNT.err='Content changes could not be loaded, so the built-in content is showing. Try again in a moment.';renderAdmin()}},10000);
+ db.collection('content').onSnapshot(sn=>{const d={};sn.docs.forEach(x=>{const v=x.data();if(v&&(v.kind==='res'||v.kind==='course')&&/^[a-z0-9-]{1,80}$/.test(x.id))d[x.id]=v});
+  CNT.docs=d;if(!sn.metadata.fromCache){CNT.ready=true;CNT.err='';clearTimeout(t)}applyContent()},
+  e=>{clearTimeout(t);CNT.err='Content changes could not be loaded ('+esc(e?.code||'error')+'). The built-in content is showing.';renderAdmin()});
+}
+const AD={tab:'over',q:'',tier:'0',edit:null};
+const canWrite=()=>!!(CNT.db&&CNT.ready&&G.admin);
+function renderAdmin(){
+ if(!ME?.admin||$('apanel').closest('.view').hidden)return;
+ const el=$('astate');
+ if(CNT.err==='nodb'){el.className='astate bad';el.textContent='Changes can\'t be saved from this view. Open the hub on claude.ai, signed in as its owner, to manage content.'}
+ else if(CNT.err){el.className='astate bad';el.textContent=CNT.err}
+ else if(!CNT.ready){el.className='astate';el.textContent='Loading content…'}
+ else if(!G.admin){el.className='astate bad';el.textContent='You\'re signed in as Admin, but only the hub\'s owner or editors on claude.ai can save changes. You can look around, but saving is switched off.'}
+ else{el.className='astate ok';el.textContent='Connected. Anything you save here goes live for every member straight away.'}
+ $('atabs').innerHTML=[['over','Overview'],['res','Resources'],['course','Training courses']].map(([k,l])=>`<button class="chip" type="button" role="tab" data-atab="${k}" aria-selected="${AD.tab===k}" aria-pressed="${AD.tab===k}">${l}</button>`).join('');
+ const R=contentList('res'),Cs=contentList('course'),cnt=(L,f)=>L.filter(f).length;
+ if(AD.tab==='over'){
+  const live=R.filter(x=>!x.hidden),liveC=Cs.filter(x=>!x.hidden),all2=[...R,...Cs];
+  $('apanel').innerHTML=`<div class="astats">
+   <div><b>${live.length}</b><span>Resources live · ${[1,2,3].map(n=>`${cnt(live,x=>x.item.tier===n)} ${TIERS[n].n}`).join(', ')}</span></div>
+   <div><b>${liveC.length}</b><span>Training courses live · ${liveC.reduce((a,x)=>a+x.item.l.length,0)} lessons</span></div>
+   <div><b>${cnt(all2,x=>!x.builtin&&!x.hidden)}</b><span>Added by you</span></div>
+   <div><b>${cnt(all2,x=>x.edited)}</b><span>Built-in items you've edited</span></div>
+   <div><b>${cnt(all2,x=>x.hidden)}</b><span>Hidden from members</span></div>
+   <div><b>${G.all.filter(r=>(r.status||'new')==='new').length}</b><span>New Guide requests</span></div></div>
+   <div class="aa" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" data-aadd="res" ${canWrite()?'':'disabled'}>Add a resource</button><button class="btn" type="button" data-aadd="course" ${canWrite()?'':'disabled'}>Add a training course</button><a class="btn ghost" href="#inbox">Open the Guide inbox</a></div>
+   <p class="muted" style="font-size:14px;margin-top:16px">Built-in content can be edited or hidden, and restored to the original at any time. Hiding something removes it for members, but keeps it here so you can show it again.</p>`;
+  return;
+ }
+ const kind=AD.tab;
+ $('apanel').innerHTML=`<div class="atool"><label class="grow" for="aq">Search<input id="aq" type="search" value="${esc(AD.q)}" placeholder="Title, topic or step"></label>
+  <label for="aqt">Tier<select id="aqt"><option value="0">All tiers</option>${[1,2,3].map(n=>`<option value="${n}" ${AD.tier==n?'selected':''}>${TIERS[n].n}</option>`).join('')}</select></label>
+  <button class="btn" type="button" data-aadd="${kind}" ${canWrite()?'':'disabled'}>${kind==='res'?'Add a resource':'Add a training course'}</button></div><div id="alist"></div>`;
+ adminList();
+}
+function adminList(){
+ const kind=AD.tab;if(kind==='over'||!$('alist'))return;
+ const q=AD.q.toLowerCase(),L=contentList(kind).filter(x=>(AD.tier==='0'||x.item.tier===+AD.tier)&&(!q||JSON.stringify(x.item).toLowerCase().includes(q)));
+ const w=canWrite()?'':'disabled';
+ const row=x=>{const it=x.item,s=stOf(x),k=`${kind}:${x.id}`;
+  const meta=kind==='res'?`${esc(it.c)} · ${esc(it.f)} · ${TIERS[it.tier].n} · ${it.st.length} steps`:`${TIERS[it.tier].n} · ${it.l.length} lesson${it.l.length>1?'s':''} · ${it.l.reduce((a,l)=>a+l.m,0)} min`;
+  return `<div class="arow ${x.hidden?'hid':''}"><div class="ai"><h4>${esc(it.t)}<span class="ast ast-${s}">${STN[s]}</span>${x.hidden&&x.edited?'<span class="ast ast-edited">Edited</span>':''}</h4><p>${meta}</p></div>
+  <div class="aa"><button class="btn small" type="button" data-aedit="${k}" ${w}>Edit</button>${x.hidden?'':`<button class="btn ghost small" type="button" data-aprev="${k}">Preview</button>`}
+  <button class="btn ghost small" type="button" data-ahide="${k}" ${w}>${x.hidden?'Show':'Hide'}</button>
+  ${x.builtin?(x.edited?`<button class="btn ghost small" type="button" data-arestore="${k}" ${w}>Restore original</button>`:''):`<button class="btn ghost small" type="button" data-adel="${k}" ${w}>Delete</button>`}</div></div>`};
+ $('alist').innerHTML=!L.length?'<div class="req"><h4>Nothing matches</h4><p class="muted">Try another search or tier.</p></div>'
+  :kind==='res'?L.map(row).join(''):SECS.map(sc=>{const g=L.filter(x=>x.item.sec===sc.id);return g.length?`<h3 class="asec">${sc.n}</h3>`+g.map(row).join(''):''}).join('');
+}
+const tierOpts=v=>[1,2,3].map(n=>`<option value="${n}" ${+v===n?'selected':''}>${TIERS[n].n}</option>`).join('');
+const lessonBox=l=>`<div class="alesson"><div class="lh"><b class="ln">Lesson</b><button class="btn ghost small" type="button" data-lmv="-1" aria-label="Move lesson up">↑</button><button class="btn ghost small" type="button" data-lmv="1" aria-label="Move lesson down">↓</button><button class="btn ghost small" type="button" data-ldel>Remove</button></div>
+ <div class="agrid" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr)"><label>Lesson title<input data-f="t" maxlength="120" value="${esc(l.t||'')}"></label><label>Minutes<input data-f="m" type="number" min="1" max="600" inputmode="numeric" value="${l.m||10}"></label></div>
+ <label>Steps<textarea data-f="st" rows="5" maxlength="20000">${esc((l.st||[]).join('\n'))}</textarea><small>One step per line.</small></label></div>`;
+function renum(){document.querySelectorAll('#alessons .alesson').forEach((b,i,a)=>{b.querySelector('.ln').textContent=`Lesson ${i+1}`;b.querySelector('[data-lmv="-1"]').disabled=!i;b.querySelector('[data-lmv="1"]').disabled=i===a.length-1;b.querySelector('[data-ldel]').disabled=a.length<2})}
+function adminEdit(kind,id){
+ if(!canWrite())return;
+ const x=id?contentList(kind).find(v=>v.id===id):null,it=x?x.item:kind==='res'?{tier:1,c:CATS[0],st:[]}:{tier:1,sec:'social',l:[{t:'',m:10,st:[]}]};
+ AD.edit={kind,id:x?.id||null,builtin:!!x?.builtin};
+ $('atitle').textContent=x?`Edit ${kind==='res'?'resource':'course'}`:kind==='res'?'Add a resource':'Add a training course';
+ $('asub').textContent=x?.builtin?'This is built-in content. Your version replaces it for members, and you can restore the original at any time.':x?'Changes go live for members as soon as you save.':`New ${kind==='res'?'resources appear in The Paddock':'courses appear in Training'} for members on the tier you choose and above.`;
+ $('aerr').textContent='';
+ $('abody').innerHTML=`<label for="a-t">Title<input id="a-t" maxlength="120" required value="${esc(it.t||'')}"></label>
+  <label for="a-s">Summary<textarea id="a-s" rows="2" maxlength="400" required>${esc(it.s||'')}</textarea><small>One or two sentences. Members see this on the card.</small></label>
+  <div class="agrid">${kind==='res'?`<label for="a-c">Category<select id="a-c">${CATS.map(c=>`<option ${it.c===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+   <label for="a-f">Format<input id="a-f" maxlength="30" list="a-fl" value="${esc(it.f||'')}" placeholder="Checklist"><datalist id="a-fl">${FORMS.map(f=>`<option value="${esc(f)}">`).join('')}</datalist></label>
+   <label for="a-m">Time to complete<input id="a-m" maxlength="20" value="${esc(it.m||'')}" placeholder="2 hrs"></label>`
+   :`<label for="a-sec">Section<select id="a-sec">${SECS.map(sc=>`<option value="${sc.id}" ${it.sec===sc.id?'selected':''}>${sc.n}</option>`).join('')}</select></label>`}
+   <label for="a-tier">Tier<select id="a-tier">${tierOpts(it.tier)}</select><small>Members on this tier and above get it.</small></label></div>
+  ${kind==='res'?`<label for="a-st">Steps<textarea id="a-st" rows="9" maxlength="30000">${esc((it.st||[]).join('\n'))}</textarea><small>One step per line. Members tick them off as they go.</small></label>`
+   :`<h3 style="margin:6px 0 0">Lessons</h3><div id="alessons" style="display:flex;flex-direction:column;gap:12px">${it.l.map(lessonBox).join('')}</div><button class="btn ghost small" type="button" id="aaddl" style="align-self:flex-start">Add a lesson</button>`}`;
+ if(kind==='course')renum();
+ $('adlg').showModal();$('a-t').focus();
+}
+const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'item';
+async function adminSave(){
+ const E=AD.edit,er=$('aerr');if(!E||!canWrite())return;
+ const v={t:$('a-t').value,s:$('a-s').value,tier:+$('a-tier').value};
+ if(E.kind==='res')Object.assign(v,{c:$('a-c').value,f:$('a-f').value,m:$('a-m').value,st:$('a-st').value});
+ else Object.assign(v,{sec:$('a-sec').value,l:[...document.querySelectorAll('#alessons .alesson')].map(b=>({t:b.querySelector('[data-f=t]').value,m:b.querySelector('[data-f=m]').value,st:b.querySelector('[data-f=st]').value}))});
+ if(!strip(v.t,120))return er.textContent='Please add a title.';
+ if(!strip(v.s,400))return er.textContent='Please add a short summary.';
+ if(E.kind==='res'){if(!plain(v.f,30))return er.textContent='Please add a format, such as Checklist or Template.';if(!plain(v.m,20))return er.textContent='Please add how long it takes, such as 2 hrs.';if(!lines(v.st,40,800).length)return er.textContent='Please add at least one step.'}
+ else{const bad=v.l.findIndex(l=>!strip(l.t,120)||!lines(l.st,40,800).length);if(bad>=0)return er.textContent=`Lesson ${bad+1} needs a title and at least one step.`}
+ const id=E.id||('n-'+slug(v.t)+'-'+Math.random().toString(36).slice(2,6)),item=clean(E.kind,id,v);
+ if(!item)return er.textContent='Something in this form isn\'t valid. Check each field and try again.';
+ const cur=CNT.docs[id],{id:_,...data}=item;
+ $('asave').disabled=true;er.textContent='';
+ try{await CNT.db.doc('content/'+id).set({kind:E.kind,item:data,hidden:!!cur?.hidden,builtin:E.builtin,created:cur?.created||Date.now(),updated:Date.now()});
+  $('adlg').close();toast(E.id?'Saved. Members see the change now.':'Added. Members can see it now.')}
+ catch(e){er.textContent='That didn\'t save. Check you\'re connected and try again.'}
+ finally{$('asave').disabled=false}
+}
+function askConfirm(title,msg,label,fn){
+ $('tbody').innerHTML=`<div class="dh"><button class="x" type="button" data-close aria-label="Close">×</button><h2 id="ttitle">${esc(title)}</h2></div><div class="db"><p style="margin:0">${esc(msg)}</p></div>
+  <div class="df"><button class="btn" type="button" id="aok">${esc(label)}</button><button class="btn ghost small" type="button" data-close>Cancel</button></div>`;
+ $('tdlg').showModal();$('aok').onclick=async()=>{$('aok').disabled=true;await fn();$('tdlg').close()};
+}
+async function adminAct(act,key){
+ if(!canWrite())return;const [kind,id]=key.split(':'),x=contentList(kind).find(v=>v.id===id);if(!x)return;
+ const ref=CNT.db.doc('content/'+id),d=CNT.docs[id],nm=`"${x.item.t}"`;
+ const run=async(f,ok)=>{try{await f();toast(ok)}catch(e){toast('That didn\'t save. Try again.')}};
+ if(act==='hide'){
+  if(x.hidden)return run(()=>d?.item?ref.update({hidden:false,updated:Date.now()}):ref.delete(),'Shown to members again.');
+  return run(()=>d?ref.update({hidden:true,updated:Date.now()}):ref.set({kind,hidden:true,builtin:true,created:Date.now(),updated:Date.now()}),'Hidden from members.');
+ }
+ if(act==='restore')return askConfirm('Restore the original?',`Your changes to ${nm} will be removed and members will see the built-in version${x.hidden?'. It will also be shown again':''}.`,'Restore original',()=>run(()=>ref.delete(),'Original restored.'));
+ if(act==='del')return askConfirm('Delete this for good?',`${nm} will be removed for every member, along with their progress on it. To take it away for now instead, use Hide.`,'Delete',()=>run(()=>ref.delete(),'Deleted.'));
+}
 function profile(){
  if(!ME)return;
  $('pft').innerHTML=BIZ.map(b=>`<option value="${b.id}">${b.n}</option>`).join('');
@@ -1355,7 +1555,7 @@ function head(){
  const a=ME.admin?null:accts()[ME.id]||{},nm=ME.admin?'Admin':(a.name||'Member'),ini=nm.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'S';
  $('tiername').textContent=ME.admin?'Admin · all access':TIERS[S.tier].n;$('acname').textContent=nm;$('av').textContent=ini;$('pav').textContent=ini;
  $('hhi').textContent=ME.admin?'Welcome back, Admin.':`Welcome back, ${nm.split(' ')[0]}.`;
- $('inboxnav').hidden=!ME.admin;
+ $('inboxnav').hidden=!ME.admin;$('adminnav').hidden=!ME.admin;
  profile();
 }
 function all(){if(!ME)return;head();chips();lib();courses();tiers();planner();kennel();home();renderQuota()}
@@ -1410,6 +1610,23 @@ $('gform').addEventListener('submit',e=>{e.preventDefault();sendGuide()});
 $('fin').addEventListener('submit',e=>{e.preventDefault();doSignIn()});
 $('fup').addEventListener('submit',e=>{e.preventDefault();doSignUp()});
 $('oform').addEventListener('submit',e=>{e.preventDefault();onbNext()});
+$('aform').addEventListener('submit',e=>{e.preventDefault();adminSave()});
+$('aform').addEventListener('input',()=>{$('aerr').textContent=''});
+document.querySelector('[data-view=admin]').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.atab){AD.tab=b.dataset.atab;renderAdmin();return}
+ if(b.dataset.aadd){adminEdit(b.dataset.aadd,null);return}
+ if(b.dataset.aedit){const [k,i]=b.dataset.aedit.split(':');adminEdit(k,i);return}
+ if(b.dataset.aprev){const [k,i]=b.dataset.aprev.split(':');k==='res'?show(i):showCourse(i);return}
+ if(b.dataset.ahide){adminAct('hide',b.dataset.ahide);return}
+ if(b.dataset.arestore){adminAct('restore',b.dataset.arestore);return}
+ if(b.dataset.adel){adminAct('del',b.dataset.adel);return}});
+document.querySelector('[data-view=admin]').addEventListener('input',e=>{if(e.target.id==='aq'){AD.q=e.target.value;adminList()}});
+document.querySelector('[data-view=admin]').addEventListener('change',e=>{if(e.target.id==='aqt'){AD.tier=e.target.value;adminList()}});
+$('adlg').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===$('adlg')){$('adlg').close();return}if(!b)return;
+ if(b.id==='aaddl'){$('alessons').insertAdjacentHTML('beforeend',lessonBox({t:'',m:10,st:[]}));renum();$('alessons').lastElementChild.querySelector('input').focus();return}
+ const box=b.closest('.alesson');if(!box)return;
+ if(b.hasAttribute('data-ldel')){box.remove();renum();return}
+ if(b.dataset.lmv){const sib=b.dataset.lmv==='-1'?box.previousElementSibling:box.nextElementSibling;if(sib){b.dataset.lmv==='-1'?sib.before(box):sib.after(box);renum();b.focus()}}});
 $('oform').addEventListener('change',e=>{const n=e.target.name;if(n==='obill'){S.billing=e.target.value;S.tier=+(pick('otier')||2);onbShow()}else if(n==='otier')onbShow.btn()});
 $('oback').addEventListener('click',()=>{if(S.onb>2){S.onb--;save();onbShow()}});
 $('olater').addEventListener('click',()=>{save();signOut();$('ein').textContent='';toast('Your answers are saved. Sign in to carry on where you left off.')});
@@ -1432,7 +1649,7 @@ $('q').addEventListener('input',lib);
 addEventListener('hashchange',route);
 document.addEventListener('toggle',e=>{const s=e.target.dataset?.sec;if(s){S.secs[s]=e.target.open;save()}},true);
 for(const d of [$('dlg'),$('tdlg')])d.addEventListener('click',e=>{if(e.target===d)d.close()});
-$('fform').insertAdjacentHTML('beforeend',FORMS.map(f=>`<option>${f}</option>`).join(''));
+$('fform').insertAdjacentHTML('beforeend',FORMS.map(f=>`<option>${esc(f)}</option>`).join(''));
 
 addEventListener('claude:export',e=>e.detail.setRows('#grid',I.map(x=>({Title:x.t,Tier:TIERS[x.tier].n,Type:x.c,Format:x.f,Time:x.m,Summary:x.s,Steps:x.st.map((s,i)=>(i+1)+'. '+s).join(' '),Unlocked:open(x)?'Yes':'No',Saved:S.saved.includes(x.id)?'Yes':'No'}))));
 
@@ -1440,6 +1657,7 @@ const start=()=>{
  document.body.classList.add('locked');
  const art=document.querySelector('.hero svg');if(art)$('gart').append(art.cloneNode(true));
  if(!Object.keys(accts()).length)authTab('up');else $('siu').focus();
+ initContent();
 };
 start();
 }

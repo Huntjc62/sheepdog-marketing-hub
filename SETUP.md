@@ -38,6 +38,18 @@ Signing up asks only for name, email, password and agreement to the terms. New m
 
 "Finish later" saves the answers, and the member picks up at the same step next time they sign in. The admin account skips onboarding. In the live version, step 2 to 4 answers go to `profiles` and `member_state` (`onboarding_step`, `level`), and step 5 calls `create-checkout`: Herder starts the free trial, Pup and Top Dog go straight to payment.
 
+## Admin centre
+Signed in as Admin, the **Admin centre** page lets the owner manage content:
+- **Overview:** live counts by tier, what's been added, edited or hidden, and new Guide requests.
+- **Resources and Training courses:** search and filter, then add, edit, preview or hide any item. Built-in items can be restored to the original. Items the admin added can be deleted.
+- **Course editor:** section, tier, summary and any number of lessons, each with a title, minutes and steps, which can be reordered.
+
+In the demo hub, changes are saved in the page's shared storage under `content/` (readable by everyone, writable only by the owner and editors), so every member sees them straight away. Only the owner's own sign-in can save: the Admin login on anyone else's claude.ai account can look but not save.
+
+In the live version, the same actions write to `resources`, `courses` and `lessons`. The `20261221040000_admin_content.sql` migration lets only the admin insert, update or delete them, adds a `hidden` flag that removes an item for members, and keeps hidden resources out of `resource_catalog`.
+
+Note: lesson progress is stored by position, so reordering or removing lessons in a course members have started can shift their ticks.
+
 ## Legal pages
 `privacy.html`, `terms.html` and `cookies.html` share `legal.css` and are linked from the sign-in screen, the footer, the tiers page and the sign-up form, which needs a tick to agree to the terms. The database records the terms version and time each member agreed (`profiles.terms_version`, `terms_accepted_at`). Checkout shows a renewal and terms notice, and the billing portal links to both pages when `SITE_URL` is set for `stripe-setup.mjs`.
 

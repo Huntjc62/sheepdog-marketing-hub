@@ -75,4 +75,28 @@ update public.subscriptions set status='active' where user_id='00000000-0000-000
 select pg_temp.as_user('00000000-0000-0000-0000-000000000005');
 select pg_temp.ok(public.current_tier()=3 and (select count(*) from public.resources)=32,'Top Dog unlocks once paid');
 reset role;
+-- Admin centre: only the admin manages content; hidden items vanish for members
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+do $$ begin insert into public.resources(id,title,category,format,tier,time_label,summary,steps) values('x','x','x','x',1,'1 hr','x','["a"]');
+ raise exception 'FAIL: member added a resource';
+ exception when insufficient_privilege then raise notice 'PASS: member cannot add content'; end $$;
+update public.resources set title='hacked';
+select pg_temp.ok((select count(*) from public.resources where title='hacked')=0,'member cannot edit content');
+delete from public.courses;
+reset role;
+select pg_temp.ok((select count(*) from public.courses)=16,'member cannot delete courses');
+select pg_temp.as_user('00000000-0000-0000-0000-000000000003');
+insert into public.resources(id,title,category,format,tier,time_label,summary,steps) values('n-tiktok','TikTok starter kit','Social media','Playbook',1,'3 hrs','Post five videos.','["Set up","Post"]');
+update public.resources set hidden=true where id='homepage';
+insert into public.courses(id,section,tier,title,summary) values('n-gbp','web',1,'GBP posts','Post updates.');
+insert into public.lessons(course_id,idx,title,minutes,steps) values('n-gbp',0,'First post',10,'["Open"]');
+update public.courses set hidden=true where id='mbs-setup';
+select pg_temp.ok((select count(*) from public.resources)=33 and (select count(*) from public.courses)=17,'admin adds content and still sees hidden items');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+select pg_temp.ok((select count(*) from public.resources)=12,'Pup sees the new resource but not the hidden one');
+select pg_temp.ok(not exists(select 1 from public.resource_catalog where id='homepage') and (select count(*) from public.resource_catalog)=32,'hidden resource leaves the catalogue');
+select pg_temp.ok(not exists(select 1 from public.courses where id='mbs-setup') and not exists(select 1 from public.lessons where course_id='mbs-setup'),'hidden course and its lessons are gone for members');
+select pg_temp.ok((select count(*) from public.lessons where course_id='n-gbp')=1,'member sees the new course''s lessons');
+reset role;
 select 'ALL RLS TESTS PASSED';

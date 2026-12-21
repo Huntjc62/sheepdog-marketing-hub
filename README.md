@@ -20,6 +20,7 @@ Herder is the recommended tier and the only one with a free trial: 7 days, once 
 - the training school: 16 courses with 52 lessons, each tied to a tier
 - the herding plan builder
 - Ask a Guide, with a Guide inbox for the admin
+- An Admin centre where the admin adds, edits, hides and restores resources and training courses
 - the kennel and the Tiers page
 
 In the MVP, accounts, tiers and progress are stored in the visitor's browser, and no payment is taken.
