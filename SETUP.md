@@ -31,8 +31,8 @@
 ## Sign-up and onboarding
 Signing up asks only for name, email, password and agreement to the terms. New members then go through five onboarding steps before they reach the hub:
 1. main goal;
-2. business name, type and website;
-3. weekly time, ad budget and experience;
+2. business name and type (both required) and website (optional);
+3. weekly time, monthly marketing budget and experience;
 4. choice of tier (Herder pre-selected and recommended, with reasons based on their answers) and monthly or yearly billing;
 5. a summary with their first week's plan.
 

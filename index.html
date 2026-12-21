@@ -740,8 +740,8 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
       <label for="goal">Main goal<select id="goal"></select></label>
       <label for="hours">Time each week
         <select id="hours"><option value="2">About 2 hours</option><option value="5">About 5 hours</option><option value="10">10 hours or more</option></select></label>
-      <label for="budget">Monthly ad budget
-        <select id="budget"><option value="0">No ad budget</option><option value="250">About £250</option><option value="750">About £750</option><option value="2000">£2,000 or more</option></select></label>
+      <label for="budget">Monthly marketing budget
+        <select id="budget"><option value="0">No budget</option><option value="250">About £250</option><option value="750">About £750</option><option value="2000">£2,000 or more</option></select></label>
       <label for="len">Plan length
         <select id="len"><option value="4">4 weeks</option><option value="8">8 weeks</option><option value="12">12 weeks</option></select></label>
       <label for="start">Start date<input id="start" type="date"></label>
@@ -1035,14 +1035,14 @@ function planner(){
  if(!dparse(S.start))S.start=dstr(lastMonday());
  for(const k of ['goal','biz','hours','budget','len','start'])$(k).value=S[k];
  const P=buildPlan(),st=planStats(P),len=P.weeks.length,bud=P.bud;
- $('psum').textContent=`${len===8?'An':'A'} ${len}-week plan to ${P.g.n.toLowerCase()} for a ${P.biz.n.split(' (')[0].toLowerCase()} business, with about ${S.hours} hours a week${bud?` and about £${bud.toLocaleString()} a month for ads`:' and no ad budget'}. Starts ${fmt(P.start)}.`;
+ $('psum').textContent=`${len===8?'An':'A'} ${len}-week plan to ${P.g.n.toLowerCase()} for a ${P.biz.n.split(' (')[0].toLowerCase()} business, with about ${S.hours} hours a week${bud?` and about £${bud.toLocaleString()} a month for marketing`:' and no marketing budget'}. Starts ${fmt(P.start)}.`;
  $('ppct').textContent=st.p+'%';
  const cw=Math.min(Math.max(P.cur,0),len-1);
  $('pdone').textContent=`${st.d} of ${st.all.length} tasks done · ${P.cur<0?'starts soon':P.cur>=len?'plan finished':'week '+(P.cur+1)+' of '+len}`;
  let s0=0;
  $('tl').innerHTML=P.g.ph.map((ph,i)=>{const n=P.sp[i],a=s0+1;s0+=n;return `<div class="p${i}" style="flex:${n}" title="${esc(ph.n)}">${esc(ph.n)}</div>`}).join('');
  $('tlk').innerHTML=P.cur>=0&&P.cur<len?`<i style="left:${((P.cur+.5)/len*100).toFixed(1)}%">You are here</i>`:'';
- $('pbud').innerHTML=`<h3>${bud?`Suggested split of £${bud.toLocaleString()} a month`:'No ad budget? No problem.'}</h3>`+(bud?P.g.bud.map(([n,pc])=>`<div class="brow"><span>${n}</span><b>£${Math.round(bud*pc/100).toLocaleString()}</b><span class="bb"><i style="width:${pc}%"></i></span></div>`).join('')+'<p class="muted" style="margin:6px 0 0;font-size:13px">A starting point. Move money to whatever gets the lowest cost per customer.</p>':'<p class="muted" style="margin:0;font-size:15px">Paid tasks are left out of your plan. Everything here works with time instead of money. Add a budget later and the plan adds ad tasks.</p>');
+ $('pbud').innerHTML=`<h3>${bud?`Suggested split of £${bud.toLocaleString()} a month`:'No marketing budget? No problem.'}</h3>`+(bud?P.g.bud.map(([n,pc])=>`<div class="brow"><span>${n}</span><b>£${Math.round(bud*pc/100).toLocaleString()}</b><span class="bb"><i style="width:${pc}%"></i></span></div>`).join('')+'<p class="muted" style="margin:6px 0 0;font-size:13px">A starting point. Move money to whatever gets the lowest cost per customer.</p>':'<p class="muted" style="margin:0;font-size:15px">Paid tasks are left out of your plan. Everything here works with time instead of money. Add a budget later and the plan adds ad tasks.</p>');
  const lk=st.all.filter(t=>(t.r&&!open(byId[t.r]))||(t.c&&cById[t.c].tier>S.tier)).length;
  $('pnote').innerHTML=`<h3>${lk?`${lk} task${lk>1?'s':''} use${lk>1?'':'s'} higher-tier guides`:'Every guide in this plan is unlocked'}</h3><p class="muted" style="margin:0 0 12px;font-size:15px">${lk?'You can still do these tasks. A higher tier adds the step-by-step guide or course for each one.':'Each task links to the resource or course that walks you through it.'}</p>${lk&&S.tier<3?`<button class="btn small" type="button" data-up="${S.tier+1}">See ${TIERS[S.tier+1].n}</button>`:''}`;
  $('pexp').textContent=expandAll?'Show current weeks only':'Open all weeks';
@@ -1267,7 +1267,7 @@ async function doSignUp(){
 // ---- onboarding: steps 2-6 (step 1 is creating the account) ----
 const GD={local:'Show up on Google and Maps when people nearby search for what you do.',social:'Post with a plan and turn followers into customers.',leads:'Get more enquiries, bookings and sign-ups coming in.',launch:'Get a new product, service or business noticed.',full:'Put a joined-up plan behind all your marketing.'};
 const HRS=[['2','About 2 hours','A spare hour here and there'],['5','About 5 hours','An hour most weekdays'],['10','10 hours or more','Marketing is a big part of the week']];
-const BUDS=[['0','No ad budget','Free and organic tactics only'],['250','About £250 a month','Small, tested ad campaigns'],['750','About £750 a month','Regular ads on one or two platforms'],['2000','£2,000 or more','Ads across several platforms']];
+const BUDS=[['0','No budget','Free tactics that cost only time'],['250','About £250 a month','A few tools and small, tested campaigns'],['750','About £750 a month','Regular campaigns, tools and design'],['2000','£2,000 or more','Campaigns across several channels']];
 const LVLS=[['new','Brand new to it','I\'m not sure where to start'],['some','Know the basics','I post and have a website, but want more from them'],['pro','Fairly confident','I run campaigns and want advanced tactics']];
 const OTITLE={2:'Your goal',3:'Your business',4:'Time and budget',5:'Choose your tier',6:'All set'};
 const radios=(name,list,cur)=>list.map(([v,b,sp])=>`<label class="ochoice"><input type="radio" name="${name}" value="${v}" ${String(cur)===v?'checked':''}><b>${b}</b>${sp?`<span>${sp}</span>`:''}</label>`).join('');
@@ -1280,19 +1280,19 @@ function onbShow(){
  if(st===2)h=`<h2>Welcome to the pack${first?', '+esc(first):''}. What do you want to round up first?</h2><p class="olead">Pick the goal that matters most right now. We'll build your Herding plan around it, and you can change it any time.</p>
   <fieldset class="ochoices"><legend class="sr">Main goal</legend>${radios('ogoal',GOALS.map(g=>[g.id,g.n,GD[g.id]]),S.goalSet?S.goal:'')}</fieldset>`;
  if(st===3)h=`<h2>Tell us about your flock</h2><p class="olead">This tailors your tips, resources and plan to the way your customers buy.</p>
-  <label class="ofield" for="obiz">Business name<input id="obiz" maxlength="120" autocomplete="organization" value="${esc(a.biz||'')}"><small>Leave it blank if you haven't named it yet.</small></label>
+  <label class="ofield" for="obiz">Business name<input id="obiz" maxlength="120" autocomplete="organization" required value="${esc(a.biz||'')}"></label>
   <fieldset class="ochoices"><legend>What kind of business is it?</legend>${radios('otype',BIZ.map(b=>{const [m,x]=b.n.split(' (');return [b.id,m,x?x.replace(')',''):'']}),a.bizType||'')}</fieldset>
   <label class="ofield" for="osite">Website (optional)<input id="osite" type="url" inputmode="url" maxlength="300" placeholder="https://" value="${esc(a.site||'')}"><small>A Guide can look at it when you ask for help.</small></label>`;
  if(st===4)h=`<h2>How much time and budget can you give it?</h2><p class="olead">Be honest. A plan you can keep up beats an ambitious one you can't.</p>
   <fieldset class="ochoices"><legend>Time for marketing each week</legend>${radios('ohours',HRS,S.planSet?S.hours:'')}</fieldset>
-  <fieldset class="ochoices"><legend>Monthly budget for ads</legend>${radios('obudget',BUDS,S.planSet?S.budget:'')}</fieldset>
+  <fieldset class="ochoices"><legend>Monthly marketing budget</legend>${radios('obudget',BUDS,S.planSet?S.budget:'')}</fieldset>
   <fieldset class="ochoices"><legend>How confident are you with marketing?</legend>${radios('olevel',LVLS,S.level||'')}</fieldset>`;
  if(st===5){
   const g=GOALS.find(x=>x.id===S.goal)||GOALS[0],bud=+S.budget,yrly=S.billing==='yearly',sel=S.tier||2;
   const why={local:'SEO content clusters and review campaigns to climb local search',social:'Reels, boosting and Insights training to grow your following',leads:'Email sequences and lead magnet projects that turn visitors into enquiries',launch:'Meta and Google ad playbooks to get your launch seen',full:'Advanced tactics across social, search, email and ads'}[g.id];
   const pr=n=>gbp(+TIERS[n].p*(yrly?10:1)),feats=n=>(n===1?TIERS[n].f.slice(0,3):TIERS[n].f.slice(1,4));
   h=`<h2>Pick your place in the pack</h2><p class="olead">Each tier includes everything below it, and you can move up or down whenever you like.</p>
-  <div class="orec"><p><b>We recommend Herder for you.</b> To ${g.n.toLowerCase()}, it gives you:</p><ul><li>${why}</li>${bud?`<li>Ads Manager and retargeting training, so your £${bud.toLocaleString('en-GB')} a month works harder</li>`:'<li>Referral and partnership projects that cost nothing but time</li>'}<li>2 done-for-you Guide requests a month: a real person writes your page, plan or strategy</li>${S.level==='new'?'<li>Step-by-step Herder training courses, so you\'re never stuck</li>':''}</ul>
+  <div class="orec"><p><b>We recommend Herder for you.</b> To ${g.n.toLowerCase()}, it gives you:</p><ul><li>${why}</li>${bud?`<li>Ads Manager and retargeting training, so your £${bud.toLocaleString('en-GB')} a month marketing budget works harder</li>`:'<li>Referral and partnership projects that cost nothing but time</li>'}<li>2 done-for-you Guide requests a month: a real person writes your page, plan or strategy</li>${S.level==='new'?'<li>Step-by-step Herder training courses, so you\'re never stuck</li>':''}</ul>
   ${bud>=2000||g.id==='full'?'<p style="margin-top:8px;color:#d6dbf5;font-size:15px">With your plans, Top Dog\'s 12-month strategy and 6 Guide requests a month are also worth a look.</p>':''}</div>
   <fieldset class="obill"><legend class="sr">Billing</legend><label><input type="radio" name="obill" value="monthly" ${yrly?'':'checked'}>Monthly</label><label><input type="radio" name="obill" value="yearly" ${yrly?'checked':''}>Yearly · 2 months free</label></fieldset>
   <fieldset class="ochoices otiers"><legend class="sr">Tier</legend>${[1,2,3].map(n=>`<label class="ochoice"><input type="radio" name="otier" value="${n}" ${sel===n?'checked':''}>${n===2?'<span class="rec">Recommended</span>':''}<b style="font-size:20px">${TIERS[n].n}</b><span class="oprice">£${pr(n)}<small> a ${yrly?'year':'month'}</small></span>${n===2?'<span class="otrial">7-day free trial</span>':'<span>Charged from day one</span>'}<span>${TIERS[n].tag}</span><ul>${feats(n).map(f=>`<li>${esc(f)}</li>`).join('')}</ul></label>`).join('')}</fieldset>
@@ -1312,9 +1312,9 @@ onbShow.btn=()=>{$('onext').textContent=+pick('otier')===2&&!S.hadTrial?'Start m
 function onbNext(){
  const st=S.onb,er=$('oerr'),a=accts(),me=a[ME.id]||{};
  if(st===2){const v=pick('ogoal');if(!v)return er.textContent='Pick the goal that matters most to you.';S.goal=v;S.goalSet=1}
- if(st===3){const t=pick('otype');if(!t)return er.textContent='Choose the kind of business that fits best.';
+ if(st===3){const t=pick('otype'),bn=$('obiz').value.trim();if(!bn){$('obiz').focus();return er.textContent='Please enter your business name.'}if(!t)return er.textContent='Choose the kind of business that fits best.';
   let w=$('osite').value.trim();if(w&&!/^https?:\/\//i.test(w))w='https://'+w;if(w&&!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(w))return er.textContent='That website address doesn\'t look right. Check it or leave it blank.';
-  me.biz=$('obiz').value.trim();me.bizType=t;me.site=w;a[ME.id]=me;saveAccts(a);S.biz=t}
+  me.biz=bn;me.bizType=t;me.site=w;a[ME.id]=me;saveAccts(a);S.biz=t}
  if(st===4){const h=pick('ohours'),b=pick('obudget'),l=pick('olevel');if(!h||!b||!l)return er.textContent='Answer all three questions to carry on.';S.hours=h;S.budget=b;S.level=l;S.planSet=1}
  if(st===5){const t=+pick('otier');S.tier=t;S.billing=pick('obill')||'monthly';
   if(t===2&&!S.hadTrial){S.hadTrial=1;S.trialEnd=Date.now()+7*864e5}}
@@ -1337,9 +1337,9 @@ function profile(){
 }
 async function saveProfile(){
  if(!ME||ME.admin)return;const a=accts(),me=a[ME.id];if(!me)return;
- const n=$('pfn').value.trim();if(!n){$('epf').className='aerr';$('epf').textContent='Your name can\'t be empty.';return}
+ const n=$('pfn').value.trim(),bn=$('pfb').value.trim();if(!n||!bn){$('epf').className='aerr';$('epf').textContent=n?'Your business name can\'t be empty.':'Your name can\'t be empty.';return}
  let w=$('pfw').value.trim();if(w&&!/^https?:\/\//i.test(w))w='https://'+w;
- Object.assign(me,{name:n,biz:$('pfb').value.trim(),bizType:$('pft').value,site:w});saveAccts(a);
+ Object.assign(me,{name:n,biz:bn,bizType:$('pft').value,site:w});saveAccts(a);
  S.biz=me.bizType;save();planner();head();$('epf').className='aerr ok';$('epf').textContent='Saved.';toast('Profile saved.');
 }
 async function changePw(){
