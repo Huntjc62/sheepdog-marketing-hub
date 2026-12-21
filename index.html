@@ -1394,8 +1394,32 @@ function onbNext(){
 const strip=(v,n)=>String(v??'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,n);
 const plain=(v,n)=>strip(v,n).replace(/[<>&"'`]/g,'');
 const lines=(v,max,n)=>(Array.isArray(v)?v:String(v||'').split('\n')).map(x=>strip(x,n)).filter(Boolean).slice(0,max);
-const FT={'application/pdf':['PDF','pdf'],'image/png':['PNG image','png'],'image/jpeg':['JPEG image','jpg'],'image/webp':['WebP image','webp'],'image/gif':['GIF image','gif'],'video/mp4':['MP4 video','mp4'],'video/webm':['WebM video','webm'],'text/csv':['CSV spreadsheet','csv'],'text/plain':['text file','txt'],'text/markdown':['Markdown file','md'],'application/json':['JSON file','json']};
-const EXT={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',mp4:'video/mp4',webm:'video/webm',csv:'text/csv',txt:'text/plain',md:'text/markdown',json:'application/json'};
+const FT={'application/pdf':['PDF','pdf'],'image/png':['PNG image','png'],'image/jpeg':['JPEG image','jpg'],'image/webp':['WebP image','webp'],'image/gif':['GIF image','gif'],'video/mp4':['MP4 video','mp4'],'video/webm':['WebM video','webm'],'text/csv':['CSV spreadsheet','csv'],'text/plain':['text file','txt'],'text/markdown':['Markdown file','md'],'application/json':['JSON file','json'],'application/vnd.openxmlformats-officedocument.wordprocessingml.document':['Word document','docx'],'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['Excel spreadsheet','xlsx'],'application/vnd.openxmlformats-officedocument.presentationml.presentation':['PowerPoint presentation','pptx']};
+const EXT={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',mp4:'video/mp4',webm:'video/webm',csv:'text/csv',txt:'text/plain',md:'text/markdown',json:'application/json',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
+const isOffice=t=>t.startsWith('application/vnd.openxmlformats-officedocument.');
+// Office files are stored packed inside a JSON file (the hub's storage doesn't take them directly)
+const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function fileBytes(fl){const r=await fetch('/_blob/'+fl.id);if(!r.ok)throw{code:'missing'};
+ if(!fl.w)return r.blob();const j=await r.json();if(!j||typeof j.data!=='string')throw{code:'missing'};return new Blob([unb64(j.data)],{type:fl.t})}
+async function officeText(buf,t){
+ try{const u=new Uint8Array(buf),dv=new DataView(u.buffer,u.byteOffset,u.byteLength);let e=-1;
+  for(let i=u.length-22;i>=Math.max(0,u.length-65558);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)return '';const n=dv.getUint16(e+10,true),ents=[];let p=dv.getUint32(e+16,true);const td=new TextDecoder();
+  for(let k=0;k<n&&p+46<=u.length&&dv.getUint32(p,true)===0x02014b50;k++){const fl=dv.getUint16(p+28,true);ents.push({name:td.decode(u.subarray(p+46,p+46+fl)),m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),lo:dv.getUint32(p+42,true)});p+=46+fl+dv.getUint16(p+30,true)+dv.getUint16(p+32,true)}
+  const num=x=>+(x.name.match(/(\d+)\.xml$/)||[0,0])[1];
+  const want=t.includes('wordprocessing')?ents.filter(x=>x.name==='word/document.xml'):t.includes('spreadsheet')?ents.filter(x=>x.name==='xl/sharedStrings.xml'):ents.filter(x=>/^ppt\/slides\/slide\d+\.xml$/.test(x.name)).sort((a,b)=>num(a)-num(b));
+  const read=async x=>{const h=x.lo,st=h+30+dv.getUint16(h+26,true)+dv.getUint16(h+28,true),raw=u.slice(st,st+x.cs);
+   if(x.m===0)return td.decode(raw);if(x.m!==8)return '';return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()};
+  const ent=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+  const tx=(xml,tag)=>[...xml.matchAll(new RegExp(`<${tag}(?:\\s[^>]*)?>([^<]*)</${tag}>`,'g'))].map(m=>ent(m[1]));
+  let out='';
+  for(const x of want){const xml=await read(x);if(out.length>12000)break;
+   if(t.includes('wordprocessing'))out+=xml.split(/<\/w:p>/).map(pp=>tx(pp,'w:t').join('')).filter(Boolean).join('\n');
+   else if(t.includes('spreadsheet'))out+=xml.split(/<\/si>/).map(si=>tx(si,'t').join('')).filter(Boolean).join('\n');
+   else out+=`Slide ${num(x)}: `+tx(xml,'a:t').join(' ')+'\n'}
+  return out.slice(0,12000)}catch(e){return ''}
+}
 const ftype=t=>(FT[t]||['file'])[0];
 const fsize=z=>z>=1048576?(z/1048576).toFixed(1)+' MB':Math.max(1,Math.round(z/1024))+' KB';
 const hasDl=x=>!!(x.fl||x.lk);
@@ -1406,12 +1430,13 @@ function dlBox(x){if(!hasDl(x))return '';
 async function download(id){
  const x=byId[id];if(!x?.fl||!open(x))return;
  const url='/_blob/'+x.fl.id,dls=await window.claude?.use?.('downloads');
- if(!dls){window.open(url,'_blank','noopener');return}
- try{toast('Preparing your download…');const r=await fetch(url);if(!r.ok)throw{code:'missing'};
-  await dls.save({filename:dlName(x.fl),data:await r.blob()});toast('Downloaded.')}
+ if(!dls){if(!x.fl.w){window.open(url,'_blank','noopener');return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(await fileBytes(x.fl));a.download=dlName(x.fl);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch(e){toast('The download didn\'t work. Try again.')}return}
+ try{toast('Preparing your download…');const data=await fileBytes(x.fl);
+  await dls.save({filename:dlName(x.fl),data});toast('Downloaded.')}
  catch(e){if(e?.code==='declined')return;toast(e?.code==='missing'?'That file isn\'t available right now. Please tell the Sheepdog team.':'The download didn\'t work. Try again.')}
 }
-function cleanFile(v){if(!v||typeof v!=='object')return null;const id=String(v.id||'');if(!/^[A-Za-z0-9_-]{8,80}$/.test(id)||!FT[v.t])return null;return {id,n:strip(v.n,120)||'file',t:v.t,z:Math.max(0,Math.round(+v.z)||0)}}
+function cleanFile(v){if(!v||typeof v!=='object')return null;const id=String(v.id||'');if(!/^[A-Za-z0-9_-]{8,80}$/.test(id)||!FT[v.t])return null;const o={id,n:strip(v.n,120)||'file',t:v.t,z:Math.max(0,Math.round(+v.z)||0)};if(v.w===1||isOffice(v.t))o.w=1;return o}
 const cleanLink=v=>{const u=strip(v,500);return /^https:\/\/[^\s<>"']+$/i.test(u)?u:''};
 function clean(kind,id,v){
  if(!v||typeof v!=='object')return null;
@@ -1513,7 +1538,7 @@ function adminEdit(kind,id){
    :`<label for="a-sec">Section<select id="a-sec">${SECS.map(sc=>`<option value="${sc.id}" ${it.sec===sc.id?'selected':''}>${sc.n}</option>`).join('')}</select></label>`}
    <label for="a-tier">Tier<select id="a-tier">${tierOpts(it.tier)}</select><small>Members on this tier and above get it.</small></label></div>
   ${kind==='res'?`<div class="afile"><h3>Downloadable file</h3><div id="afilebox"></div>
-   <label for="a-lk">Or link to a file<input id="a-lk" type="url" inputmode="url" maxlength="500" placeholder="https://" value="${esc(it.lk||'')}"><small>For Word, Excel, PowerPoint or Canva files: paste a share link from Google Drive, OneDrive, Dropbox or Canva.</small></label>
+   <label for="a-lk">Or link to a file<input id="a-lk" type="url" inputmode="url" maxlength="500" placeholder="https://" value="${esc(it.lk||'')}"><small>For Canva designs or files that are too big to upload: paste a share link from Canva, Google Drive, OneDrive or Dropbox.</small></label>
    <label for="a-lkn">Link label (optional)<input id="a-lkn" maxlength="80" placeholder="Canva template" value="${esc(it.lkn||'')}"></label>
    <label for="a-fd">What's in the file (optional)<textarea id="a-fd" rows="2" maxlength="300">${esc(it.fd||'')}</textarea><small>Members see this next to the download. It also helps Claude rewrite the steps.</small></label></div>
   <label for="a-st">Steps<textarea id="a-st" rows="9" maxlength="30000">${esc((it.st||[]).join('\n'))}</textarea><small>One step per line. Members tick them off as they go.</small></label>
@@ -1523,21 +1548,23 @@ function adminEdit(kind,id){
  if(kind==='res'){AD.fl=it.fl?{...it.fl}:null;AD.orig=it.fl?.id||null;AD.fresh=[];AD.undo=null;fileBox();aiBox()}
  $('adlg').showModal();$('a-t').focus();
 }
-const ACCEPT='.pdf,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.csv,.txt,.md,.json';
+const ACCEPT='.pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.webp,.gif,.mp4,.webm,.csv,.txt,.md,.json';
 async function fileBox(msg){
  const el=$('afilebox');if(!el)return;const assets=await window.claude?.use?.('assets');AD.assets=assets;
  el.innerHTML=(AD.fl?`<div class="achip"><b>${esc(AD.fl.n)}</b><span>${ftype(AD.fl.t)} · ${fsize(AD.fl.z)}</span>${assets?`<button class="btn ghost small" type="button" id="afrep">Replace</button>`:''}<button class="btn ghost small" type="button" id="afdel">Remove</button></div>`
-  :assets?`<label for="a-file">Upload a file<input id="a-file" type="file" accept="${ACCEPT}"><small>PDF, image, video, CSV or text file, up to 32 MB.</small></label>`:`<p class="muted" style="margin:0;font-size:14px">Uploading files needs the hub's owner signed in on claude.ai. You can still add a link below.</p>`)
+  :assets?`<label for="a-file">Upload a file<input id="a-file" type="file" accept="${ACCEPT}"><small>Word, Excel, PowerPoint, PDF, image, video, CSV or text. Up to 32 MB, or 23 MB for Word, Excel and PowerPoint.</small></label>`:`<p class="muted" style="margin:0;font-size:14px">Uploading files needs the hub's owner signed in on claude.ai. You can still add a link below.</p>`)
   +`<input id="a-file2" type="file" accept="${ACCEPT}" hidden><p class="aerr" id="aferr" role="status">${esc(msg||'')}</p>`;
  aiBox();
 }
 async function pickFile(f){
  const er=()=>$('aferr');if(!f)return;
  const ext=(f.name.split('.').pop()||'').toLowerCase(),t=EXT[ext];
- if(!t){fileBox('That file type can\'t be uploaded. Save Word, Excel or PowerPoint files as PDF, or paste a share link instead.');return}
- if(f.size>32*1048576){fileBox('That file is over 32 MB. Compress it or use a link instead.');return}
+ if(!t){fileBox(['doc','xls','ppt'].includes(ext)?'That\'s an older Office format. Open it in Word, Excel or PowerPoint and save it as .docx, .xlsx or .pptx, then upload that.':'That file type can\'t be uploaded. Use Word, Excel, PowerPoint, PDF, an image, video, CSV or text, or paste a share link instead.');return}
+ const off=isOffice(t);
+ if(f.size>(off?23:32)*1048576){fileBox(`That file is over ${off?23:32} MB. Make it smaller or use a share link instead.`);return}
  er().className='aerr';er().textContent='Uploading…';$('asave').disabled=true;
- try{const r=await AD.assets.upload(f,{type:t});AD.fresh.push(r.id);AD.fl={id:r.id,n:f.name.slice(0,120),t,z:r.sizeBytes||f.size};AD.file=f;fileBox();
+ try{const r=off?await AD.assets.upload(new Blob([JSON.stringify({sheepdogFile:1,name:f.name.slice(0,120),type:t,size:f.size,data:b64(await f.arrayBuffer())})],{type:'application/json'}),{type:'application/json'}):await AD.assets.upload(f,{type:t});
+ AD.fresh.push(r.id);AD.fl={id:r.id,n:f.name.slice(0,120),t,z:off?f.size:(r.sizeBytes||f.size),...(off?{w:1}:{})};AD.file=f;fileBox();
 }
  catch(e){fileBox(e?.code==='unsupported_type'?String(e.message||'That file type can\'t be uploaded.'):e?.code==='too_large'?'That file is too large. The limit is 32 MB.':e?.code==='quota_or_state'?'The hub\'s file storage is full. Remove files you no longer use.':'The upload didn\'t work. Try again.')}
  finally{$('asave').disabled=false}
@@ -1559,7 +1586,8 @@ async function aiRewrite(){
  if(aiCtl){aiCtl.abort();return}
  const fl=AD.fl,lk=cleanLink($('a-lk').value),fd=strip($('a-fd').value,300),cur=lines($('a-st').value,40,800);
  let excerpt='',images;
- try{if(fl&&/^text\/|json/.test(fl.t)){const tx=AD.file&&AD.file.name===fl.n?await AD.file.text():await (await fetch('/_blob/'+fl.id)).text();excerpt=tx.slice(0,12000)}
+ try{if(fl&&isOffice(fl.t)){const bl=AD.file&&AD.file.name===fl.n?AD.file:await fileBytes(fl);excerpt=await officeText(await bl.arrayBuffer(),fl.t)}
+  else if(fl&&/^text\/|json/.test(fl.t)){const tx=AD.file&&AD.file.name===fl.n?await AD.file.text():await (await fetch('/_blob/'+fl.id)).text();excerpt=tx.slice(0,12000)}
   else if(fl&&/^image\//.test(fl.t)&&fl.t!=='image/gif'){const lim=await sample.limits().catch(()=>null);if(lim?.images&&fl.z<=lim.images.maxInputBytes)images=[AD.file&&AD.file.name===fl.n?AD.file:await (await fetch('/_blob/'+fl.id)).blob()]}}catch(e){}
  const prompt=`You write instructions for The Sheepdog Marketing Hub, a members' site that gives small UK businesses marketing resources. Each resource has a short list of steps that tell the member how to use it. The admin has attached a downloadable file to this resource. Rewrite the steps so they explain how to use THIS file to get the result the resource promises.
 

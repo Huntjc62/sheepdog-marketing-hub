@@ -50,8 +50,8 @@ In the live version, the same actions write to `resources`, `courses` and `lesso
 
 ### Files on resources
 Each resource can carry a downloadable file, a link to a file, or both, plus a short "What's in the file" note that members see:
-- **Upload:** PDF, images, MP4/WebM video, CSV, text, Markdown or JSON, up to 32 MB in the demo hub. Word, Excel and PowerPoint files can't be uploaded there: save them as PDF, or paste a share link (Google Drive, OneDrive, Dropbox or Canva).
-- **Rewrite steps to fit the file:** Claude takes the resource's current steps and rewrites them around the attached file. It reads CSV, text and JSON files and looks at images; for PDFs and links it works from the file name and the note. The new steps go into the editor to check and change before saving, and there's an Undo button.
+- **Upload:** Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PDF, images, MP4/WebM video, CSV, text, Markdown or JSON, up to 32 MB (23 MB for Office files) in the demo hub. The demo hub's storage doesn't take Office files directly, so the page packs each one inside a JSON file and unpacks it when a member downloads, so they get the original .docx, .xlsx or .pptx. Older .doc, .xls and .ppt files need saving in the newer format first. Canva designs go in as a share link.
+- **Rewrite steps to fit the file:** Claude takes the resource's current steps and rewrites them around the attached file. It reads the text inside Word, Excel (cell text) and PowerPoint files, CSV, text and JSON files, and looks at images; for PDFs and links it works from the file name and the note. The new steps go into the editor to check and change before saving, and there's an Undo button.
 - Replacing or removing a file deletes the old one when you save. An upload you cancel is deleted, as is the file on a resource you delete or restore to the original.
 - Members see a Download button (and Open link) on unlocked resources. Locked resources only say that a download is included.
 
