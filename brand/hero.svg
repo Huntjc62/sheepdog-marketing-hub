@@ -1,0 +1,48 @@
+<svg viewBox="0 0 640 420" role="img" aria-label="A black and white sheepdog herding sheep across blue hills toward a gate">
+      <defs>
+        <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2c7a"/><stop offset="1" stop-color="#4a5fb8"/></linearGradient>
+        <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6c9be0"/><stop offset="1" stop-color="#4a86d4"/></linearGradient>
+        <symbol id="sheep" viewBox="0 0 90 70">
+          <ellipse cx="46" cy="66" rx="34" ry="4" fill="#0c0d14" opacity=".25"/>
+          <rect x="24" y="44" width="6" height="22" rx="3" fill="#0c0d14"/><rect x="58" y="44" width="6" height="22" rx="3" fill="#0c0d14"/>
+          <g fill="#ffffff"><circle cx="30" cy="34" r="15"/><circle cx="46" cy="28" r="17"/><circle cx="62" cy="34" r="15"/><circle cx="46" cy="44" r="15"/><circle cx="68" cy="44" r="10"/><circle cx="26" cy="46" r="11"/></g>
+          <path d="M30 26c6-8 22-10 32-2" stroke="#dfe6f7" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="14" cy="36" rx="10" ry="12" fill="#0c0d14"/><ellipse cx="9" cy="30" rx="6" ry="3" fill="#0c0d14" transform="rotate(-25 9 30)"/>
+          <circle cx="11" cy="34" r="1.8" fill="#fff"/>
+        </symbol>
+      </defs>
+      <rect width="640" height="420" fill="url(#sk)"/>
+      <circle cx="520" cy="92" r="46" fill="#c9a845"/>
+      <circle cx="520" cy="92" r="62" fill="#c9a845" opacity=".18"/>
+      <path d="M0 230C120 180 220 200 330 170S540 150 640 190V420H0z" fill="#3b4aa3" opacity=".75"/>
+      <path d="M0 270C140 230 260 250 380 225S560 215 640 240V420H0z" fill="url(#h1)"/>
+      <g stroke="#1d1f5e" stroke-width="5" stroke-linecap="round"><path d="M44 258v50M96 250v50M44 270l52-8M44 292l52-8"/></g>
+      <path d="M0 320C160 290 330 310 460 295S600 290 640 300V420H0z" fill="#3570c0"/>
+      <path d="M0 360C200 340 400 352 640 340V420H0z" fill="#1d1f5e"/>
+      <use href="#sheep" x="120" y="248" width="80" height="62"/>
+      <use href="#sheep" x="190" y="262" width="96" height="74"/>
+      <use href="#sheep" x="150" y="296" width="104" height="80"/>
+      <use href="#sheep" x="250" y="300" width="92" height="72"/>
+      <!-- sheepdog -->
+      <ellipse cx="478" cy="384" rx="96" ry="9" fill="#0c0d14" opacity=".35"/>
+      <path d="M540 330c28-6 46-22 52-44 2 18-8 44-40 58z" fill="#0c0d14"/>
+      <path d="M582 296c4 10 2 20-6 30l-6-4c6-8 8-16 6-24z" fill="#fff"/>
+      <rect x="520" y="340" width="16" height="42" rx="7" fill="#0c0d14"/><rect x="540" y="338" width="16" height="40" rx="7" fill="#111226"/>
+      <rect x="520" y="370" width="16" height="12" rx="6" fill="#fff"/><rect x="540" y="366" width="16" height="12" rx="6" fill="#e8ecf8"/>
+      <ellipse cx="490" cy="332" rx="74" ry="32" fill="#0c0d14"/>
+      <path d="M440 320c10 24 40 34 74 30-20 12-56 10-74-4z" fill="#fff"/>
+      <path d="M470 310c20-10 50-12 80-2" stroke="#2a2c7a" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>
+      <rect x="430" y="340" width="16" height="44" rx="7" fill="#0c0d14"/><rect x="452" y="344" width="16" height="40" rx="7" fill="#111226"/>
+      <rect x="430" y="372" width="16" height="12" rx="6" fill="#fff"/><rect x="452" y="372" width="16" height="12" rx="6" fill="#e8ecf8"/>
+      <path d="M418 300c6-16 30-22 46-8l6 44c-18 6-44 2-54-14z" fill="#fff"/>
+      <circle cx="408" cy="296" r="30" fill="#0c0d14"/>
+      <path d="M402 268c-4 8-4 22 2 34h8c-4-12-4-24 0-34z" fill="#fff"/>
+      <ellipse cx="382" cy="306" rx="22" ry="12" fill="#fff"/>
+      <circle cx="363" cy="302" r="6" fill="#0c0d14"/>
+      <path d="M368 314c6 4 14 4 20 0" stroke="#0c0d14" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M414 270l18-16 6 24z" fill="#0c0d14"/><path d="M420 268l12-9 2 14z" fill="#2a2c7a"/>
+      <path d="M398 272l-4-20 16 10z" fill="#0c0d14"/>
+      <circle cx="394" cy="290" r="4.5" fill="#c9a845"/><circle cx="395" cy="289" r="1.6" fill="#0c0d14"/>
+      <path d="M380 228q20 -12 40 0" stroke="#c9a845" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>
+      <path d="M370 214q30 -20 60 0" stroke="#c9a845" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>
+    </svg>
