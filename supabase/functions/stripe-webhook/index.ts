@@ -47,6 +47,13 @@ async function sync(subscriptionId: string) {
 
   const item = s.items.data[0];
   const tier = Number(item?.price?.metadata?.tier ?? 0);
+  // A tester code's free month: count the code once, and let the trial reach the code's tier.
+  const code = s.metadata?.code as string | undefined;
+  const codeTier = Number(s.metadata?.code_tier ?? 0);
+  if (code) {
+    const { error: re } = await db.rpc("redeem_code", { p_user: userId, p_code: code, p_sub: s.id });
+    if (re) throw re;
+  }
   const { error } = await db.from("subscriptions").update({
     stripe_customer_id: customer,
     stripe_subscription_id: s.id,
@@ -54,6 +61,7 @@ async function sync(subscriptionId: string) {
     billing: item?.price?.recurring?.interval === "year" ? "yearly" : "monthly",
     status: s.status,
     had_trial: Boolean(prev.had_trial || s.trial_end),
+    code_tier: code && (codeTier === 2 || codeTier === 3) ? codeTier : null,
     trial_end: ts(s.trial_end),
     current_period_end: ts(item?.current_period_end),
     cancel_at_period_end: s.cancel_at_period_end,

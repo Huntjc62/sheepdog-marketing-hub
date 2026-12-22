@@ -272,6 +272,16 @@ body.onboarding>header,body.onboarding .view,body.onboarding>footer,body.onboard
 .otiers ul{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--soft)}
 .otiers .rec{position:absolute;top:-12px;left:14px;background:var(--gold);color:#16130a;font-weight:700;font-size:12px;padding:3px 10px;border-radius:99px}
 .otiers .otrial{color:light-dark(#7a5f12,var(--gold));font-weight:600;font-size:14px}
+.ocode{display:flex;flex-direction:column;gap:8px;border:1px dashed var(--line);border-radius:14px;padding:14px 16px}
+.ocode .row{display:flex;gap:8px;flex-wrap:wrap}.ocode input{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);text-transform:uppercase;flex:1 1 180px;min-width:0}
+.ocode .msg{margin:0;font-size:14px;min-height:1em}.ocode .msg.bad{color:light-dark(#a3241a,#ff9d94)}
+.ocodeok{background:var(--indigo);color:#fff;border-radius:14px;padding:16px 20px}.ocodeok b{color:var(--gold)}.ocodeok p{margin:4px 0}
+.cform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px;align-items:end}
+.cform label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}.cform .wide{grid-column:1/-1}
+.cform input,.cform select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);font-weight:400}
+.cform input::placeholder,.ocode input::placeholder{text-transform:none}
+.ccode{font:700 17px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;overflow-wrap:anywhere}
+.cwho{margin:6px 0 0;padding-left:18px;color:var(--soft);font-size:14px}
 .orec{background:var(--indigo);color:#fff;border-radius:14px;padding:16px 20px}
 .orec b{color:var(--gold)}.orec ul{margin:8px 0 0;padding-left:20px;color:#d6dbf5}.orec p{margin:0}
 .obill{display:inline-flex;width:fit-content;background:var(--sky);border-radius:12px;padding:4px;gap:4px;border:0;margin:0}
@@ -840,7 +850,7 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
 <footer class="band" style="padding-block:28px">
   <div class="wrap">
     <span>The Sheepdog Marketing Hub · MVP</span>
-    <span>Demo mode: accounts, tiers and progress are kept in this browser. Guide requests go to the Sheepdog team.</span>
+    <span id="footnote">Demo mode: accounts, tiers and progress are kept in this browser. Guide requests go to the Sheepdog team.</span>
     <nav class="legal-links" aria-label="Legal" style="margin-top:0"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="cookies.html">Cookie Notice</a></nav>
   </div>
 </footer>
@@ -1314,7 +1324,7 @@ async function liveProfile(p){if(!ME||!p)return;
 async function liveTier(){
  // One after the other: the details are read no earlier than the tier, so they're never older than it.
  const t=await sb.rpc('current_tier');
- const s=await sb.from('subscriptions').select('tier,status,billing,had_trial,trial_end,current_period_end,cancel_at_period_end').eq('user_id',ME.id).maybeSingle();
+ const s=await sb.from('subscriptions').select('tier,status,billing,had_trial,trial_end,current_period_end,cancel_at_period_end,code_tier').eq('user_id',ME.id).maybeSingle();
  LSUB=s.data||null;return ME.admin?3:(+t.data||0)}
 function liveApplySub(){if(!LSUB)return;S.hadTrial=LSUB.had_trial?1:0;S.trialEnd=LSUB.status==='trialing'&&LSUB.trial_end?Date.parse(LSUB.trial_end):0;if(S.tier>0&&LSUB.billing)S.billing=LSUB.billing}
 async function liveEnter(u){
@@ -1326,9 +1336,11 @@ async function liveEnter(u){
  ME={id:u.id,admin:r.role==='admin',email:u.email};
  const tier=await liveTier();
  const LS={...(m.plan||{}),saved:m.saved||[],done:m.done||{},les:m.lessons||{},onb:m.onboarding_step||0,level:m.level||undefined,tier};
+ // Already a member (the checkout finished, but they closed the tab before coming back): skip the tier step.
+ const skip=LS.onb===5&&tier>0&&!ME.admin;if(skip)LS.onb=6;
  gate.textContent='';gate.className='aerr';
  enter(u.id,ME.admin,LS);
- liveApplySub();
+ liveApplySub();if(skip){save();if(document.body.classList.contains('onboarding'))onbShow()}
  await liveContent();
  liveCheckoutReturn();
 }
@@ -1383,16 +1395,78 @@ async function liveAdminAct(act,kind,x){
  if(act==='hide'){const {error}=await sb.from(tb).update({hidden:!x.hidden}).eq('id',x.id);if(error)throw error}
  if(act==='del'){const {error}=await sb.from(tb).delete().eq('id',x.id);if(error)throw error;if(kind==='res'&&x.item.fl)LA.res=LA.res.filter(v=>v.id!==x.id),await liveRelease(x.item.fl.path)}
  await liveContent()}
+// Tester codes in the Admin centre: make, copy, switch off and see who used each one.
+const CD={list:[],who:{},ready:false,err:'',made:''};
+const codeGen=t=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint32Array(8));const p=[...r].map(x=>A[x%A.length]).join('');return `${t===3?'TOPDOG':'HERDER'}-${p.slice(0,4)}-${p.slice(4)}`};
+async function liveCodesLoad(){
+ const c=await sb.from('access_codes').select('*').order('created_at',{ascending:false});
+ if(c.error){CD.err='Tester codes could not load. Try again in a moment.';renderCodes();return}
+ const r=await sb.from('code_redemptions').select('*').order('redeemed_at');const red=r.data||[],ids=red.map(x=>x.user_id),who={};
+ const [pr,su]=ids.length?await Promise.all([sb.from('profiles').select('id,name,business').in('id',ids),sb.from('subscriptions').select('user_id,status,trial_end').in('user_id',ids)]):[{data:[]},{data:[]}];
+ for(const x of red){const p=(pr.data||[]).find(v=>v.id===x.user_id)||{},s=(su.data||[]).find(v=>v.user_id===x.user_id)||{};(who[x.code]=who[x.code]||[]).push({name:p.name||'Member',biz:p.business||'',at:Date.parse(x.redeemed_at),status:s.status||'',end:s.trial_end?Date.parse(s.trial_end):0})}
+ CD.list=c.data;CD.who=who;CD.ready=true;CD.err='';renderCodes()}
+function renderCodes(){
+ const el=$('apanel');if(!el||AD.tab!=='codes')return;if(!CD.ready&&!CD.err){el.innerHTML='<p class="muted">Loading tester codes…</p>';liveCodesLoad();return}
+ const d=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+ const stOf=c=>!c.active?['hidden','Switched off']:c.expires_at&&Date.parse(c.expires_at)<=Date.now()?['hidden','Expired']:c.uses>=c.max_uses?['edited','Used up']:['new','Active'];
+ const whoTxt=u=>`${esc(u.name)}${u.biz?` (${esc(u.biz)})`:''} · started ${d(u.at)} · ${u.status==='trialing'?`free until ${d(u.end)}`:u.status==='active'?'now paying':u.status==='canceled'?'ended':esc(u.status||'setting up')}`;
+ el.innerHTML=`<p class="muted" style="margin-top:0">Give testers a free month of Herder or Top Dog so they can try the hub and give you feedback. They type the code when they pick a tier at sign-up. No card is needed, and their membership stops on its own when the free time ends unless they add a card. Each member can use one code.</p>
+ <form class="cform" id="cform" novalidate>
+  <label for="c-tier">Tier<select id="c-tier"><option value="2">Herder</option><option value="3">Top Dog</option></select></label>
+  <label for="c-mo">Free for<select id="c-mo"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option></select></label>
+  <label for="c-max">How many people<input id="c-max" type="number" min="1" max="1000" value="1" inputmode="numeric"></label>
+  <label for="c-exp">Use by (optional)<input id="c-exp" type="date"></label>
+  <label for="c-code">Code (optional)<input id="c-code" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Random if blank" style="text-transform:uppercase"></label>
+  <label for="c-note" class="wide">Note for you (optional)<input id="c-note" maxlength="200" placeholder="e.g. For Sarah at Bloom Florist"></label>
+  <div class="wide" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit" id="c-make">Make a code</button><p class="aerr" id="c-err" role="status" style="margin:0"></p></div></form>
+ ${CD.err?`<p class="astate bad">${esc(CD.err)}</p>`:''}
+ ${!CD.list.length?'<div class="req"><h4>No tester codes yet</h4><p class="muted">Make one above, then send it to someone you\'d like feedback from.</p></div>':CD.list.map(c=>{const [k,l]=stOf(c),w=CD.who[c.code]||[];
+  return `<div class="arow ${c.active?'':'hid'}"><div class="ai"><h4><span class="ccode">${esc(c.code)}</span><span class="ast ast-${k}">${l}</span>${CD.made===c.code?'<span class="ast ast-new">Just made</span>':''}</h4>
+  <p>${TIERS[c.tier].n} free for ${c.months===1?'1 month':c.months+' months'} · used ${c.uses} of ${c.max_uses}${c.expires_at?` · use by ${d(Date.parse(c.expires_at)-1)}`:''}${c.note?` · ${esc(c.note)}`:''}</p>
+  ${w.length?`<ul class="cwho">${w.map(u=>`<li>${whoTxt(u)}</li>`).join('')}</ul>`:''}</div>
+  <div class="aa"><button class="btn small" type="button" data-ccopy="${esc(c.code)}">Copy</button><button class="btn ghost small" type="button" data-con="${esc(c.code)}">${c.active?'Switch off':'Switch on'}</button>${c.uses?'':`<button class="btn ghost small" type="button" data-cdel="${esc(c.code)}">Delete</button>`}</div></div>`}).join('')}`}
+async function makeCode(){
+ const er=$('c-err'),btn=$('c-make'),tier=+$('c-tier').value,max=Math.round(+$('c-max').value);
+ let code=$('c-code').value.trim().toUpperCase().replace(/\s+/g,'-');const own=!!code;if(!own)code=codeGen(tier);
+ if(!/^[A-Z0-9-]{4,40}$/.test(code))return er.textContent='Codes can use letters, numbers and dashes, 4 to 40 characters.';
+ if(!(max>=1&&max<=1000))return er.textContent='How many people must be between 1 and 1,000.';
+ const ex=$('c-exp').value;let expires_at=null;
+ if(ex){const t=new Date(ex+'T00:00:00');t.setDate(t.getDate()+1);if(t<=Date.now())return er.textContent='The use-by date has to be today or later.';expires_at=t.toISOString()}
+ btn.disabled=true;er.textContent='';
+ const {error}=await sb.from('access_codes').insert({code,tier,months:+$('c-mo').value,max_uses:max,expires_at,note:strip($('c-note').value,200)});
+ btn.disabled=false;
+ if(error){lvErr(error);er.textContent=error.code==='23505'?(own?'That code already exists. Choose another.':'Please try again.'):'That didn\'t save. Try again.';return}
+ CD.made=code;await liveCodesLoad();navigator.clipboard?.writeText(code).then(()=>toast(`Code ${code} made and copied.`),()=>toast(`Code ${code} made.`))}
+async function codeAct(act,code){
+ const c=CD.list.find(x=>x.code===code);if(!c)return;
+ if(act==='copy')return navigator.clipboard?.writeText(code).then(()=>toast('Code copied.'),()=>toast('Copy was blocked. Select the code and copy it instead.'));
+ if(act==='on'){const {error}=await sb.from('access_codes').update({active:!c.active}).eq('code',code);toast(error?'That didn\'t save. Try again.':c.active?'Switched off. Nobody new can use it; anyone already on it keeps their free time.':'Switched on.');return liveCodesLoad()}
+ if(act==='del')askConfirm('Delete this code?',`${code} hasn't been used. Delete it?`,'Delete',async()=>{const {error}=await sb.from('access_codes').delete().eq('code',code).eq('uses',0);toast(error?'That didn\'t save. Try again.':'Deleted.');await liveCodesLoad()})}
 async function liveDownload(x){
  try{toast('Preparing your download…');
   const {data,error}=await sb.storage.from('resource-files').createSignedUrl(x.fl.path,120,{download:dlName(x.fl)});
   if(error||!data?.signedUrl)throw error||new Error('no url');
   const a=document.createElement('a');a.href=data.signedUrl;a.rel='noopener';document.body.append(a);a.click();a.remove();
  }catch(e){lvErr(e);toast('That file isn\'t available right now. Please tell the Sheepdog team.')}}
+// ---- Tester codes: a free month of Herder or Top Dog, made in the Admin centre ----
+const OC={ok:null,msg:'',bad:false,busy:false};
+const CODE_ERR={code_invalid:'That code isn\'t right. Check it and try again.',code_expired:'That code has expired. Ask the Sheepdog team for a new one.',code_used_up:'That code has already been used by everyone it was made for.',code_already_used:'You\'ve already used a tester code. Each member can use one.',code_member_already:'You already have a membership, so a tester code can\'t be added to it.'};
+function codeBox(){
+ if(OC.ok)return `<div class="ocodeok" role="status"><p><b>Code ${esc(OC.ok.code)} applied.</b></p><p>${TIERS[OC.ok.tier].n} free for ${OC.ok.months===1?'1 month':OC.ok.months+' months'}. No card needed: when it ends, your membership simply stops unless you add a card.</p><button class="btn ghost small" type="button" id="ocodex" style="margin-top:8px;color:#fff;border-color:#ffffff66">Remove code</button></div>`;
+ return `<div class="ocode"><label for="ocode" style="font-weight:600">Have a tester code?</label><div class="row"><input id="ocode" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. HERD-7KQ2-9XPM"><button class="btn ghost small" type="button" id="ocodego" ${OC.busy?'disabled':''}>Apply code</button></div><p class="msg ${OC.bad?'bad':''}" id="ocodemsg" role="status">${esc(OC.msg)}</p></div>`}
+async function applyCode(){
+ const v=($('ocode')?.value||'').trim().toUpperCase();if(!v){OC.msg='Type your code first.';OC.bad=true;onbShow();return}
+ OC.busy=true;$('ocodego').disabled=true;$('ocodemsg').className='msg';$('ocodemsg').textContent='Checking…';
+ const {data,error}=await sb.rpc('check_code',{p_code:v});OC.busy=false;
+ if(error){lvErr(error);OC.msg='That code couldn\'t be checked. Try again in a moment.';OC.bad=true}
+ else if(data?.error){OC.msg=CODE_ERR[data.error]||CODE_ERR.code_invalid;OC.bad=true}
+ else{OC.ok=data;OC.msg='';OC.bad=false}
+ onbShow();if(!OC.ok)setTimeout(()=>{const i=$('ocode');if(i){i.value=v;i.focus()}},0)}
 // ---- Stripe: Checkout for new members, the billing portal for changes ----
-async function liveCheckout(tier,billing){
+async function liveCheckout(tier,billing,code){
  if(lvBusy)return;lvBusy=true;toast('Opening secure checkout…');
- try{await liveFlush();const {data,error}=await sb.functions.invoke('create-checkout',{body:{tier,billing}});
+ try{await liveFlush();const {data,error}=await sb.functions.invoke('create-checkout',{body:{tier,billing,...(code?{code}:{})}});
+  if(error){const b=await error.context?.json?.().catch(()=>null);if(CODE_ERR[b?.error]){lvBusy=false;OC.ok=null;OC.msg=CODE_ERR[b.error];OC.bad=true;if(S.onb===5)onbShow();toast(CODE_ERR[b.error]);return}}
   if(error||!data?.url)throw error||new Error('no url');location.assign(data.url)}
  catch(e){lvErr(e);lvBusy=false;toast('Checkout couldn\'t open. Try again in a moment.');const er=$('oerr');if(er&&!$('onb').hidden)er.textContent='Checkout couldn\'t open. Please try again.'}}
 async function livePortal(){
@@ -1407,7 +1481,7 @@ async function liveCheckoutReturn(){
  const wait=$('lvwait');wait.hidden=false;
  for(let i=0;i<20;i++){const t=await liveTier();if(t>0){S.tier=t;liveApplySub();break}await new Promise(r=>setTimeout(r,1500))}
  wait.hidden=true;
- if(S.tier>0){if(S.onb===5){S.onb=6;save();onbShow()}else{all();toast(`Welcome to the ${TIERS[S.tier].n} pack.`)}}
+ if(S.tier>0){if(S.onb===5||S.onb===6&&document.body.classList.contains('onboarding')){S.onb=6;save();onbShow()}else{all();toast(`Welcome to the ${TIERS[S.tier].n} pack.`)}}
  else toast('Your payment is still being confirmed. Refresh in a minute to see your new tier.');
 }
 // ---- Ask a Guide: the guide_requests table; the database enforces each tier's monthly allowance ----
@@ -1467,7 +1541,7 @@ function openHub(){
  if(!G.started){G.started=1;initGuide()}
 }
 function signOut(){
- if(LV){if(lvTimer)liveFlush();sb.auth.signOut();LP=null;LSUB=null;G.started=0;G.mine=[];G.all=[];G.ready=false;G.recovery=false;const l=$('pw0').closest('label');if(l)l.hidden=false}
+ if(LV){if(lvTimer)liveFlush();sb.auth.signOut();LP=null;LSUB=null;OC.ok=null;OC.msg='';OC.bad=false;CD.ready=false;CD.list=[];CD.who={};CD.made='';G.started=0;G.mine=[];G.all=[];G.ready=false;G.recovery=false;const l=$('pw0').closest('label');if(l)l.hidden=false}
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
  document.body.classList.remove('onboarding');$('onb').hidden=true;
  ME=null;S=DEF();K='sheepdog-hub-v1';
@@ -1533,24 +1607,27 @@ function onbShow(){
   const g=GOALS.find(x=>x.id===S.goal)||GOALS[0],bud=+S.budget,yrly=S.billing==='yearly',sel=S.tier||2;
   const why={local:'SEO content clusters and review campaigns to climb local search',social:'Reels, boosting and Insights training to grow your following',leads:'Email sequences and lead magnet projects that turn visitors into enquiries',launch:'Meta and Google ad playbooks to get your launch seen',full:'Advanced tactics across social, search, email and ads'}[g.id];
   const pr=n=>gbp(+TIERS[n].p*(yrly?10:1)),feats=n=>(n===1?TIERS[n].f.slice(0,3):TIERS[n].f.slice(1,4));
-  h=`<h2>Pick your place in the pack</h2><p class="olead">Each tier includes everything below it, and you can move up or down whenever you like.</p>
+  if(LV&&OC.ok){h=`<h2>Your tester membership</h2><p class="olead">Thanks for helping us test the hub. Your code unlocks a free ${OC.ok.months===1?'month':OC.ok.months+' months'} of ${TIERS[OC.ok.tier].n}.</p>${codeBox()}
+  <p class="onote">Next, you'll confirm on Stripe's secure checkout. No card is needed, and nothing is ever charged unless you add a card yourself. See the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>.</p>`}
+  else h=`<h2>Pick your place in the pack</h2><p class="olead">Each tier includes everything below it, and you can move up or down whenever you like.</p>
   <div class="orec"><p><b>We recommend Herder for you.</b> To ${g.n.toLowerCase()}, it gives you:</p><ul><li>${why}</li>${bud?`<li>Ads Manager and retargeting training, so your £${bud.toLocaleString('en-GB')} a month marketing budget works harder</li>`:'<li>Referral and partnership projects that cost nothing but time</li>'}<li>2 done-for-you Guide requests a month: a real person writes your page, plan or strategy</li>${S.level==='new'?'<li>Step-by-step Herder training courses, so you\'re never stuck</li>':''}</ul>
   ${bud>=2000||g.id==='full'?'<p style="margin-top:8px;color:#d6dbf5;font-size:15px">With your plans, Top Dog\'s 12-month strategy and 6 Guide requests a month are also worth a look.</p>':''}</div>
   <fieldset class="obill"><legend class="sr">Billing</legend><label><input type="radio" name="obill" value="monthly" ${yrly?'':'checked'}>Monthly</label><label><input type="radio" name="obill" value="yearly" ${yrly?'checked':''}>Yearly · 2 months free</label></fieldset>
   <fieldset class="ochoices otiers"><legend class="sr">Tier</legend>${[1,2,3].map(n=>`<label class="ochoice"><input type="radio" name="otier" value="${n}" ${sel===n?'checked':''}>${n===2?'<span class="rec">Recommended</span>':''}<b style="font-size:20px">${TIERS[n].n}</b><span class="oprice">£${pr(n)}<small> a ${yrly?'year':'month'}</small></span>${n===2?'<span class="otrial">7-day free trial</span>':'<span>Charged from day one</span>'}<span>${TIERS[n].tag}</span><ul>${feats(n).map(f=>`<li>${esc(f)}</li>`).join('')}</ul></label>`).join('')}</fieldset>
+  ${LV?codeBox():''}
   <p class="onote">Memberships renew automatically until you cancel; see the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>. ${LV?'Next, you\'ll enter your card on Stripe\'s secure checkout.'+(S.hadTrial?'':' On Herder, nothing is taken until your 7-day trial ends.'):'Demo mode: no card is taken. In the live hub, this step opens secure checkout.'}</p>`;
  }
  if(st===6){
   const g=GOALS.find(x=>x.id===S.goal)||GOALS[0],b=BIZ.find(x=>x.id===S.biz)||BIZ[0],w1=buildPlan().weeks[0]||{tasks:[]},wt=[...w1.tasks.filter(t=>!t.rt),...w1.tasks.filter(t=>t.rt)].slice(0,5);
-  h=`<h2>Your pack is ready${first?', '+esc(first):''}.</h2><p class="olead">${S.tier===2&&S.trialEnd?`Your Herder free trial runs until ${new Date(S.trialEnd).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}. `:''}We've built your first Herding plan from your answers.</p>
+  h=`<h2>Your pack is ready${first?', '+esc(first):''}.</h2><p class="olead">${S.trialEnd&&LV&&LSUB?.code_tier?`Your free ${TIERS[S.tier].n} membership runs until ${new Date(S.trialEnd).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}. `:S.tier===2&&S.trialEnd?`Your Herder free trial runs until ${new Date(S.trialEnd).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}. `:''}We've built your first Herding plan from your answers.</p>
   <dl class="osum"><div><dt>Goal</dt><dd>${g.n}</dd></div><div><dt>Business</dt><dd>${esc(a.biz||b.n.split(' (')[0])}</dd></div><div><dt>Each week</dt><dd>${HRS.find(x=>x[0]===S.hours)?.[1]||''}</dd></div><div><dt>Tier</dt><dd>${TIERS[S.tier].n} · ${S.billing==='yearly'?'yearly':'monthly'}</dd></div></dl>
   <div class="oweek"><h3 style="margin:0">Your first week</h3><ol>${wt.map(t=>`<li>${esc(t.t)}</li>`).join('')}</ol></div>
   <p class="onote">You can change any of this later in your Herding plan and profile.</p>`;
  }
- $('ostage').innerHTML=h;$('onext').textContent=st===5?(+(pick('otier')||2)===2&&!S.hadTrial?'Start my free trial':'Continue to payment'):st===6?'Go to my dashboard':'Continue';
+ $('ostage').innerHTML=h;$('onext').textContent=st===5?(LV&&OC.ok?'Start my free membership':+(pick('otier')||2)===2&&!S.hadTrial?'Start my free trial':'Continue to payment'):st===6?'Go to my dashboard':'Continue';
  scrollTo(0,0);const f=document.querySelector('#oform h2');if(f){f.tabIndex=-1;f.focus({preventScroll:true})}
 }
-onbShow.btn=()=>{$('onext').textContent=+pick('otier')===2&&!S.hadTrial?'Start my free trial':'Continue to payment'};
+onbShow.btn=()=>{if(LV&&OC.ok)return;$('onext').textContent=+pick('otier')===2&&!S.hadTrial?'Start my free trial':'Continue to payment'};
 function onbNext(){
  const st=S.onb,er=$('oerr'),a=accts(),me=a[ME.id]||{};
  if(st===2){const v=pick('ogoal');if(!v)return er.textContent='Pick the goal that matters most to you.';S.goal=v;S.goalSet=1}
@@ -1558,6 +1635,7 @@ function onbNext(){
   let w=$('osite').value.trim();if(w&&!/^https?:\/\//i.test(w))w='https://'+w;if(w&&!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(w))return er.textContent='That website address doesn\'t look right. Check it or leave it blank.';
   me.biz=bn;me.bizType=t;me.site=w;a[ME.id]=me;saveAccts(a);S.biz=t}
  if(st===4){const h=pick('ohours'),b=pick('obudget'),l=pick('olevel');if(!h||!b||!l)return er.textContent='Answer all three questions to carry on.';S.hours=h;S.budget=b;S.level=l;S.planSet=1}
+ if(st===5&&LV&&OC.ok){save();liveCheckout(OC.ok.tier,'monthly',OC.ok.code);return}
  if(st===5&&LV){const t=+pick('otier');if(!t)return er.textContent='Choose a tier to carry on.';S.billing=pick('obill')||'monthly';save();liveCheckout(t,S.billing);return}
  if(st===5){const t=+pick('otier');S.tier=t;S.billing=pick('obill')||'monthly';
   if(t===2&&!S.hadTrial){S.hadTrial=1;S.trialEnd=Date.now()+7*864e5}}
@@ -1660,7 +1738,7 @@ function renderAdmin(){
  else if(!CNT.ready){el.className='astate';el.textContent='Loading content…'}
  else if(!G.admin){el.className='astate bad';el.textContent='You\'re signed in as Admin, but only the hub\'s owner or editors on claude.ai can save changes. You can look around, but saving is switched off.'}
  else{el.className='astate ok';el.textContent='Connected. Anything you save here goes live for every member straight away.'}
- $('atabs').innerHTML=[['over','Overview'],['res','Resources'],['course','Training courses']].map(([k,l])=>`<button class="chip" type="button" role="tab" data-atab="${k}" aria-selected="${AD.tab===k}" aria-pressed="${AD.tab===k}">${l}</button>`).join('');
+ $('atabs').innerHTML=[['over','Overview'],['res','Resources'],['course','Training courses'],...(LV?[['codes','Tester codes']]:[])].map(([k,l])=>`<button class="chip" type="button" role="tab" data-atab="${k}" aria-selected="${AD.tab===k}" aria-pressed="${AD.tab===k}">${l}</button>`).join('');
  const R=contentList('res'),Cs=contentList('course'),cnt=(L,f)=>L.filter(f).length;
  if(AD.tab==='over'){
   const live=R.filter(x=>!x.hidden),liveC=Cs.filter(x=>!x.hidden),all2=[...R,...Cs];
@@ -1675,6 +1753,7 @@ function renderAdmin(){
    <p class="muted" style="font-size:14px;margin-top:16px">${LV?'Edit, hide or delete anything. Hiding something removes it for members, but keeps it here so you can show it again. Deleting can\'t be undone.':'Built-in content can be edited or hidden, and restored to the original at any time. Hiding something removes it for members, but keeps it here so you can show it again.'}</p>`;
   return;
  }
+ if(AD.tab==='codes'){renderCodes();return}
  const kind=AD.tab;
  $('apanel').innerHTML=`<div class="atool"><label class="grow" for="aq">Search<input id="aq" type="search" value="${esc(AD.q)}" placeholder="Title, topic or step"></label>
   <label for="aqt">Tier<select id="aqt"><option value="0">All tiers</option>${[1,2,3].map(n=>`<option value="${n}" ${AD.tier==n?'selected':''}>${TIERS[n].n}</option>`).join('')}</select></label>
@@ -1952,19 +2031,25 @@ $('gform').addEventListener('submit',e=>{e.preventDefault();sendGuide()});
 $('fin').addEventListener('submit',e=>{e.preventDefault();doSignIn()});
 $('fup').addEventListener('submit',e=>{e.preventDefault();doSignUp()});
 $('oform').addEventListener('submit',e=>{e.preventDefault();onbNext()});
+$('oform').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ocodego')applyCode();if(b.id==='ocodex'){OC.ok=null;OC.msg='';OC.bad=false;onbShow()}});
+$('oform').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ocode'){e.preventDefault();applyCode()}});
 $('aform').addEventListener('submit',e=>{e.preventDefault();adminSave()});
 $('aform').addEventListener('input',e=>{$('aerr').textContent='';if(e.target.id==='a-lk')aiBox()});
 $('adlg').addEventListener('close',async()=>{aiCtl?.abort();if(AD.saved){AD.saved=false;return}const fr=AD.fresh||[];AD.fresh=[];for(const f of fr)await releaseFile(f,AD.orig)});
 $('aform').addEventListener('change',e=>{if(e.target.id==='a-file'||e.target.id==='a-file2')pickFile(e.target.files[0])});
 document.querySelector('[data-view=admin]').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.atab){AD.tab=b.dataset.atab;renderAdmin();return}
+ if(b.dataset.atab){AD.tab=b.dataset.atab;if(AD.tab==='codes'){CD.ready=false;CD.err=''}renderAdmin();return}
+ if(b.dataset.ccopy){codeAct('copy',b.dataset.ccopy);return}
+ if(b.dataset.con){codeAct('on',b.dataset.con);return}
+ if(b.dataset.cdel){codeAct('del',b.dataset.cdel);return}
  if(b.dataset.aadd){adminEdit(b.dataset.aadd,null);return}
  if(b.dataset.aedit){const [k,i]=b.dataset.aedit.split(':');adminEdit(k,i);return}
  if(b.dataset.aprev){const [k,i]=b.dataset.aprev.split(':');k==='res'?show(i):showCourse(i);return}
  if(b.dataset.ahide){adminAct('hide',b.dataset.ahide);return}
  if(b.dataset.arestore){adminAct('restore',b.dataset.arestore);return}
  if(b.dataset.adel){adminAct('del',b.dataset.adel);return}});
-document.querySelector('[data-view=admin]').addEventListener('input',e=>{if(e.target.id==='aq'){AD.q=e.target.value;adminList()}});
+document.querySelector('[data-view=admin]').addEventListener('submit',e=>{if(e.target.id==='cform'){e.preventDefault();makeCode()}});
+document.querySelector('[data-view=admin]').addEventListener('input',e=>{if(e.target.closest?.('#cform'))$('c-err').textContent='';if(e.target.id==='aq'){AD.q=e.target.value;adminList()}});
 document.querySelector('[data-view=admin]').addEventListener('change',e=>{if(e.target.id==='aqt'){AD.tier=e.target.value;adminList()}});
 $('adlg').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===$('adlg')){$('adlg').close();return}if(!b)return;
  if(b.id==='afrep'){$('a-file2').click();return}
@@ -2001,6 +2086,7 @@ $('fform').insertAdjacentHTML('beforeend',FORMS.map(f=>`<option>${esc(f)}</optio
 
 addEventListener('claude:export',e=>e.detail.setRows('#grid',I.map(x=>({Title:x.t,Tier:TIERS[x.tier].n,Type:x.c,Format:x.f,Time:x.m,Summary:x.s,Steps:x.st.map((s,i)=>(i+1)+'. '+s).join(' '),Unlocked:open(x)?'Yes':'No',Saved:S.saved.includes(x.id)?'Yes':'No'}))));
 
+if(LV)$('footnote').textContent='Payments are handled securely by Stripe. Guide requests go to the Sheepdog team.';
 const start=()=>{
  document.body.classList.add('locked');adminDom(false);
  const art=document.querySelector('.hero svg');if(art)$('gart').append(art.cloneNode(true));

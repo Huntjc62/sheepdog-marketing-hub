@@ -60,6 +60,21 @@ In the demo hub, uploaded files are reachable by anyone who can open the hub if 
 
 Note: lesson progress is stored by position, so reordering or removing lessons in a course members have started can shift their ticks.
 
+## Tester codes (live site)
+For feedback testers: in the Admin centre, open **Tester codes**, choose Herder or Top Dog, how long it's free
+(1 to 3 months), how many people can use it and an optional use-by date, then **Make a code**. It's copied for you.
+
+- The tester types the code at the "Pick your tier" step of sign-up. Checkout then needs **no card** and charges nothing.
+- They get the code's tier in full (a Top Dog code isn't capped at Herder like the normal free trial).
+- When the free time ends, Stripe cancels the membership on its own unless the tester has added a card in their
+  billing settings (`trial_settings.end_behavior.missing_payment_method = cancel`).
+- Each member can use one code, ever. A code counts as used only once checkout finishes (the webhook calls
+  `redeem_code`), so abandoned checkouts don't use it up. Two people finishing at the same moment can both get in
+  on a code's last place.
+- The Admin centre shows who used each code and whether they're still free, paying or ended. Used codes can be
+  switched off but not deleted, so the record stays.
+- Tables: `access_codes`, `code_redemptions`; `subscriptions.code_tier`. Only the admin can read or make codes.
+
 ## Legal pages
 `privacy.html`, `terms.html` and `cookies.html` share `legal.css` and are linked from the sign-in screen, the footer, the tiers page and the sign-up form, which needs a tick to agree to the terms. The database records the terms version and time each member agreed (`profiles.terms_version`, `terms_accepted_at`). Checkout shows a renewal and terms notice, and the billing portal links to both pages when `SITE_URL` is set for `stripe-setup.mjs`.
 
