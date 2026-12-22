@@ -1,10 +1,13 @@
 // Builds the live site into dist/ for Vercel (see vercel.json). No dependencies.
 //
+// The public website (site/: Home, Features, Pricing, About, FAQ) is served at the root,
+// and the hub itself at /app. Vercel's cleanUrls serves /app from app.html.
+//
 // index.html is also the claude.ai demo, which carries every resource and course
 // inside the page. The live site must not: there, content comes from Supabase and
 // each member only receives what their tier unlocks. So this build empties the
 // built-in content lists, adds the live settings, and fails if any step text survives.
-import { mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
 
 const cfg = JSON.parse(readFileSync('site.config.json', 'utf8'));
 const live = {
@@ -12,6 +15,8 @@ const live = {
   key: process.env.SUPABASE_PUBLISHABLE_KEY || cfg.supabaseKey,
   site: (process.env.SITE_URL || cfg.siteUrl).replace(/\/$/, ''),
 };
+// Where the hub lives: sign-up confirmation and password reset emails link back here.
+live.app = live.site + '/app';
 if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(live.url) || !/^sb_publishable_/.test(live.key)) {
   throw new Error('site.config.json needs the Supabase URL and its publishable key (never a secret key)');
 }
@@ -47,7 +52,53 @@ html = html.slice(0, at) +
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/vendor', { recursive: true });
-writeFileSync('dist/index.html', html);
+writeFileSync('dist/app.html', html);
 for (const f of ['privacy.html', 'terms.html', 'cookies.html', 'legal.css']) copyFileSync(f, `dist/${f}`);
 copyFileSync('vendor/supabase.js', 'dist/vendor/supabase.js');
-console.log(`Built dist/: index.html (${Math.round(html.length / 1024)} KB, ${steps.length} step texts removed), legal pages, supabase-js.`);
+
+// ---- the public website ----
+const part = (f) => readFileSync(`site/${f}`, 'utf8');
+const hub = readFileSync('index.html', 'utf8');
+// The hub's own sheepdog illustration, so the website always matches it.
+const artAt = hub.indexOf('<svg viewBox="0 0 640 420"');
+if (artAt < 0) throw new Error('Could not find the sheepdog illustration in index.html');
+const art = hub.slice(artAt, hub.indexOf('</svg>', artAt) + 6);
+const head = `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a2c7a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sheepdog Marketing Hub">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="${live.site}/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">`;
+const pages = readdirSync('site').filter((f) => f.endsWith('.html') && !f.startsWith('_'));
+const urls = [];
+for (const f of pages) {
+  const out = part(f)
+    .replace('<!--@head-->', head)
+    .replace('<!--@header-->', part('_header.html'))
+    .replace('<!--@footer-->', part('_footer.html'))
+    .replace('<!--@art-->', art)
+    .replaceAll('{{SITE}}', live.site);
+  if (/<!--@|\{\{/.test(out)) throw new Error(`site/${f} has a placeholder the build doesn't know`);
+  writeFileSync(`dist/${f}`, out);
+  urls.push(f === 'index.html' ? '/' : '/' + f.replace(/\.html$/, ''));
+}
+for (const f of ['site.css', 'site.js', 'favicon.svg']) copyFileSync(`site/${f}`, `dist/${f}`);
+mkdirSync('dist/img');
+for (const f of readdirSync('site/img')) copyFileSync(`site/img/${f}`, `dist/img/${f}`);
+const day = new Date().toISOString().slice(0, 10);
+writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${[...urls, '/privacy', '/terms', '/cookies'].map((u) => `  <url><loc>${live.site}${u === '/' ? '/' : u}</loc><lastmod>${day}</lastmod></url>`).join('\n')}
+</urlset>
+`);
+writeFileSync('dist/robots.txt', `User-agent: *\nDisallow: /app\nSitemap: ${live.site}/sitemap.xml\n`);
+console.log(`Built dist/: website (${pages.join(', ')}), hub at /app (${Math.round(html.length / 1024)} KB, ${steps.length} step texts removed), legal pages, supabase-js.`);

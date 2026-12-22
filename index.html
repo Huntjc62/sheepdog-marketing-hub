@@ -469,6 +469,7 @@ dialog::backdrop{background:rgba(8,9,24,.7)}
         <p class="muted anote" style="margin-top:-4px">Next, we'll ask about your goals and business, then help you pick the right tier.</p>
         <p class="muted anote">Already a member? <button type="button" class="lnk" id="go-in">Sign in</button></p>
       </form>
+      <p class="muted anote" style="margin-top:10px" id="gsite" hidden><a href="/">← Back to the Sheepdog website</a></p>
       <p class="muted anote" style="margin-top:14px" id="gnote">Demo sign-in for this MVP: accounts are stored in this browser only, and no payment is taken. You'll be asked to sign in each time you open the hub.</p>
       <nav class="legal-links" aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="cookies.html">Cookie Notice</a></nav>
     </div>
@@ -1506,7 +1507,7 @@ function liveGate(){
 async function liveForgot(){
  const em=$('siu').value.trim().toLowerCase(),e=$('ein');
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){e.className='aerr';e.textContent='Enter your email above, then choose "Forgot your password?" again.';$('siu').focus();return}
- const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:LV.site+'/'});
+ const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:LV.app||LV.site+'/'});
  e.className=error?'aerr':'aerr ok';e.textContent=error?(/rate/i.test(error.message)?'Too many emails have been sent. Try again in an hour.':'That didn\'t work. Try again in a moment.'):'If there\'s an account with that email, a link to reset your password is on its way.'}
 async function liveStart(){
  liveGate();
@@ -1568,7 +1569,7 @@ async function doSignUp(){
  if(pw.length<8)return er.textContent='Your password needs at least 8 characters.';
  if(!$('suterms').checked)return er.textContent='Please agree to the Terms of Service to create your account.';
  if(LV){er.className='aerr ok';er.textContent='Creating your account…';$('eupok').textContent='';
-  const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:n,terms_version:'2026-12-21'},emailRedirectTo:LV.site+'/'}});
+  const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:n,terms_version:'2026-12-21'},emailRedirectTo:LV.app||LV.site+'/'}});
   er.className='aerr';er.textContent='';
   if(error)return er.textContent=error.code==='email_address_invalid'?'That email address can\'t receive mail. Check it and try again.':error.code==='user_already_exists'?'There\'s already an account with that email. Sign in instead.':/rate/i.test(error.message)?'Too many sign-ups right now. Try again in an hour.':/password/i.test(error.message)?'Please choose a stronger password.':'Your account couldn\'t be created. Try again in a moment.';
   if(data.session)return liveEnter(data.user);
@@ -2090,7 +2091,7 @@ if(LV)$('footnote').textContent='Payments are handled securely by Stripe. Guide 
 const start=()=>{
  document.body.classList.add('locked');adminDom(false);
  const art=document.querySelector('.hero svg');if(art)$('gart').append(art.cloneNode(true));
- if(LV){authTab('in');liveStart();return}
+ if(LV){$('gsite').hidden=false;authTab(location.hash==='#join'?'up':'in');if(location.hash==='#join')history.replaceState(null,'',location.pathname+location.search);liveStart();return}
  if(!Object.keys(accts()).length)authTab('up');else $('siu').focus();
  initContent();
 };

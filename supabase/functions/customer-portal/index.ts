@@ -11,7 +11,7 @@ Deno.serve(async (req) => {
     if (!sub?.stripe_customer_id) return json({ error: "no_billing_account" }, 404);
     const portal = await stripe().billingPortal.sessions.create({
       customer: sub.stripe_customer_id,
-      return_url: `${SITE_URL}/#profile`,
+      return_url: `${SITE_URL}/app#profile`,
     });
     return json({ url: portal.url });
   } catch (e) {

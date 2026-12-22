@@ -91,6 +91,19 @@ Also:
 - When the terms change, update the date on the page, the `terms:'2026-12-21'` value in `index.html` and the `terms_version` sent at sign-up, and email members 30 days before a significant change.
 - These pages are a solid starting point written for a UK subscription business, not legal advice. Have a solicitor or a service such as a trade body's template check them, especially if your setup differs.
 
+## The public website
+Visitors land on a marketing website at the site's root: Home, Features, Pricing, About and FAQ, in the hub's
+colours. Its pages are in `site/` (shared header and footer in `site/_header.html` and `site/_footer.html`);
+the build fills them in and serves them with clean addresses (`/pricing`, `/faq`). The hub itself is at `/app`:
+"Start free trial" buttons go to `/app#join`, which opens the hub on "Create account", and "Sign in" goes to `/app`.
+
+- Screenshots in `site/img/` are real screens from the hub's demo, with a made-up business. Retake them with
+  Playwright if the hub's look changes. `site/img/og.jpg` is the picture shown when a link is shared.
+- Numbers on the website (32 resources, 16 courses, 52 lessons, and each tier's counts) are written into the pages.
+  Update them if you add or remove a lot of content in the Admin centre.
+- The build also writes `sitemap.xml` and `robots.txt` (which keeps search engines out of `/app`).
+- Stripe returns members to `/app` after checkout and from billing settings, and sign-up and password emails link there.
+
 ## The live site (Vercel)
 
 `index.html` is two things at once:

@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
     if (sub?.stripe_subscription_id && LIVE_STATUSES.includes(sub.status)) {
       const portal = await stripe().billingPortal.sessions.create({
         customer: sub.stripe_customer_id,
-        return_url: `${SITE_URL}/#profile`,
+        return_url: `${SITE_URL}/app#profile`,
       });
       return json({ url: portal.url, portal: true });
     }
@@ -93,8 +93,8 @@ Deno.serve(async (req) => {
             : `Your membership renews automatically until you cancel. By starting it you agree to our Terms of Service (${SITE_URL}/terms.html) and Privacy Policy (${SITE_URL}/privacy.html).`,
         },
       },
-      success_url: `${SITE_URL}/?checkout=success`,
-      cancel_url: `${SITE_URL}/?checkout=cancelled`,
+      success_url: `${SITE_URL}/app?checkout=success`,
+      cancel_url: `${SITE_URL}/app?checkout=cancelled`,
     }, { idempotencyKey: `checkout-${user.id}-${price.id}-${free ? `code-${free.code}` : trial ? "trial" : "paid"}-${hour}` });
     return json({ url: session.url });
   } catch (e) {
