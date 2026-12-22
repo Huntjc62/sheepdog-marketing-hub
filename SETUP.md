@@ -104,6 +104,9 @@ the build fills them in and serves them with clean addresses (`/pricing`, `/faq`
 - The logo (chosen 22 December 2026) is in `brand/`: `sheepdog-logo-icon.svg`, `sheepdog-logo-icon-gold.svg` (for indigo
   backgrounds) and `sheepdog-logo-mark.svg`, with PNGs and the LinkedIn banner made by `node scripts/make-brand.cjs`.
   `node scripts/make-og.cjs` remakes the link-preview picture. The options that weren't chosen are in `brand/concepts/`.
+- Files in `site/static/` are served exactly as they are at the site's root, such as Google Search Console's
+  verification file (`/google79ec53d1b6108dcc.html`). Don't delete it, or Search Console loses its verification.
+  Short addresses like `/pricing` come from the `rewrites` in `vercel.json`, so add a line there for any new page.
 - The build also writes `sitemap.xml` and `robots.txt` (which keeps search engines out of `/app`).
 - Stripe returns members to `/app` after checkout and from billing settings, and sign-up and password emails link there.
 

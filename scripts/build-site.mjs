@@ -1,7 +1,7 @@
 // Builds the live site into dist/ for Vercel (see vercel.json). No dependencies.
 //
 // The public website (site/: Home, Features, Pricing, About, FAQ) is served at the root,
-// and the hub itself at /app. Vercel's cleanUrls serves /app from app.html.
+// and the hub itself at /app. vercel.json's rewrites serve /pricing from pricing.html, /app from app.html.
 //
 // index.html is also the claude.ai demo, which carries every resource and course
 // inside the page. The live site must not: there, content comes from Supabase and
@@ -98,6 +98,8 @@ for (const f of pages) {
   urls.push(f === 'index.html' ? '/' : '/' + f.replace(/\.html$/, ''));
 }
 for (const f of ['site.css', 'site.js', 'favicon.svg']) copyFileSync(`site/${f}`, `dist/${f}`);
+// Files served exactly as they are, at the site's root (e.g. Google Search Console's verification file).
+for (const f of readdirSync('site/static')) copyFileSync(`site/static/${f}`, `dist/${f}`);
 mkdirSync('dist/img');
 for (const f of readdirSync('site/img')) copyFileSync(`site/img/${f}`, `dist/img/${f}`);
 const day = new Date().toISOString().slice(0, 10);
