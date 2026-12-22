@@ -2,7 +2,11 @@
 const {chromium}=require('playwright');const fs=require('fs');
 const OUT=require('path').join(__dirname,'..','brand');
 const path=require('path');const art=fs.readFileSync(path.join(__dirname,'..','brand','hero.svg'),'utf8');
-const mark=(fill='#2a2c7a')=>`<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="19" fill="${fill}"/><path d="M9 13l5 6-1 5c1 6 5 9 7 9s6-3 7-9l-1-5 5-6-7 2c-2-1-6-1-8 0z" fill="#0c0d14"/><path d="M18 15h4l1 9c0 3-1 6-3 6s-3-3-3-6z" fill="#fff"/><circle cx="20" cy="28" r="2" fill="#0c0d14"/><circle cx="15.5" cy="21" r="1.4" fill="#c9a845"/><circle cx="24.5" cy="21" r="1.4" fill="#c9a845"/></svg>`;
+// The logo (Option A, chosen 22 December 2026): brand/sheepdog-logo-icon.svg (indigo tile),
+// brand/sheepdog-logo-icon-gold.svg (gold tile, for indigo backgrounds) and brand/sheepdog-logo-mark.svg (the head alone).
+const rd=f=>fs.readFileSync(path.join(__dirname,'..','brand',f),'utf8').trim();
+const sized=(svg,w)=>svg.replace('<svg ',`<svg width="${w}" height="${w}" style="display:block;flex:none" `);
+const ICON=rd('sheepdog-logo-icon.svg'),GOLD=rd('sheepdog-logo-icon-gold.svg'),MARK=rd('sheepdog-logo-mark.svg');
 const fonts='<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@500;600&display=swap" rel="stylesheet">';
 (async()=>{const b=await chromium.launch();
  const render=async(name,w,h,body,{scale=1,transparent=false}={})=>{const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:scale});
@@ -10,12 +14,12 @@ const fonts='<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@7
   await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);
   const el=await p.$('[data-fit]');await (el||p).screenshot({path:`${OUT}/${name}`,omitBackground:transparent});await p.close();console.log('saved',name,w*scale+'x'+h*scale)};
  // 1. the mark on its own, transparent, large
- await render('sheepdog-logo-mark-1024.png',512,512,`<div style="width:512px;height:512px">${mark().replace('<svg ','<svg width="512" height="512" ')}</div>`,{scale:2,transparent:true});
+ await render('sheepdog-logo-mark-1024.png',512,512,sized(MARK,512),{scale:2,transparent:true});
  // 2. LinkedIn / social profile logo: square, solid background
- await render('sheepdog-logo-square-400.png',400,400,`<div style="width:400px;height:400px;background:#2a2c7a;display:grid;place-items:center">${mark('#c9a845').replace('<svg ','<svg width="320" height="320" ')}</div>`,{scale:1});
- await render('sheepdog-logo-square-1200.png',400,400,`<div style="width:400px;height:400px;background:#2a2c7a;display:grid;place-items:center">${mark('#c9a845').replace('<svg ','<svg width="320" height="320" ')}</div>`,{scale:3});
+ await render('sheepdog-logo-square-400.png',400,400,`<div style="width:400px;height:400px;background:#2a2c7a;display:grid;place-items:center">${sized(MARK,330)}</div>`,{scale:1});
+ await render('sheepdog-logo-square-1200.png',400,400,`<div style="width:400px;height:400px;background:#2a2c7a;display:grid;place-items:center">${sized(MARK,330)}</div>`,{scale:3});
  // 3. full logo with the name, transparent: for light and for dark backgrounds
- const word=(ink)=>`<div data-fit style="display:inline-flex;align-items:center;gap:22px;padding:20px 24px;height:140px;font:800 46px/1 Archivo,sans-serif;color:${ink};letter-spacing:-.01em;white-space:nowrap">${mark().replace('<svg ','<svg width="100" height="100" style="flex:none" ')}<span>The Sheepdog<br>Marketing Hub</span></div>`;
+ const word=(ink)=>`<div data-fit style="display:inline-flex;align-items:center;gap:26px;padding:20px 24px">${sized(ink==='#ffffff'?GOLD:ICON,104)}<div><div style="font:800 56px/1 Archivo,sans-serif;letter-spacing:-.015em;color:${ink}">Sheepdog</div><div style="font:600 20.5px/1 Inter,sans-serif;letter-spacing:.24em;color:${ink==='#ffffff'?'#c9a845':'#2a2c7a'};margin-top:11px">MARKETING HUB</div></div></div>`;
  await render('sheepdog-logo-full-on-light.png',700,140,word('#0c0d14'),{scale:3,transparent:true});
  await render('sheepdog-logo-full-on-dark.png',700,140,word('#ffffff'),{scale:3,transparent:true});
  // 4. LinkedIn company cover 1128x191 (supplied at 2x for sharpness). Logo overlaps bottom-left on desktop: keep it clear.

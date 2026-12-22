@@ -101,6 +101,9 @@ the build fills them in and serves them with clean addresses (`/pricing`, `/faq`
   Playwright if the hub's look changes. `site/img/og.jpg` is the picture shown when a link is shared.
 - Numbers on the website (32 resources, 16 courses, 52 lessons, and each tier's counts) are written into the pages.
   Update them if you add or remove a lot of content in the Admin centre.
+- The logo (chosen 22 December 2026) is in `brand/`: `sheepdog-logo-icon.svg`, `sheepdog-logo-icon-gold.svg` (for indigo
+  backgrounds) and `sheepdog-logo-mark.svg`, with PNGs and the LinkedIn banner made by `node scripts/make-brand.cjs`.
+  `node scripts/make-og.cjs` remakes the link-preview picture. The options that weren't chosen are in `brand/concepts/`.
 - The build also writes `sitemap.xml` and `robots.txt` (which keeps search engines out of `/app`).
 - Stripe returns members to `/app` after checkout and from billing settings, and sign-up and password emails link there.
 

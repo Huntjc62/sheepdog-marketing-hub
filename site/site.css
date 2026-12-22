@@ -34,7 +34,10 @@ img{max-width:100%;display:block}
 .top{position:sticky;top:0;z-index:10;background:var(--night);color:#fff;border-bottom:1px solid #ffffff14}
 .top .wrap{display:flex;align-items:center;gap:20px;min-height:72px}
 .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:800 19px Archivo,sans-serif;margin-right:auto}
-.logo svg{width:38px;height:38px;flex:none}
+.logo svg{width:40px;height:40px;flex:none}
+.bname{display:flex;flex-direction:column;line-height:1}
+.bname b{font:800 22px/1 Archivo,sans-serif;letter-spacing:-.015em;color:#fff}
+.bname small{font:600 9px/1 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-top:5px}
 .nav{display:flex;align-items:center;gap:4px}
 .nav a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:500;font-size:16px}
 .nav a:hover{background:#ffffff14}
