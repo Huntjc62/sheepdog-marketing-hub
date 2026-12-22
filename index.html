@@ -282,6 +282,7 @@ body.onboarding>header,body.onboarding .view,body.onboarding>footer,body.onboard
 .cform input::placeholder,.ocode input::placeholder{text-transform:none}
 .ccode{font:700 17px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;overflow-wrap:anywhere}
 .cwho{margin:6px 0 0;padding-left:18px;color:var(--soft);font-size:14px}
+.lvhold #gate{visibility:hidden}
 .orec{background:var(--indigo);color:#fff;border-radius:14px;padding:16px 20px}
 .orec b{color:var(--gold)}.orec ul{margin:8px 0 0;padding-left:20px;color:#d6dbf5}.orec p{margin:0}
 .obill{display:inline-flex;width:fit-content;background:var(--sky);border-radius:12px;padding:4px;gap:4px;border:0;margin:0}
@@ -1509,10 +1510,12 @@ async function liveForgot(){
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){e.className='aerr';e.textContent='Enter your email above, then choose "Forgot your password?" again.';$('siu').focus();return}
  const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:LV.app||LV.site+'/'});
  e.className=error?'aerr':'aerr ok';e.textContent=error?(/rate/i.test(error.message)?'Too many emails have been sent. Try again in an hour.':'That didn\'t work. Try again in a moment.'):'If there\'s an account with that email, a link to reset your password is on its way.'}
-async function liveStart(){
+async function liveStart(entry){
  liveGate();
  sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')G.recovery=true});
  const {data}=await sb.auth.getSession();
+ if(!data.session&&!entry){location.replace('/');return}
+ document.documentElement.classList.remove('lvhold');
  if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname+location.search);
  if(data.session?.user)await liveEnter(data.session.user);
  if(G.recovery&&ME){go('profile');$('pw0').closest('label').hidden=true;$('epw').className='aerr ok';$('epw').textContent='Choose a new password below.';$('pw1').focus()}
@@ -1542,7 +1545,7 @@ function openHub(){
  if(!G.started){G.started=1;initGuide()}
 }
 function signOut(){
- if(LV){if(lvTimer)liveFlush();sb.auth.signOut();LP=null;LSUB=null;OC.ok=null;OC.msg='';OC.bad=false;CD.ready=false;CD.list=[];CD.who={};CD.made='';G.started=0;G.mine=[];G.all=[];G.ready=false;G.recovery=false;const l=$('pw0').closest('label');if(l)l.hidden=false}
+ if(LV){const fl=lvTimer?liveFlush():null;Promise.resolve(fl).catch(()=>{}).then(()=>sb.auth.signOut()).finally(()=>location.replace('/'));LP=null;LSUB=null;OC.ok=null;OC.msg='';OC.bad=false;CD.ready=false;CD.list=[];CD.who={};CD.made='';G.started=0;G.mine=[];G.all=[];G.ready=false;G.recovery=false;const l=$('pw0').closest('label');if(l)l.hidden=false}
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
  document.body.classList.remove('onboarding');$('onb').hidden=true;
  ME=null;S=DEF();K='sheepdog-hub-v1';
@@ -2091,7 +2094,13 @@ if(LV)$('footnote').textContent='Payments are handled securely by Stripe. Guide 
 const start=()=>{
  document.body.classList.add('locked');adminDom(false);
  const art=document.querySelector('.hero svg');if(art)$('gart').append(art.cloneNode(true));
- if(LV){$('gsite').hidden=false;authTab(location.hash==='#join'?'up':'in');if(location.hash==='#join')history.replaceState(null,'',location.pathname+location.search);liveStart();return}
+ if(LV){
+  // Visitors start on the public website. The hub opens directly only from its buttons (#signin, #join),
+  // on the way back from Stripe, from a link in an email, or for someone already signed in in this tab.
+  const h=location.hash,entry=h==='#join'||h==='#signin'||/access_token|error_description|type=recovery/.test(h)||/[?&]checkout=/.test(location.search);
+  if(!entry)document.documentElement.classList.add('lvhold');
+  $('gsite').hidden=false;authTab(h==='#join'?'up':'in');if(h==='#join'||h==='#signin')history.replaceState(null,'',location.pathname+location.search);
+  liveStart(entry);return}
  if(!Object.keys(accts()).length)authTab('up');else $('siu').focus();
  initContent();
 };

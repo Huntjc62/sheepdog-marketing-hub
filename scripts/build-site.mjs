@@ -46,9 +46,15 @@ if (leaked.length) throw new Error(`${leaked.length} step texts would still be i
 const tag = '<script>';
 const at = html.indexOf(tag);
 if (at < 0) throw new Error('No <script> in index.html');
-html = html.slice(0, at) +
-  `<script src="vendor/supabase.js"></script>\n<script>window.SHEEPDOG_LIVE=${JSON.stringify(live)};</script>\n` +
-  html.slice(at);
+html = html.slice(0, at) + `<script src="vendor/supabase.js"></script>\n` + html.slice(at);
+// The live settings go in <head>, with the check that sends signed-out visitors to the website:
+// it runs before anything is drawn, so the sign-in screen never flashes up first. The hub itself
+// decides once it knows whether this tab is signed in (see start() and liveStart() in index.html).
+const headAt = html.indexOf('</head>');
+if (headAt < 0) throw new Error('No </head> in index.html');
+html = html.slice(0, headAt) +
+  `<script>window.SHEEPDOG_LIVE=${JSON.stringify(live)};(function(h,q){if(!(h==='#join'||h==='#signin'||/access_token|error_description|type=recovery/.test(h)||/[?&]checkout=/.test(q)))document.documentElement.classList.add('lvhold')})(location.hash,location.search);</script>\n` +
+  html.slice(headAt);
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/vendor', { recursive: true });
