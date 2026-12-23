@@ -555,6 +555,18 @@ dialog::backdrop{background:rgb(8 9 24 / .6);-webkit-backdrop-filter:blur(4px);b
 #toast{border-radius:999px;padding:11px 20px;box-shadow:var(--sh3)}
 footer{background:#0b0c16}
 .plvl{margin:0 0 8px;color:var(--gold);font-weight:700;font-size:15px;letter-spacing:.04em;display:flex;gap:10px;align-items:center}
+.pbiz{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg,#f6f7fb)}
+.pbiz h4{margin:0 0 6px;font-size:15px;color:var(--muted,#555)}#pbizsum>b{display:block;font-size:18px}#pbizsum>span{color:var(--muted,#555);font-size:15px}
+.pbfacts{margin:8px 0;padding-left:18px;font-size:14px}.pbmiss{margin:6px 0;font-size:14px;color:var(--indigo)}
+#pbized>summary{list-style:none;display:inline-flex;margin-top:4px}#pbized>summary::-webkit-details-marker{display:none}#pbized[open]>summary{margin-bottom:10px}
+#pbizf .ochoices{display:grid;gap:6px}#pbizf .ochoice{padding:8px 10px}#pbizf .ofield{display:grid;gap:4px;margin:8px 0}
+.ochecks{display:flex;flex-wrap:wrap;gap:6px 14px;border:0;padding:0;margin:8px 0}.ochecks legend{margin-bottom:6px;font-weight:600}.ochecks label{display:flex;gap:6px;align-items:center;font-size:15px}
+.oquiet{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important}
+.pgoals{border:0;padding:0;margin:0}.pgoals legend{font-weight:600;margin-bottom:6px}#pgoals{display:grid;gap:6px}
+#pform .pgo{display:flex;flex-direction:row;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;margin:0;font-weight:400}#pform .pgo input{margin:0;flex:none;width:18px;height:18px}.pgo:has(input:checked){border-color:var(--indigo);box-shadow:0 0 0 1px var(--indigo)}
+.pgo span{display:grid}.pgo b{font-size:15px}.pgo i{font-style:normal;font-size:13px;color:#8a6d1f;font-weight:600}
+.pbudin{display:flex;align-items:center;gap:6px}.pbudin input{flex:1}.pbudq{display:flex;flex-wrap:wrap;gap:6px}.pbudq .chip{padding:6px 12px;font-size:14px;border:1px solid var(--line);border-radius:99px;background:#fff;color:inherit;cursor:pointer}.pbudq .chip[aria-pressed=true]{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.brow small{display:block;font-size:12px;color:var(--muted,#666)}
 /* ---- Course pages ---- */
 .lvl{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--gold);color:#16130a;margin-bottom:6px}
 .lp-title .lvl{margin-bottom:0}
@@ -1098,12 +1110,15 @@ footer .lnk{color:#d6d9f0}
   <div class="wrap pg">
     <form class="form" id="pform" aria-label="Plan settings">
       <h3>Plan settings</h3>
-      <label for="biz">Type of business<select id="biz"></select></label>
-      <label for="goal">Main goal<select id="goal"></select></label>
+      <div class="pbiz"><h4>Your business</h4><div id="pbizsum"></div>
+        <details id="pbized"><summary class="btn ghost small">Edit business details</summary><div id="pbizf"></div><p class="aerr" id="pbizerr" role="alert"></p><button class="btn small" type="button" id="pbizsave">Save and rebuild plan</button></details></div>
+      <fieldset class="pgoals"><legend>Main goal</legend><div id="pgoals"></div></fieldset>
+      <label for="goal2">Second focus (optional)<select id="goal2"></select><small class="muted">Adds a few tasks from a second goal to each phase.</small></label>
       <label for="hours">Time each week
-        <select id="hours"><option value="2">About 2 hours</option><option value="5">About 5 hours</option><option value="10">10 hours or more</option></select></label>
-      <label for="budget">Monthly marketing budget
-        <select id="budget"><option value="0">No budget</option><option value="250">About £250</option><option value="750">About £750</option><option value="2000">£2,000 or more</option></select></label>
+        <select id="hours"><option value="1">About 1 hour</option><option value="2">About 2 hours</option><option value="3">About 3 hours</option><option value="5">About 5 hours</option><option value="8">About 8 hours</option><option value="10">About 10 hours</option><option value="15">About 15 hours</option><option value="20">20 hours or more</option></select></label>
+      <label for="budget">Monthly marketing budget, in pounds
+        <span class="pbudin"><b aria-hidden="true">£</b><input id="budget" type="number" inputmode="numeric" min="0" max="100000" step="10"></span></label>
+      <div class="chips pbudq" id="budq" role="group" aria-label="Quick budget amounts"></div>
       <label for="len">Plan length
         <select id="len"><option value="4">4 weeks</option><option value="8">8 weeks</option><option value="12">12 weeks</option></select></label>
       <label for="start">Start date<input id="start" type="date"></label>
@@ -1323,6 +1338,38 @@ const BIZ=[
  {id:'b2b',n:'B2B or professional services',tips:['Focus on LinkedIn and your website. Buyers research long before they call.','Case studies with real numbers do much of the selling for you.','Follow up every lead personally. B2B deals are won in the conversation.']},
  {id:'hosp',n:'Hospitality (cafés, restaurants, stays)',tips:['Keep menus, booking links and hours identical on Google, social media and your site.','Food, rooms and atmosphere sell themselves in short videos.','Encourage reviews on Google and travel sites, and reply to every one.']}
 ];
+// ---- The member's business, from sign-up: it shapes the herding plan. ----
+const CHN=[['gbp','Google Business Profile'],['web','Website'],['fb','Facebook'],['ig','Instagram'],['tt','TikTok'],['li','LinkedIn'],['email','Email list'],['print','Leaflets or print']];
+const REACH=[['local','Mostly nearby','Customers come from your town or area'],['uk','Across the UK','You serve or ship to customers around the country'],['world','Online, anywhere','Most customers find and buy from you online']];
+const REPEAT=[['once','Usually once','A one-off job or purchase'],['few','A few times a year','They come back now and then'],['often','Every month or more','Regulars and subscriptions']];
+const QUIET=[['','No real quiet time'],['winter','Winter'],['spring','Spring'],['summer','Summer'],['autumn','Autumn']];
+const GSUG={local:['local','reviews','leads'],shop:['repeat','quiet','local'],online:['online','email','repeat'],b2b:['clients','leads','email'],hosp:['reviews','quiet','repeat']};
+const BIZX={local:[{t:'List the towns and postcodes you cover on your Google profile and website',h:1,r:'gbp'},{t:'Share a before-and-after job story from a named area',h:1,r:'captions'},{t:'Ask your best customers to mention the job and their area in reviews',h:0.5,r:'reviews'}],
+ shop:[{t:'Make your shopfront, opening hours and parking clear on Google and your website',h:1,r:'gbp'},{t:'Post new stock or a staff pick every week',h:1,r:'rhythm'},{t:'Run an in-store evening or event for regulars',h:3,r:'local-event'}],
+ online:[{t:'Check every product page has clear photos, prices and delivery details',h:2,r:'web-copy'},{t:'Film three short videos of products in use',h:2,r:'short-video'},{t:'Set up a basket-reminder email',h:2,r:'welcome-seq'}],
+ b2b:[{t:'Tidy your LinkedIn company page and your own profile',h:1},{t:'Write a case study with real numbers from one client',h:3,r:'web-copy'},{t:'Follow up every open proposal personally',h:1}],
+ hosp:[{t:'Make menus, hours and booking links match on Google, social media and your website',h:1,r:'gbp'},{t:'Post a short video of your food, rooms or atmosphere',h:1.5,r:'short-video'},{t:'Reply to every review on Google and travel sites',h:1,r:'reviews'}]};
+const bpGet=()=>{const b=S.bp&&typeof S.bp==='object'?S.bp:{};return {area:String(b.area||'').slice(0,60),reach:REACH.some(x=>x[0]===b.reach)?b.reach:'',avg:+b.avg>0?Math.min(1e6,Math.round(+b.avg)):0,repeat:REPEAT.some(x=>x[0]===b.repeat)?b.repeat:'',ch:Array.isArray(b.ch)?b.ch.filter(c=>CHN.some(x=>x[0]===c)):[],quiet:QUIET.some(x=>x[0]===b.quiet)?b.quiet:''}};
+const gbp0=n=>'£'+Math.round(n).toLocaleString('en-GB');
+const BUDQ=[0,100,250,500,1000,2500];
+// The questions about the business, used at sign-up (prefix o) and in the herding plan (prefix pb).
+function bizFields(p,a,bp){const rd=(name,list,cur)=>list.map(([v,b,sp])=>`<label class="ochoice"><input type="radio" name="${p}${name}" value="${v}" ${String(cur)===v?'checked':''}><b>${b}</b>${sp?`<span>${sp}</span>`:''}</label>`).join('');
+ return `<label class="ofield" for="${p}biz">Business name<input id="${p}biz" maxlength="120" autocomplete="organization" required value="${esc(a.biz||'')}"></label>
+ <fieldset class="ochoices"><legend>What kind of business is it?</legend>${rd('type',BIZ.map(b=>{const [m,x]=b.n.split(' (');return [b.id,m,x?x.replace(')',''):'']}),a.bizType||'')}</fieldset>
+ <fieldset class="ochoices"><legend>Where do your customers come from?</legend>${rd('reach',REACH,bp.reach)}</fieldset>
+ <label class="ofield" for="${p}area">Town or area you're based in (optional)<input id="${p}area" maxlength="60" autocomplete="address-level2" placeholder="For example, Leeds" value="${esc(bp.area)}"></label>
+ <label class="ofield" for="${p}avg">Typical spend per customer, in pounds (optional)<input id="${p}avg" type="number" inputmode="numeric" min="0" max="1000000" step="1" placeholder="For example, 45" value="${bp.avg||''}"><small>Used to show how many sales your budget needs to pay for itself.</small></label>
+ <fieldset class="ochoices"><legend>How often does a customer usually buy from you?</legend>${rd('repeat',REPEAT,bp.repeat)}</fieldset>
+ <fieldset class="ochecks"><legend>Which do you already have or use? Tick all that apply.</legend>${CHN.map(([v,n])=>`<label><input type="checkbox" name="${p}ch" value="${v}" ${bp.ch.includes(v)?'checked':''}>${n}</label>`).join('')}</fieldset>
+ <fieldset class="ochoices oquiet"><legend>When is your quietest time of year?</legend>${rd('quiet',QUIET,bp.quiet)}</fieldset>
+ <label class="ofield" for="${p}site">Website (optional)<input id="${p}site" type="url" inputmode="url" maxlength="300" placeholder="https://" value="${esc(a.site||'')}"><small>A Guide can look at it when you ask for help.</small></label>`}
+function readBiz(root,p){const q=n=>root.querySelector(`input[name="${p}${n}"]:checked`)?.value;
+ const bn=root.querySelector('#'+p+'biz').value.trim(),t=q('type'),reach=q('reach'),repeat=q('repeat');
+ if(!bn)return {err:'Please enter your business name.',f:p+'biz'};if(!t)return {err:'Choose the kind of business that fits best.'};
+ if(!reach)return {err:'Tell us where your customers come from.'};if(!repeat)return {err:'Tell us how often a customer usually buys from you.'};
+ const av=root.querySelector('#'+p+'avg').value.trim();if(av&&!(+av>=0&&+av<=1e6))return {err:'Typical spend should be a number of pounds, or left blank.',f:p+'avg'};
+ let w=root.querySelector('#'+p+'site').value.trim();if(w&&!/^https?:\/\//i.test(w))w='https://'+w;if(w&&!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(w))return {err:'That website address doesn\'t look right. Check it or leave it blank.',f:p+'site'};
+ return {biz:bn,type:t,site:w,bp:{area:plain(root.querySelector('#'+p+'area').value,60),reach,repeat,avg:av?Math.round(+av):0,ch:[...root.querySelectorAll(`input[name="${p}ch"]:checked`)].map(x=>x.value),quiet:q('quiet')||''}}}
 const GOALS=[
  {id:'local',n:'Get found locally',bud:[['Google search ads',50],['Meta local ads',30],['Print, events and sponsorship',20]],
   rt:['Reply to every new review','Post one Google Business Profile update','Post twice on Facebook'],
@@ -1356,6 +1403,54 @@ const GOALS=[
    {t:'Post teasers and behind-the-scenes content',h:2,r:'social-30'},{t:'Make a short teaser video',h:2,c:'reels-canva'},{t:'Line up creators to post on launch day',h:3,r:'micro-inf'},{t:'Pitch 10 journalists, podcasts or newsletters',h:3,r:'pr'},{t:'Write the launch email sequence',h:2,r:'welcome-seq'}]},
   {n:'Launch and follow through',k:['Launch-day target hit','Retargeting running','Post-launch review done'],t:[
    {t:'Go live on every channel on the same day',h:3,r:'launch'},{t:'Run launch ads to your waitlist and similar audiences',h:2,r:'meta-ads',paid:1},{t:'Retarget people who viewed but didn\'t buy',h:1.5,r:'retarget',paid:1},{t:'Share early reviews and customer stories',h:1,r:'reviews'},{t:'Run a post-launch review',h:2,r:'qbr'}]}]},
+ {id:'reviews',n:'Build reviews and reputation',bud:[['Google search ads',40],['Review cards, QR codes and print',30],['Review and feedback tools',30]],
+  rt:['Reply to every new review within two days','Ask every happy customer for a review','Share one review or customer story'],
+  ph:[{n:'Make it easy to review',k:['Review link and QR code set up','A review request in every follow-up','Google Business Profile complete'],t:[
+   {t:'Set up your review link and a QR code',h:1,r:'reviews'},{t:'Complete every field of your Google Business Profile',h:2,r:'gbp'},{t:'Add a review request to your receipts, emails and invoices',h:1},{t:'Write a short, friendly review request message',h:0.5,r:'captions'}]},
+  {n:'Build the habit',k:['10 new reviews','Every review answered','Average rating tracked'],t:[
+   {t:'Ask your 20 happiest past customers for a review',h:1.5,r:'reviews'},{t:'Reply to every older review you missed',h:1},{t:'Turn three great reviews into posts',h:1,r:'captions'},{t:'Add your best reviews to your homepage',h:1,r:'homepage'}]},
+  {n:'Turn trust into sales',k:['Reviews shown where people decide','Rating up on your start','Referrals coming in'],t:[
+   {t:'Launch a referral reward for happy customers',h:2,r:'referral'},{t:'Use your best review in a search ad',h:1,r:'google-ads',paid:1},{t:'Agree how you will answer negative reviews, calmly and in public',h:1},{t:'Get featured in a local paper or trade publication',h:2,r:'pr'},{t:'Compare your rating and review count with your start',h:0.5}]}]},
+ {id:'repeat',n:'Win more repeat customers',bud:[['Retargeting past customers',35],['Email and text message tools',35],['Loyalty rewards',30]],
+  rt:['Thank every new customer within a day','Send or schedule one message to past customers','Note who hasn\'t been back for a while'],
+  ph:[{n:'Know your regulars',k:['Customer list in one place','Repeat rate measured','Best customers named'],t:[
+   {t:'Put your customer list in one place, with permission to contact them',h:2},{t:'Work out how many customers came back in the last six months',h:1},{t:'Write your welcome email sequence',h:3,r:'welcome-seq'},{t:'Write your four content pillars',h:1,r:'pillars'}]},
+  {n:'Give reasons to return',k:['Loyalty or referral reward live','A monthly email sent','Repeat rate up'],t:[
+   {t:'Launch a simple loyalty or referral reward',h:2,r:'referral'},{t:'Send a monthly email with something useful or new',h:2,r:'welcome-seq'},{t:'Invite regulars to an event or early preview',h:2,r:'local-event'},{t:'Show past customers a come-back offer with retargeting',h:1.5,r:'retarget',paid:1}]},
+  {n:'Win back the quiet ones',k:['Win-back message sent','Lapsed customers returning','Repeat rate up on your start'],t:[
+   {t:'Send a win-back message to customers who haven\'t been back',h:1.5},{t:'Automate thank-you, reminder and win-back messages',h:3,r:'automation'},{t:'Ask regulars what would bring them back more often',h:1.5,r:'research'},{t:'Compare your repeat rate with your start',h:0.5}]}]},
+ {id:'quiet',n:'Fill quiet periods',bud:[['Meta local ads',45],['Google search ads',35],['Print and partnerships',20]],
+  rt:['Check bookings for the next four weeks','Post one reason to visit or book now','Follow up every enquiry the same day'],
+  ph:[{n:'Find the gaps',k:['Quiet days and months listed','Offer chosen','Customers to target named'],t:[
+   {t:'List your quietest days, weeks and months from last year',h:1},{t:'Choose an offer for quiet times that doesn\'t cheapen you',h:1.5},{t:'Plan your content pillars around the quiet-time offer',h:1,r:'pillars'},{t:'Put the offer on your homepage and Google profile',h:1,r:'homepage'}]},
+  {n:'Fill them',k:['Offer promoted six weeks ahead','Bookings in quiet slots up','One partnership live'],t:[
+   {t:'Follow the 30-day starter plan, focused on your offer',h:2,r:'social-30'},{t:'Email past customers about the quiet-time offer',h:1.5,r:'welcome-seq'},{t:'Run local ads for the quiet-time offer',h:2,r:'meta-ads',paid:1},{t:'Team up with a nearby business for a joint offer',h:1.5},{t:'Plan an event for a quiet week',h:3,r:'local-event'}]},
+  {n:'Smooth out the year',k:['Quiet-period bookings compared with last year','Next quiet period planned','Offer customers coming back'],t:[
+   {t:'Invite offer customers back at full price',h:1,r:'referral'},{t:'Map your marketing for the whole year',h:3,r:'year-plan'},{t:'Compare quiet-period bookings with last year',h:1},{t:'Plan your next quiet period now',h:1}]}]},
+ {id:'email',n:'Grow an email list that sells',bud:[['Meta lead ads',50],['Content and design',30],['Email tool',20]],
+  rt:['Share your sign-up offer once on social media','Check new sign-ups','Reply to every email reply'],
+  ph:[{n:'Build the sign-up',k:['Sign-up offer live','Sign-up form on every page','Welcome emails written'],t:[
+   {t:'Create a sign-up offer people actually want',h:4,r:'lead-magnet'},{t:'Add a sign-up form to your homepage and footer',h:1,r:'homepage'},{t:'Write your welcome email sequence',h:3,r:'welcome-seq'}]},
+  {n:'Grow the list',k:['Sign-ups every week','Cost per sign-up known','Two emails sent'],t:[
+   {t:'Promote your sign-up offer in your bio, posts and email signature',h:1,r:'captions'},{t:'Write a blog post that leads to your sign-up offer',h:3,c:'blog'},{t:'Run a Meta lead ads campaign',h:2,r:'meta-ads',paid:1},{t:'Collect emails in person, with permission',h:0.5}]},
+  {n:'Turn readers into buyers',k:['Open and click rates tracked','Sales from email counted','List cleaned'],t:[
+   {t:'Send an offer email to your list',h:1.5},{t:'Test two subject lines',h:1,r:'ab-test'},{t:'Send emails based on what people click',h:3,r:'automation'},{t:'Remove people who haven\'t opened an email in six months',h:0.5}]}]},
+ {id:'online',n:'Sell more online',bud:[['Shopping and search ads',40],['Meta ads',35],['Retargeting',25]],
+  rt:['Check orders, baskets and returns','Post one product in use','Answer every product question within a day'],
+  ph:[{n:'Fix the shop',k:['Product pages complete','Checkout tested on a phone','Sales tracked'],t:[
+   {t:'Rewrite your 10 best-selling product pages',h:3,r:'web-copy'},{t:'Test your checkout on a phone and fix what slows it down',h:1.5},{t:'Add reviews to your product pages',h:1,r:'reviews'},{t:'Set up Google Analytics 4 sales tracking',h:2,c:'ga4'}]},
+  {n:'Bring in shoppers',k:['Visits up on your start','Best channel for sales known','Short videos posted weekly'],t:[
+   {t:'Film short videos of products in use',h:2,r:'short-video'},{t:'Partner with two micro-influencers',h:3,r:'micro-inf'},{t:'Run search ads for your best sellers',h:2,r:'google-ads',paid:1},{t:'Write a buying guide blog post',h:3,c:'blog'}]},
+  {n:'Convert and bring back',k:['Conversion rate up','Basket reminders live','Repeat orders up'],t:[
+   {t:'Retarget people who viewed products',h:1.5,r:'retarget',paid:1},{t:'Set up basket-reminder and thank-you emails',h:2,r:'welcome-seq'},{t:'A/B test your best product page',h:2,r:'ab-test'},{t:'Install the Meta Pixel to track sales',h:2,c:'pixel'}]}]},
+ {id:'clients',n:'Win bigger clients',bud:[['LinkedIn and search ads',50],['Events and networking',30],['Content and design',20]],
+  rt:['Have two conversations with potential clients','Post one useful insight on LinkedIn','Follow up every open proposal'],
+  ph:[{n:'Sharpen your offer',k:['Ideal client written down','Case study published','Website speaks to that client'],t:[
+   {t:'Describe your ideal client and their biggest problem',h:1.5,r:'research'},{t:'Write a case study with real numbers',h:3,r:'web-copy'},{t:'Rewrite your homepage for your ideal client',h:2,r:'homepage'},{t:'Run a positioning workshop',h:3,r:'positioning'}]},
+  {n:'Get in front of them',k:['A list of 30 target businesses','Posting on LinkedIn weekly','Two event or speaking slots'],t:[
+   {t:'List 30 businesses you would love to work with',h:2},{t:'Write a guide your ideal clients would swap an email for',h:4,r:'lead-magnet'},{t:'Speak at or attend two industry events',h:3,r:'local-event'},{t:'Pitch an article to a trade publication',h:2,r:'pr'},{t:'Run search ads on high-intent service terms',h:2,r:'google-ads',paid:1}]},
+  {n:'Close and grow',k:['Proposals sent','Win rate tracked','Introductions asked for'],t:[
+   {t:'Follow up every lead with a personal note',h:1},{t:'Ask happy clients for introductions',h:1,r:'referral'},{t:'Keep in touch with leads through a monthly email',h:2,r:'welcome-seq'},{t:'Look for patterns in the work you won and lost',h:1,r:'qbr'}]}]},
  {id:'full',n:'Build a full marketing strategy',bud:[['Proven channels',70],['Promising channels',20],['Experiments',10]],
   rt:['Check your five key numbers','Hold a 30-minute marketing catch-up','Write down what you learned this week'],
   ph:[{n:'Understand',k:['Customer research done','Positioning agreed','Starting numbers recorded'],t:[
@@ -1366,7 +1461,7 @@ const GOALS=[
    {t:'Launch your first quarterly campaign',h:3,r:'launch'},{t:'Install the Meta Pixel and connect ad tracking',h:2,c:'pixel'},{t:'Set up a Canva Brand Kit for the team',h:2,c:'brand-kit'},{t:'Start PR and thought leadership',h:2,r:'pr'},{t:'Run your first quarterly review',h:3,r:'qbr'}]}]}
 ];
 let K='sheepdog-hub-v1';
-const DEF=()=>({tier:1,billing:'monthly',saved:[],done:{},cat:'',goal:'local',hours:'5',biz:'local',budget:'250',len:'8',start:'',pdone:{},les:{},secs:{social:true},tr:{}});
+const DEF=()=>({tier:1,billing:'monthly',saved:[],done:{},cat:'',goal:'local',goal2:'',bp:{},hours:'5',biz:'local',budget:'250',len:'8',start:'',pdone:{},les:{},secs:{social:true},tr:{}});
 let S=DEF();
 const $=id=>document.getElementById(id);
 // ---- Accessibility: the member's own settings. Kept on this device so they work before sign-in,
@@ -1515,12 +1610,24 @@ const PTRAIN={local:{2:['c6-local-marketing','c3-seo','c7-pr-and-reputation'],3:
  social:{2:['s5-plan-your-content','c2-social-media','s6-photo-and-video'],3:['p3-meta-ads','p6-make-sense-of-data','g3-build-a-brand']},
  leads:{2:['c5-website-that-converts','c4-email-marketing','s1-writing-that-sells'],3:['p1-paid-ads-basics','p4-retargeting-and-more','p7-testing']},
  launch:{2:['f4-positioning-and-message','s2-write-for-every-format','c1-how-channels-work'],3:['g2-know-your-market','p3-meta-ads','p8-reporting']},
- full:{2:['f2-know-your-customer','f6-your-first-marketing-plan','c1-how-channels-work'],3:['g1-think-strategically','g5-goals-budgets-forecasts','g8-lead-the-plan']}};
+ full:{2:['f2-know-your-customer','f6-your-first-marketing-plan','c1-how-channels-work'],3:['g1-think-strategically','g5-goals-budgets-forecasts','g8-lead-the-plan']},
+ reviews:{2:['c7-pr-and-reputation','c6-local-marketing','s1-writing-that-sells'],3:['p6-make-sense-of-data','g3-build-a-brand','g4-growth-and-pricing']},
+ repeat:{2:['f2-know-your-customer','c4-email-marketing','s5-plan-your-content'],3:['g4-growth-and-pricing','p4-retargeting-and-more','p8-reporting']},
+ quiet:{2:['f5-offers-and-pricing','c2-social-media','c4-email-marketing'],3:['p3-meta-ads','g6-plan-the-year','p6-make-sense-of-data']},
+ email:{2:['c4-email-marketing','s1-writing-that-sells','s2-write-for-every-format'],3:['p5-tracking-and-consent','p7-testing','p8-reporting']},
+ online:{2:['c5-website-that-converts','s6-photo-and-video','c3-seo'],3:['p2-google-search-ads','p4-retargeting-and-more','p7-testing']},
+ clients:{2:['f4-positioning-and-message','s1-writing-that-sells','c7-pr-and-reputation'],3:['g2-know-your-market','g4-growth-and-pricing','g8-lead-the-plan']}};
 const PGUIDE={local:['Ask a Guide to review your Google Business Profile','Ask a Guide to write a page for your main service and area','Ask a Guide to plan your local event or referral offer'],
  social:['Ask a Guide to write your profile bio and content pillars','Ask a Guide to write a month of captions','Ask a Guide to review your Insights and say what to post more of'],
  leads:['Ask a Guide to rewrite your homepage','Ask a Guide to write your welcome emails','Ask a Guide to review your landing page'],
  launch:['Ask a Guide to sharpen your positioning statement','Ask a Guide to write your launch emails','Ask a Guide to write up your post-launch review'],
- full:['Ask a Guide to turn your research into a positioning statement','Ask a Guide to draft your 12-month plan','Ask a Guide to build your quarterly review report']};
+ full:['Ask a Guide to turn your research into a positioning statement','Ask a Guide to draft your 12-month plan','Ask a Guide to build your quarterly review report'],
+ reviews:['Ask a Guide to write your review request message and QR card','Ask a Guide to reply to your trickiest reviews','Ask a Guide to turn your best reviews into a homepage section'],
+ repeat:['Ask a Guide to write your welcome and thank-you emails','Ask a Guide to design a simple loyalty reward','Ask a Guide to write your win-back message'],
+ quiet:['Ask a Guide to shape your quiet-time offer','Ask a Guide to write the offer email and posts','Ask a Guide to map out your marketing year'],
+ email:['Ask a Guide to write your sign-up offer','Ask a Guide to write two newsletter emails','Ask a Guide to review your email results'],
+ online:['Ask a Guide to rewrite a product page','Ask a Guide to write your basket-reminder emails','Ask a Guide to review your checkout'],
+ clients:['Ask a Guide to write your case study','Ask a Guide to write a series of LinkedIn posts','Ask a Guide to review a proposal']};
 const PGUIDE3=['Ask a Guide to write your ad copy and landing page headline','Ask a Guide to build this month\'s report from your scorecard','Ask a Guide to write the brief for your next campaign'];
 const ptier=t=>Math.min(3,Math.max(1,+(t??S.tier)||1));
 const planLen=t=>{const L=PLANT[ptier(t)].lens;return L.includes(+S.len)?+S.len:L[L.length-1]};
@@ -1529,11 +1636,28 @@ function buildPlan(tierArg){
  const tier=ptier(tierArg),PT=PLANT[tier];
  const g=GOALS.find(x=>x.id===S.goal)||GOALS[0],cap=+S.hours,len=planLen(tier),bud=+S.budget,sp=SPLIT[len]||SPLIT[8];
  const nr=Math.min(cap<=2?1:cap<=5?2:3,PT.rt),start=dparse(S.start)||lastMonday();
+ const bp=bpGet(),bz=BIZ.some(b=>b.id===S.biz)?S.biz:'local',g2=tier>=2?GOALS.find(x=>x.id===S.goal2&&x.id!==g.id):null;
  const used0=new Set(g.ph.flatMap(ph=>ph.t.map(t=>t.r||t.c)));
+ const seen=new Set(used0);let paidLeft=bud>=150?99:1;
+ const fit=t=>{if(t.paid){if(!bud||paidLeft<1)return false;paidLeft--}return taskOk(t,tier)};
+ // Tasks from what we know about the business: missing basics first, then its type, how often customers return and its quiet season.
+ const bx=[[],[],[]],add=(p,t)=>{if(t.r&&seen.has(t.r)&&t.key.startsWith('ch:'))return;bx[p].push(t)};
+ if(bp.reach==='local'&&!bp.ch.includes('gbp'))add(0,{t:'Claim and complete your Google Business Profile',h:2,r:'gbp',key:'ch:gbp'});
+ if(!bp.ch.includes('web'))add(0,{t:'Set up a simple website, or a one-page site, with your services, prices and contact details',h:3,r:'homepage',key:'ch:web'});
+ if(!bp.ch.includes('email')&&bp.repeat&&bp.repeat!=='once')add(0,{t:'Start collecting customers\' email addresses, with permission, when they buy or book',h:1,r:'welcome-seq',key:'ch:email'});
+ BIZX[bz].forEach((t,i)=>add(i,{...t,key:`bx:${bz}-${i}`}));
+ if(bp.repeat==='often')add(2,{t:'Start a loyalty reward for your regulars',h:2,r:'referral',key:'rp:loyal'});
+ if(bp.repeat==='once')add(2,{t:'Ask every happy customer for a referral and a review',h:1,r:'reviews',key:'rp:ref'});
+ if(bp.quiet)add(1,{t:`Plan an offer for your quiet ${bp.quiet} months, and start promoting it six weeks before`,h:2,key:'qt:'+bp.quiet});
+ if(S.level==='new'&&tier>=2&&cById['f1-how-marketing-works'])add(0,{t:'Training: How marketing works',h:1.5,c:'f1-how-marketing-works',tr:1,key:'lv:f1'});
+ if(tier>=2&&bud>=1000)add(1,{t:`Split part of your ${gbp0(bud)} into two small ad tests for two weeks, then back the winner`,h:1.5,r:'ab-test',key:'bd:test'});
+ if(tier>=3&&bud>=2500)add(2,{t:'Check every channel\'s cost per customer and move budget to the cheapest',h:1,r:'budget',key:'bd:rev'});
  const filler=PUPX.filter(t=>!used0.has(t.r||t.c)&&taskOk(t,tier));
  const weeks=[];let w=0;
  g.ph.forEach((ph,p)=>{
-  let q=ph.t.map((t,i)=>({...t,key:`${g.id}:${p}-${i}`})).filter(t=>(bud||!t.paid)&&taskOk(t,tier));
+  let q=ph.t.map((t,i)=>({...t,key:`${g.id}:${p}-${i}`})).filter(fit);
+  const mine=bx[p].filter(t=>taskOk(t,tier));q=[...mine.slice(0,1),...q,...mine.slice(1)];
+  if(g2)g2.ph[p].t.map((t,i)=>({...t,key:`${g2.id}:${p}-${i}`,g2:1})).filter(t=>!seen.has(t.r||t.c||t.key)&&fit(t)).slice(0,tier>=3?2:1).forEach(t=>{seen.add(t.r||t.c);q.push(t)});
   if(tier===1){while(q.length<sp[p]*PT.max&&filler.length){const t=filler.shift();q.push({...t,key:`px:${t.r||t.c}`})}}
   else{
    const tr=[...PTRAIN[g.id][2],...(tier>=3?PTRAIN[g.id][3]:[])].filter((c,i)=>i%3===p&&cById[c]&&cById[c].tier<=tier)
@@ -1556,8 +1680,16 @@ function buildPlan(tierArg){
   }});
  const today=new Date();today.setHours(0,0,0,0);
  const cur=Math.floor((today-start)/864e5/7);
- return {g,weeks,sp,start,cur,bud,tier,PT,biz:BIZ.find(b=>b.id===S.biz)||BIZ[0]};
+ return {g,g2,bp,weeks,sp,start,cur,bud,tier,PT,biz:BIZ.find(b=>b.id===S.biz)||BIZ[0]};
 }
+// Split the monthly budget: fewer channels when money is tight (each needs about £100 a month to learn anything),
+// and on Top Dog, 10% held back for experiments once there is £1,000 or more.
+function budSplit(g,bud,tier){if(!bud)return [];const L=[...g.bud].sort((a,b)=>b[1]-a[1]);let keep=L.length;
+ while(keep>1){const tot=L.slice(0,keep).reduce((a,x)=>a+x[1],0);if(bud*L[keep-1][1]/tot>=100)break;keep--}
+ const use=L.slice(0,keep),tot=use.reduce((a,x)=>a+x[1],0),pot=tier>=3&&bud>=1000?bud*0.9:bud;
+ const out=use.map(([n,pc])=>[n,pot*pc/tot]);if(pot<bud)out.push(['Experiments: test something new',bud-pot]);return out}
+const esc0=v=>String(v);
+const tlab=t=>{if(t.rt)return 'Weekly routine';const k=t.tr?'Training':t.gr?'Guide request':t.g2?'Second focus':/^(bx|ch|rp|qt|bd):/.test(t.key)?'For your business':'';return t.extra?(k?k+', if time allows':'If time allows'):k||'Main task'};
 const isDone=k=>!!S.pdone[k];
 function planStats(P){const all=P.weeks.flatMap(w=>w.tasks);const d=all.filter(t=>isDone(t.key)).length;return {all,d,p:all.length?Math.round(d/all.length*100):0}}
 function taskRes(t){
@@ -1568,25 +1700,37 @@ function taskRes(t){
 }
 let expandAll=false;
 function planner(){
- $('goal').innerHTML=GOALS.map(g=>`<option value="${g.id}">${g.n}</option>`).join('');
- $('biz').innerHTML=BIZ.map(b=>`<option value="${b.id}">${b.n}</option>`).join('');
+ const acc=ME?.admin?{biz:'The Sheepdog Marketing Hub',bizType:'b2b'}:accts()[ME?.id]||{},bp0=bpGet(),bzn=(BIZ.find(b=>b.id===S.biz)||BIZ[0]).n.split(' (')[0];
+ const sug=GSUG[S.biz]||[];
+ if(!$('pbized').open)$('pbizf').innerHTML=bizFields('pb',acc,bp0);
+ $('pbized').hidden=!!ME?.admin;
+ $('pbizsum').innerHTML=`<b>${esc(acc.biz||'Your business')}</b><span>${esc(bzn)}${bp0.area?' · '+esc(bp0.area):''}</span>`+
+  `<ul class="pbfacts">${[bp0.reach&&REACH.find(x=>x[0]===bp0.reach)[1],bp0.repeat&&'Customers buy '+REPEAT.find(x=>x[0]===bp0.repeat)[1].toLowerCase(),bp0.avg&&'About '+gbp0(bp0.avg)+' a sale',bp0.quiet&&'Quiet in '+bp0.quiet,bp0.ch.length?'Uses '+bp0.ch.map(c=>CHN.find(x=>x[0]===c)[1]).join(', '):'No channels ticked yet'].filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`+
+  (!bp0.reach||!bp0.repeat?'<p class="pbmiss">Add a few details about your business to tailor this plan.</p>':'');
+ $('pgoals').innerHTML=[...GOALS].sort((a,b)=>(sug.includes(b.id)?1:0)-(sug.includes(a.id)?1:0)).map(g=>`<label class="pgo"><input type="radio" name="pgoal" value="${g.id}" ${S.goal===g.id?'checked':''}><span><b>${g.n}</b>${sug.includes(g.id)?'<i>Suggested for you</i>':''}</span></label>`).join('');
+ const t2=ptier()>=2;$('goal2').innerHTML=`<option value="">${t2?'None':'Comes with Herder'}</option>`+GOALS.filter(g=>g.id!==S.goal).map(g=>`<option value="${g.id}">${g.n}</option>`).join('');$('goal2').disabled=!t2;$('goal2').value=t2&&S.goal2!==S.goal?S.goal2||'':'';
+ $('budq').innerHTML=BUDQ.map(v=>`<button type="button" class="chip" data-budq="${v}" aria-pressed="${+S.budget===v}">${v?gbp0(v):'£0'}</button>`).join('');
  if(!dparse(S.start))S.start=dstr(lastMonday());
  const tier=ptier(),PT=PLANT[tier];
  [...$('len').options].forEach(o=>{const ok=PT.lens.includes(+o.value),need=+o.value>8?3:2;o.disabled=!ok;o.textContent=`${o.value} weeks${ok?'':` (${TIERS[need].n})`}`});
- for(const k of ['goal','biz','hours','budget','start'])$(k).value=S[k];
+ for(const k of ['hours','budget','start'])$(k).value=S[k];
  $('len').value=String(planLen());
  const P=buildPlan(),st=planStats(P),len=P.weeks.length,bud=P.bud;
  $('plvl').innerHTML=`<span class="tier t${tier}">${TIERS[tier].n}</span> ${PT.n}`;
- $('psum').textContent=`${len===8?'An':'A'} ${len}-week plan to ${P.g.n.toLowerCase()} for a ${P.biz.n.split(' (')[0].toLowerCase()} business, with about ${S.hours} hours a week${bud?` and about £${bud.toLocaleString()} a month for marketing`:' and no marketing budget'}. Starts ${fmt(P.start)}.`;
+ $('psum').textContent=`${len===8?'An':'A'} ${len}-week plan to ${P.g.n.toLowerCase()}${P.g2?` (and ${P.g2.n.toLowerCase()})`:''} for ${acc.biz?esc0(acc.biz)+', a':'a'} ${P.biz.n.split(' (')[0].toLowerCase()} business${P.bp.area?' in '+P.bp.area:''}, with about ${S.hours} hours a week${bud?` and ${gbp0(bud)} a month for marketing`:' and no marketing budget'}. Starts ${fmt(P.start)}.`;
  $('ppct').textContent=st.p+'%';
  const cw=Math.min(Math.max(P.cur,0),len-1);
  $('pdone').textContent=`${st.d} of ${st.all.length} tasks done · ${P.cur<0?'starts soon':P.cur>=len?'plan finished':'week '+(P.cur+1)+' of '+len}`;
  let s0=0;
  $('tl').innerHTML=P.g.ph.map((ph,i)=>{const n=P.sp[i],a=s0+1;s0+=n;return `<div class="p${i}" style="flex:${n}" title="${esc(ph.n)}">${esc(ph.n)}</div>`}).join('');
  $('tlk').innerHTML=P.cur>=0&&P.cur<len?`<i style="left:${((P.cur+.5)/len*100).toFixed(1)}%">You are here</i>`:'';
- $('pbud').innerHTML=`<h3>${bud?`Suggested split of £${bud.toLocaleString()} a month`:'No marketing budget? No problem.'}</h3>`+(bud?P.g.bud.map(([n,pc])=>`<div class="brow"><span>${n}</span><b>£${Math.round(bud*pc/100).toLocaleString()}</b><span class="bb"><i style="width:${pc}%"></i></span></div>`).join('')+'<p class="muted" style="margin:6px 0 0;font-size:13px">A starting point. Move money to whatever gets the lowest cost per customer.</p>':'<p class="muted" style="margin:0;font-size:15px">Paid tasks are left out of your plan. Everything here works with time instead of money. Add a budget later and the plan adds ad tasks.</p>');
+ const split=budSplit(P.g,bud,tier),adsy=n=>/ads|boost|retarget/i.test(n),bp1=P.bp,daily=split.filter(([n])=>adsy(n)).reduce((a,x)=>a+x[1],0);
+ $('pbud').innerHTML=`<h3>${bud?`Your ${gbp0(bud)} a month`:'No marketing budget? No problem.'}</h3>`+(bud?split.map(([n,v])=>`<div class="brow"><span>${esc(n)}${adsy(n)?`<small>about ${gbp0(v/30.4)} a day</small>`:''}</span><b>${gbp0(v)}</b><span class="bb"><i style="width:${Math.round(v/bud*100)}%"></i></span></div>`).join('')
+  +`<p class="muted" style="margin:6px 0 0;font-size:13px">${split.length-(tier>=3&&bud>=1000?1:0)<P.g.bud.length?`At this budget, the plan focuses on ${split.length-(tier>=3&&bud>=1000?1:0)===1?'one channel':'fewer channels'}: each needs about £100 a month to show what works. `:''}${bud<150?'Only one paid task is in the plan, so the money isn\'t spread thin. ':''}${bp1.avg?`At about ${gbp0(bp1.avg)} a sale, this pays for itself once it brings in about ${Math.ceil(bud/bp1.avg)} extra sale${Math.ceil(bud/bp1.avg)>1?'s':''} a month (before your costs). `:''}A starting point: move money to whatever wins customers most cheaply.</p>`
+  :'<p class="muted" style="margin:0;font-size:15px">Paid tasks are left out of your plan. Everything here works with time instead of money. Add a budget later and the plan adds ad tasks.</p>');
  const up=tier<3?planStats(buildPlan(tier+1)).all.length-st.all.length:0,ex=n=>({2:'8-week plans, training courses and a Guide request in every phase',3:'12-week plans, Advanced and Expert training, a weekly scorecard and monthly reviews'})[n];
- $('pnote').innerHTML=`<h3>Your ${TIERS[tier].n} ${PT.n.toLowerCase()}</h3><p class="muted" style="margin:0 0 12px;font-size:15px">${PT.more}${tier<3?` ${TIERS[tier+1].n} adds ${ex(tier+1)}${up>0?`, with ${up} more task${up>1?'s':''} in a plan like this one`:''}.`:''}</p>${tier<3?`<button class="btn small" type="button" data-up="${tier+1}">See ${TIERS[tier+1].n}</button>`:''}`;
+ const xtra=st.all.filter(t=>t.extra).length,mains=st.all.filter(t=>!t.rt&&!t.extra).length;
+ $('pnote').innerHTML=`<h3>Your ${TIERS[tier].n} ${PT.n.toLowerCase()}</h3><p class="muted" style="margin:0 0 12px;font-size:15px">${PT.more}${xtra>mains?` <b>Your plan has more tasks than ${S.hours} hours a week allows, so ${xtra} are marked "if time allows". Add hours, or treat those as optional.</b>`:''}${tier<3?` ${TIERS[tier+1].n} adds ${ex(tier+1)}${up>0?`, with ${up} more task${up>1?'s':''} in a plan like this one`:''}.`:''}</p>${tier<3?`<button class="btn small" type="button" data-up="${tier+1}">See ${TIERS[tier+1].n}</button>`:''}`;
  $('pexp').textContent=expandAll?'Show current weeks only':'Open all weeks';
  let out='';
  P.weeks.forEach((w,i)=>{
@@ -1594,7 +1738,7 @@ function planner(){
    out+=`<div class="phase"><small>Phase ${w.p+1} · weeks ${ws[0].n}–${ws[ws.length-1].n} · ${fmt(ws[0].d0)} to ${fmt(ws[ws.length-1].d1)}</small><h3>${esc(ph.n)}</h3><small>What to measure by the end of this phase</small><ul>${ph.k.map(k=>`<li>${esc(k)}</li>`).join('')}</ul><p class="tip"><b>Tip for your business:</b> ${esc(P.biz.tips[w.p])}</p></div>`}
   const d=w.tasks.filter(t=>isDone(t.key)).length,hrs=w.tasks.reduce((a,t)=>a+t.h,0),now=i===P.cur,op=expandAll||i===cw||i===cw+1;
   out+=`<details class="wkd ${now?'now':''}" ${op?'open':''}><summary><h3>Week ${w.n}</h3><span class="muted" style="font-size:14px">${fmt(w.d0)} – ${fmt(w.d1)}</span>${now?'<span class="nowtag">This week</span>':''}<span class="wm">${d}/${w.tasks.length} · ~${hrs}h<span class="prog"><i style="width:${Math.round(d/w.tasks.length*100)}%"></i></span></span></summary>
-  <ul>${w.tasks.map(t=>{const id='pt-'+t.key.replace(/[^a-z0-9]/gi,'-');return `<li class="task ${isDone(t.key)?'done':''}"><input type="checkbox" id="${id}" data-pt="${t.key}" ${isDone(t.key)?'checked':''}><label for="${id}"><span>${esc(t.t)}</span><small>${t.rt?'Weekly routine':t.extra?(t.tr?'Training, if time allows':t.gr?'Guide request, if time allows':'If time allows'):t.tr?'Training':t.gr?'Guide request':'Main task'} · about ${t.h<1?'30 min':t.h+' hr'+(t.h>1?'s':'')}</small></label>${taskRes(t)}</li>`}).join('')}</ul></details>`;
+  <ul>${w.tasks.map(t=>{const id='pt-'+t.key.replace(/[^a-z0-9]/gi,'-');return `<li class="task ${isDone(t.key)?'done':''}"><input type="checkbox" id="${id}" data-pt="${t.key}" ${isDone(t.key)?'checked':''}><label for="${id}"><span>${esc(t.t)}</span><small>${tlab(t)} · about ${t.h<1?'30 min':t.h+' hr'+(t.h>1?'s':'')}</small></label>${taskRes(t)}</li>`}).join('')}</ul></details>`;
  });
  $('weeks').innerHTML=out;
 }
@@ -1908,7 +2052,7 @@ const LV=window.SHEEPDOG_LIVE&&window.supabase?.createClient?window.SHEEPDOG_LIV
 const sb=LV?window.supabase.createClient(LV.url,LV.key,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}}):null;
 let LP=null,LSUB=null,lvTimer=0,lvBusy=false;
 const LA={ready:false,res:[],course:[],sort:{res:0,course:0}};
-const LIVE_PLAN=['goal','goalSet','hours','biz','budget','len','start','pdone','secs','cat','billing','planSet','gdraft','a11y'];
+const LIVE_PLAN=['goal','goal2','bp','goalSet','hours','biz','budget','len','start','pdone','secs','cat','billing','planSet','gdraft','a11y'];
 const lvErr=(e,fb)=>{const m=String(e?.message||e||'');console.warn(m);return fb};
 function liveState(){const plan={};LIVE_PLAN.forEach(k=>{if(S[k]!==undefined)plan[k]=S[k]});
  return {saved:S.saved,done:S.done,lessons:S.les,training:TR(),plan,onboarding_step:S.onb||0,level:S.level||null}}
@@ -2185,7 +2329,7 @@ async function doSignUp(){
  enter(em,false);
 }
 // ---- onboarding: steps 2-6 (step 1 is creating the account) ----
-const GD={local:'Show up on Google and Maps when people nearby search for what you do.',social:'Post with a plan and turn followers into customers.',leads:'Get more enquiries, bookings and sign-ups coming in.',launch:'Get a new product, service or business noticed.',full:'Put a joined-up plan behind all your marketing.'};
+const GD={local:'Show up on Google and Maps when people nearby search for what you do.',social:'Post with a plan and turn followers into customers.',leads:'Get more enquiries, bookings and sign-ups coming in.',launch:'Get a new product, service or business noticed.',full:'Put a joined-up plan behind all your marketing.',reviews:'Get more good reviews and show them where people decide.',repeat:'Bring customers back more often, and win back the quiet ones.',quiet:'Fill the slow days, weeks and months of your year.',email:'Build a list of people who want to hear from you, and sell to it.',online:'Get more visitors to your online shop, and more of them buying.',clients:'Land larger, longer-term clients for a B2B or professional business.'};
 const HRS=[['2','About 2 hours','A spare hour here and there'],['5','About 5 hours','An hour most weekdays'],['10','10 hours or more','Marketing is a big part of the week']];
 const BUDS=[['0','No budget','Free tactics that cost only time'],['250','About £250 a month','A few tools and small, tested campaigns'],['750','About £750 a month','Regular campaigns, tools and design'],['2000','£2,000 or more','Campaigns across several channels']];
 const LVLS=[['new','Brand new to it','I\'m not sure where to start'],['some','Know the basics','I post and have a website, but want more from them'],['pro','Fairly confident','I run campaigns and want advanced tactics']];
@@ -2200,16 +2344,15 @@ function onbShow(){
  if(st===2)h=`<h2>Welcome to the pack${first?', '+esc(first):''}. What do you want to round up first?</h2><p class="olead">Pick the goal that matters most right now. We'll build your Herding plan around it, and you can change it any time.</p>
   <fieldset class="ochoices"><legend class="sr">Main goal</legend>${radios('ogoal',GOALS.map(g=>[g.id,g.n,GD[g.id]]),S.goalSet?S.goal:'')}</fieldset>`;
  if(st===3)h=`<h2>Tell us about your flock</h2><p class="olead">This tailors your tips, resources and plan to the way your customers buy.</p>
-  <label class="ofield" for="obiz">Business name<input id="obiz" maxlength="120" autocomplete="organization" required value="${esc(a.biz||'')}"></label>
-  <fieldset class="ochoices"><legend>What kind of business is it?</legend>${radios('otype',BIZ.map(b=>{const [m,x]=b.n.split(' (');return [b.id,m,x?x.replace(')',''):'']}),a.bizType||'')}</fieldset>
-  <label class="ofield" for="osite">Website (optional)<input id="osite" type="url" inputmode="url" maxlength="300" placeholder="https://" value="${esc(a.site||'')}"><small>A Guide can look at it when you ask for help.</small></label>`;
+  ${bizFields('o',a,bpGet())}`;
  if(st===4)h=`<h2>How much time and budget can you give it?</h2><p class="olead">Be honest. A plan you can keep up beats an ambitious one you can't.</p>
   <fieldset class="ochoices"><legend>Time for marketing each week</legend>${radios('ohours',HRS,S.planSet?S.hours:'')}</fieldset>
-  <fieldset class="ochoices"><legend>Monthly marketing budget</legend>${radios('obudget',BUDS,S.planSet?S.budget:'')}</fieldset>
+  <label class="ofield" for="obud">Monthly marketing budget, in pounds<span class="pbudin"><b aria-hidden="true">£</b><input id="obud" type="number" inputmode="numeric" min="0" max="100000" step="10" value="${S.planSet?esc(S.budget):''}" placeholder="For example, 250"></span><small>Any amount, including £0. Your plan and its budget split are built around it.</small></label>
+  <div class="chips pbudq" role="group" aria-label="Quick budget amounts">${BUDQ.map(v=>`<button type="button" class="chip" data-obudq="${v}">${v?gbp0(v):'£0'}</button>`).join('')}</div>
   <fieldset class="ochoices"><legend>How confident are you with marketing?</legend>${radios('olevel',LVLS,S.level||'')}</fieldset>`;
  if(st===5){
   const g=GOALS.find(x=>x.id===S.goal)||GOALS[0],bud=+S.budget,yrly=S.billing==='yearly',sel=S.tier||2;
-  const why={local:'SEO content clusters and review campaigns to climb local search',social:'Reels, boosting and Insights training to grow your following',leads:'Email sequences and lead magnet projects that turn visitors into enquiries',launch:'Meta and Google ad playbooks to get your launch seen',full:'Advanced tactics across social, search, email and ads'}[g.id];
+  const why={local:'SEO content clusters and review campaigns to climb local search',social:'Reels, boosting and Insights training to grow your following',leads:'Email sequences and lead magnet projects that turn visitors into enquiries',launch:'Meta and Google ad playbooks to get your launch seen',full:'Advanced tactics across social, search, email and ads',reviews:'Review campaigns, referral projects and reputation training',repeat:'Email sequences, referral rewards and retargeting for past customers',quiet:'Offer planning, email and local ad playbooks for your quiet months',email:'Lead magnet and email sequence projects that grow and sell to your list',online:'Product video, retargeting and A/B testing playbooks',clients:'Lead magnets, case studies and LinkedIn tactics for winning bigger clients'}[g.id]||'Advanced tactics across social, search, email and ads';
   const pr=n=>gbp(+TIERS[n].p*(yrly?10:1)),feats=n=>(n===1?TIERS[n].f.slice(0,3):TIERS[n].f.slice(1,4));
   if(LV&&OC.ok){h=`<h2>Your tester membership</h2><p class="olead">Thanks for helping us test the hub. Your code unlocks a free ${OC.ok.months===1?'month':OC.ok.months+' months'} of ${TIERS[OC.ok.tier].n}.</p>${codeBox()}
   <p class="onote">Next, you'll confirm on Stripe's secure checkout. No card is needed, and nothing is ever charged unless you add a card yourself. See the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>.</p>`}
@@ -2236,10 +2379,9 @@ onbShow.btn=()=>{if(LV&&OC.ok)return;$('onext').textContent=+pick('otier')===2&&
 function onbNext(){
  const st=S.onb,er=$('oerr'),a=accts(),me=a[ME.id]||{};
  if(st===2){const v=pick('ogoal');if(!v)return er.textContent='Pick the goal that matters most to you.';S.goal=v;S.goalSet=1}
- if(st===3){const t=pick('otype'),bn=$('obiz').value.trim();if(!bn){$('obiz').focus();return er.textContent='Please enter your business name.'}if(!t)return er.textContent='Choose the kind of business that fits best.';
-  let w=$('osite').value.trim();if(w&&!/^https?:\/\//i.test(w))w='https://'+w;if(w&&!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(w))return er.textContent='That website address doesn\'t look right. Check it or leave it blank.';
-  me.biz=bn;me.bizType=t;me.site=w;a[ME.id]=me;saveAccts(a);S.biz=t}
- if(st===4){const h=pick('ohours'),b=pick('obudget'),l=pick('olevel');if(!h||!b||!l)return er.textContent='Answer all three questions to carry on.';S.hours=h;S.budget=b;S.level=l;S.planSet=1}
+ if(st===3){const r=readBiz($('oform'),'o');if(r.err){if(r.f)$(r.f).focus();return er.textContent=r.err}
+  me.biz=r.biz;me.bizType=r.type;me.site=r.site;a[ME.id]=me;saveAccts(a);S.biz=r.type;S.bp=r.bp;if(!S.goalSet)S.goal=GSUG[r.type][0]}
+ if(st===4){const h=pick('ohours'),bv=$('obud').value.trim(),l=pick('olevel');if(!h||bv===''||!l)return er.textContent='Answer all three questions to carry on.';const b=+bv;if(!(b>=0&&b<=100000)){$('obud').focus();return er.textContent='Enter a monthly budget between £0 and £100,000.'}S.hours=h;S.budget=String(Math.round(b));S.level=l;S.planSet=1}
  if(st===5&&LV&&OC.ok){save();liveCheckout(OC.ok.tier,'monthly',OC.ok.code);return}
  if(st===5&&LV){const t=+pick('otier');if(!t)return er.textContent='Choose a tier to carry on.';S.billing=pick('obill')||'monthly';save();liveCheckout(t,S.billing);return}
  if(st===5){const t=+pick('otier');S.tier=t;S.billing=pick('obill')||'monthly';
@@ -2638,6 +2780,15 @@ document.addEventListener('click',e=>{
  if(b.hasAttribute('data-close')){b.closest('dialog').close()}
 });
 $('pform').addEventListener('submit',e=>e.preventDefault());
+// Quick budget amounts, in the plan and at sign-up.
+document.addEventListener('click',e=>{const q=e.target.closest('[data-budq],[data-obudq]');if(!q)return;
+ if(q.dataset.obudq!==undefined){$('obud').value=q.dataset.obudq;$('obud').focus();return}
+ S.budget=q.dataset.budq;save();planner();home();$('budget').focus()});
+// Edit business details from the plan: saved to the account and the plan, then the plan is rebuilt.
+$('pbizsave').addEventListener('click',()=>{if(!ME||ME.admin)return;const r=readBiz($('pbizf'),'pb'),er=$('pbizerr');
+ if(r.err){er.textContent=r.err;if(r.f)$(r.f).focus();return}er.textContent='';
+ const a=accts(),me=a[ME.id]||{};Object.assign(me,{biz:r.biz,bizType:r.type,site:r.site});a[ME.id]=me;saveAccts(a);
+ S.biz=r.type;S.bp=r.bp;save();$('pbized').open=false;planner();home();head();toast('Business details saved. Your plan has been rebuilt.')});
 $('gform').addEventListener('submit',e=>{e.preventDefault();sendGuide()});
 $('fin').addEventListener('submit',e=>{e.preventDefault();doSignIn()});
 $('fup').addEventListener('submit',e=>{e.preventDefault();doSignUp()});
@@ -2685,7 +2836,10 @@ document.addEventListener('change',e=>{
  if(c.matches('#dlg input[type=checkbox]')){const id=$('dlg').dataset.id,i=+c.dataset.i,d=S.done[id]||(S.done[id]=[]);
   c.checked?d.includes(i)||d.push(i):d.splice(d.indexOf(i),1);c.closest('li').classList.toggle('done',c.checked);save();lib();kennel();
   if(d.length===byId[id].st.length)toast('Good dog! Resource complete.');return}
- if(['goal','hours','biz','budget','len','start'].includes(c.id)){if(c.id!=='start'||dparse(c.value)){S[c.id]=c.value;save();planner();home()}return}
+ if(c.name==='pgoal'){S.goal=c.value;S.goalSet=1;if(S.goal2===c.value)S.goal2='';save();planner();home();return}
+ if(c.id==='goal2'){S.goal2=c.value;save();planner();home();return}
+ if(c.id==='budget'){const v=Math.max(0,Math.min(100000,Math.round(+c.value||0)));S.budget=String(v);c.value=v;save();planner();home();return}
+ if(['hours','len','start'].includes(c.id)){if(c.id!=='start'||dparse(c.value)){S[c.id]=c.value;save();planner();home()}return}
  if(c.dataset.pt){c.checked?S.pdone[c.dataset.pt]=1:delete S.pdone[c.dataset.pt];save();const o=[...document.querySelectorAll('#weeks details')].map(d=>d.open);planner();document.querySelectorAll('#weeks details').forEach((d,i)=>d.open=o[i]);$(c.id)?.focus();home();return}
  if(['ftier','fform','facc'].includes(c.id))lib();
 });
