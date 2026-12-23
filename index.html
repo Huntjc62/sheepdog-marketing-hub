@@ -554,6 +554,7 @@ dialog::backdrop{background:rgb(8 9 24 / .6);-webkit-backdrop-filter:blur(4px);b
 .lockbox,.lbox,.qz,.gquota{border-radius:16px}
 #toast{border-radius:999px;padding:11px 20px;box-shadow:var(--sh3)}
 footer{background:#0b0c16}
+.plvl{margin:0 0 8px;color:var(--gold);font-weight:700;font-size:15px;letter-spacing:.04em;display:flex;gap:10px;align-items:center}
 /* ---- Course pages ---- */
 .lvl{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--gold);color:#16130a;margin-bottom:6px}
 .lp-title .lvl{margin-bottom:0}
@@ -1088,6 +1089,7 @@ footer .lnk{color:#d6d9f0}
 <div class="view" data-view="plan" hidden>
 <section class="band planhead">
   <div class="wrap">
+    <p id="plvl" class="plvl"></p>
     <h2>Your herding plan</h2>
     <p id="psum" style="margin:10px 0 0;max-width:46em;color:#d6dbf5"></p>
   </div>
@@ -1159,9 +1161,9 @@ footer .lnk{color:#d6d9f0}
 {
 const TIERS=[
  {n:'No plan',p:'0',tag:'Choose a tier to unlock resources',for:'',f:[]},
- {n:'Pup',p:'39.99',tag:'Basic marketing for small businesses',for:'Sole traders and small teams getting social media and their website working.',f:['Starter training: Meta Business Suite setup and scheduling, Canva, photos and website basics','Social media starter plans and caption formulas','Website, homepage and Google profile checklists','Basic on-page SEO and review collection','Weekly posting rhythm and content pillars']},
- {n:'Herder',p:'69.99',tag:'Advanced tactics and projects',for:'Businesses ready to run campaigns, ads and email that bring in leads.',f:['Everything in Pup','Beginner, Marketing foundations: 7 courses with worked examples, tasks and quizzes','Improver, Core skills: 7 courses on writing, brand voice, design, content, photo and video','Intermediate, Channels: 8 courses on social media, SEO, email, local marketing and PR','Herder training: inbox automation, insights, boosting, Ads Manager, Reels, blogs and Search Console','Ask a Guide: 2 done-for-you requests a month','Email sequences and lead magnet projects','Meta, Google and retargeting ad playbooks','SEO content clusters, video systems, referrals and partnerships']},
- {n:'Top Dog',p:'99.99',tag:'Full-suite marketing support',for:'Growing companies that want the whole strategy, from brand to budget to measurement.',f:['Everything in Herder','Advanced, Paid and data: 9 courses on ads, tracking, analytics, testing and reports','Expert, Strategy: 9 courses on research, brand, pricing, budgets, UK rules and leading a plan','Top Dog training: Meta Pixel tracking, Google Analytics 4, Canva Brand Kit and team workflows','Ask a Guide: 6 done-for-you requests a month','12-month strategy and budget allocation model','Brand positioning and customer research programmes','Launch campaigns, PR, automation and attribution']}
+ {n:'Pup',p:'39.99',tag:'Basic marketing for small businesses',for:'Sole traders and small teams getting social media and their website working.',f:['Starter training: Meta Business Suite setup and scheduling, Canva, photos and website basics','Social media starter plans and caption formulas','Website, homepage and Google profile checklists','Basic on-page SEO and review collection','Weekly posting rhythm and content pillars','A 4-week starter herding plan']},
+ {n:'Herder',p:'69.99',tag:'Advanced tactics and projects',for:'Businesses ready to run campaigns, ads and email that bring in leads.',f:['Everything in Pup','Beginner, Marketing foundations: 7 courses with worked examples, tasks and quizzes','Improver, Core skills: 7 courses on writing, brand voice, design, content, photo and video','Intermediate, Channels: 8 courses on social media, SEO, email, local marketing and PR','Herder training: inbox automation, insights, boosting, Ads Manager, Reels, blogs and Search Console','Ask a Guide: 2 done-for-you requests a month','A growth herding plan of up to 8 weeks, with training and Guide requests built in','Email sequences and lead magnet projects','Meta, Google and retargeting ad playbooks','SEO content clusters, video systems, referrals and partnerships']},
+ {n:'Top Dog',p:'99.99',tag:'Full-suite marketing support',for:'Growing companies that want the whole strategy, from brand to budget to measurement.',f:['Everything in Herder','Advanced, Paid and data: 9 courses on ads, tracking, analytics, testing and reports','Expert, Strategy: 9 courses on research, brand, pricing, budgets, UK rules and leading a plan','Top Dog training: Meta Pixel tracking, Google Analytics 4, Canva Brand Kit and team workflows','Ask a Guide: 6 done-for-you requests a month','The full herding plan: up to 12 weeks, with a weekly scorecard and monthly reviews','12-month strategy and budget allocation model','Brand positioning and customer research programmes','Launch campaigns, PR, automation and attribution']}
 ];
 const CATS=['Social media','Website & SEO','Email','Paid ads','Local','Content','Brand & strategy','Analytics','Partnerships & PR','Growth'];
 const I=[
@@ -1502,30 +1504,66 @@ const dparse=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Da
 const fmt=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short'});
 const lastMonday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)-7);return d};
 const SPLIT={4:[1,2,1],8:[2,3,3],12:[4,4,4]};
-function buildPlan(){
- const g=GOALS.find(x=>x.id===S.goal)||GOALS[0],cap=+S.hours,len=+S.len||8,bud=+S.budget,sp=SPLIT[len]||SPLIT[8];
- const nr=cap<=2?1:cap<=5?2:3,start=dparse(S.start)||lastMonday();
+// The herding plan grows with the tier: a short starter plan on Pup, a growth plan with training
+// and Guide requests on Herder, and the full plan with every task, Advanced and Expert training,
+// a weekly scorecard and regular reviews on Top Dog. Task keys don't depend on the tier, so ticks survive a tier change.
+const PLANT={1:{n:'Starter plan',lens:[4],rt:1,max:2,more:'A short, focused plan with the essentials Pup unlocks: up to two tasks a week for 4 weeks.'},
+ 2:{n:'Growth plan',lens:[4,8],rt:2,max:99,more:'Herder plans run for up to 8 weeks, with Beginner to Intermediate training courses and a Guide request in every phase.'},
+ 3:{n:'Full plan',lens:[4,8,12],rt:3,max:99,more:'The complete plan: up to 12 weeks, every task, Advanced and Expert training, a weekly scorecard, Guide requests every fortnight and monthly reviews.'}};
+const PUPX=[{t:'Complete every field of your Google Business Profile',h:2,r:'gbp'},{t:'Write your four content pillars',h:1,r:'pillars'},{t:'Fix your homepage headline, call button and opening hours',h:2,r:'homepage'},{t:'Set up a review link and ask your 10 happiest customers',h:1,r:'reviews'},{t:'Schedule a week of posts in Meta Business Suite',h:1.5,c:'mbs-schedule'},{t:'Rewrite your captions with hooks and calls to action',h:0.5,r:'captions'},{t:'Follow the 30-day starter plan',h:2,r:'social-30'},{t:'Get the basics of on-page SEO right',h:1.5,r:'seo-basic'}];
+const PTRAIN={local:{2:['c6-local-marketing','c3-seo','c7-pr-and-reputation'],3:['p2-google-search-ads','p5-tracking-and-consent','g6-plan-the-year']},
+ social:{2:['s5-plan-your-content','c2-social-media','s6-photo-and-video'],3:['p3-meta-ads','p6-make-sense-of-data','g3-build-a-brand']},
+ leads:{2:['c5-website-that-converts','c4-email-marketing','s1-writing-that-sells'],3:['p1-paid-ads-basics','p4-retargeting-and-more','p7-testing']},
+ launch:{2:['f4-positioning-and-message','s2-write-for-every-format','c1-how-channels-work'],3:['g2-know-your-market','p3-meta-ads','p8-reporting']},
+ full:{2:['f2-know-your-customer','f6-your-first-marketing-plan','c1-how-channels-work'],3:['g1-think-strategically','g5-goals-budgets-forecasts','g8-lead-the-plan']}};
+const PGUIDE={local:['Ask a Guide to review your Google Business Profile','Ask a Guide to write a page for your main service and area','Ask a Guide to plan your local event or referral offer'],
+ social:['Ask a Guide to write your profile bio and content pillars','Ask a Guide to write a month of captions','Ask a Guide to review your Insights and say what to post more of'],
+ leads:['Ask a Guide to rewrite your homepage','Ask a Guide to write your welcome emails','Ask a Guide to review your landing page'],
+ launch:['Ask a Guide to sharpen your positioning statement','Ask a Guide to write your launch emails','Ask a Guide to write up your post-launch review'],
+ full:['Ask a Guide to turn your research into a positioning statement','Ask a Guide to draft your 12-month plan','Ask a Guide to build your quarterly review report']};
+const PGUIDE3=['Ask a Guide to write your ad copy and landing page headline','Ask a Guide to build this month\'s report from your scorecard','Ask a Guide to write the brief for your next campaign'];
+const ptier=t=>Math.min(3,Math.max(1,+(t??S.tier)||1));
+const planLen=t=>{const L=PLANT[ptier(t)].lens;return L.includes(+S.len)?+S.len:L[L.length-1]};
+const taskOk=(t,tier)=>(!t.r||(byId[t.r]&&byId[t.r].tier<=tier))&&(!t.c||(cById[t.c]&&cById[t.c].tier<=tier));
+function buildPlan(tierArg){
+ const tier=ptier(tierArg),PT=PLANT[tier];
+ const g=GOALS.find(x=>x.id===S.goal)||GOALS[0],cap=+S.hours,len=planLen(tier),bud=+S.budget,sp=SPLIT[len]||SPLIT[8];
+ const nr=Math.min(cap<=2?1:cap<=5?2:3,PT.rt),start=dparse(S.start)||lastMonday();
+ const used0=new Set(g.ph.flatMap(ph=>ph.t.map(t=>t.r||t.c)));
+ const filler=PUPX.filter(t=>!used0.has(t.r||t.c)&&taskOk(t,tier));
  const weeks=[];let w=0;
  g.ph.forEach((ph,p)=>{
-  const q=ph.t.map((t,i)=>({...t,key:`${g.id}:${p}-${i}`})).filter(t=>bud||!t.paid);
+  let q=ph.t.map((t,i)=>({...t,key:`${g.id}:${p}-${i}`})).filter(t=>(bud||!t.paid)&&taskOk(t,tier));
+  if(tier===1){while(q.length<sp[p]*PT.max&&filler.length){const t=filler.shift();q.push({...t,key:`px:${t.r||t.c}`})}}
+  else{
+   const tr=[...PTRAIN[g.id][2],...(tier>=3?PTRAIN[g.id][3]:[])].filter((c,i)=>i%3===p&&cById[c]&&cById[c].tier<=tier)
+    .map(c=>({t:'Training: '+cById[c].t.replace(/^\d+\.\s*/,''),h:1.5,c,tr:1,key:`${g.id}:tr-${c}`}));
+   const gr=[{t:PGUIDE[g.id][p],h:0.5,gr:1,key:`${g.id}:g${p}`}];
+   if(tier>=3)gr.push({t:PGUIDE3[p],h:0.5,gr:1,key:`${g.id}:g3-${p}`});
+   q=[tr[0],...q.slice(0,1),gr[0],...q.slice(1),...tr.slice(1),...gr.slice(1)].filter(Boolean);
+  }
   for(let k=0;k<sp[p];k++,w++){
    const d0=new Date(start);d0.setDate(d0.getDate()+w*7);const d1=new Date(d0);d1.setDate(d1.getDate()+6);
    const tasks=g.rt.slice(0,nr).map((t,i)=>({t,h:0.5,key:`${g.id}:r${i}-${w}`,rt:1}));
-   let used=nr*0.5,main=0;
-   while(q.length&&(used+q[0].h<=cap||!main)){const t=q.shift();used+=t.h;main++;tasks.push(t)}
-   if(k===sp[p]-1)q.splice(0).forEach(t=>tasks.push({...t,extra:1}));
+   if(tier>=3)tasks.push({t:'Fill in your weekly scorecard: enquiries, customers, cost per customer and your goal number',h:0.5,key:`${g.id}:sc-${w}`,rt:1});
+   let used=tasks.length*0.5,main=0;
+   while(q.length&&main<PT.max&&(used+q[0].h<=cap||!main)){const t=q.shift();used+=t.h;main++;tasks.push(t)}
+   if(tier>=3&&(w+1)%4===0&&w+1<len)tasks.push({t:'Monthly review: compare your scorecard with last month and move time and budget to what works',h:1,r:'budget',key:`${g.id}:m-${w}`});
+   if(tier>=3&&w+1===len)tasks.push({t:'End-of-plan review: what worked, what didn\'t, and your goals for the next plan',h:2,r:'qbr',key:`${g.id}:end`});
+   if(k===sp[p]-1&&tier>1)q.splice(0).forEach(t=>tasks.push({...t,extra:1}));
    if(!main&&!tasks.some(t=>t.extra))tasks.push({t:'Catch up on anything unfinished, then repeat your best task from this phase',h:1,key:`${g.id}:c-${w}`});
    weeks.push({n:w+1,p,d0,d1,tasks});
   }});
  const today=new Date();today.setHours(0,0,0,0);
  const cur=Math.floor((today-start)/864e5/7);
- return {g,weeks,sp,start,cur,bud,biz:BIZ.find(b=>b.id===S.biz)||BIZ[0]};
+ return {g,weeks,sp,start,cur,bud,tier,PT,biz:BIZ.find(b=>b.id===S.biz)||BIZ[0]};
 }
 const isDone=k=>!!S.pdone[k];
 function planStats(P){const all=P.weeks.flatMap(w=>w.tasks);const d=all.filter(t=>isDone(t.key)).length;return {all,d,p:all.length?Math.round(d/all.length*100):0}}
 function taskRes(t){
  if(t.r){const x=byId[t.r];if(!x)return '';return open(x)?`<button class="go" type="button" data-id="${x.id}">Open: ${esc(x.t)}</button>`:`<button class="go lk" type="button" data-id="${x.id}">Unlocks with ${TIERS[x.tier].n}</button>`}
  if(t.c){const x=cById[t.c];if(!x)return '';return x.tier<=S.tier?`<button class="go" type="button" data-course="${x.id}">Course: ${esc(x.t)}</button>`:`<button class="go lk" type="button" data-up="${x.tier}">Course with ${TIERS[x.tier].n}</button>`}
+ if(t.gr)return `<button class="go" type="button" data-go="guide">Ask a Guide</button>`;
  return '';
 }
 let expandAll=false;
@@ -1533,8 +1571,12 @@ function planner(){
  $('goal').innerHTML=GOALS.map(g=>`<option value="${g.id}">${g.n}</option>`).join('');
  $('biz').innerHTML=BIZ.map(b=>`<option value="${b.id}">${b.n}</option>`).join('');
  if(!dparse(S.start))S.start=dstr(lastMonday());
- for(const k of ['goal','biz','hours','budget','len','start'])$(k).value=S[k];
+ const tier=ptier(),PT=PLANT[tier];
+ [...$('len').options].forEach(o=>{const ok=PT.lens.includes(+o.value),need=+o.value>8?3:2;o.disabled=!ok;o.textContent=`${o.value} weeks${ok?'':` (${TIERS[need].n})`}`});
+ for(const k of ['goal','biz','hours','budget','start'])$(k).value=S[k];
+ $('len').value=String(planLen());
  const P=buildPlan(),st=planStats(P),len=P.weeks.length,bud=P.bud;
+ $('plvl').innerHTML=`<span class="tier t${tier}">${TIERS[tier].n}</span> ${PT.n}`;
  $('psum').textContent=`${len===8?'An':'A'} ${len}-week plan to ${P.g.n.toLowerCase()} for a ${P.biz.n.split(' (')[0].toLowerCase()} business, with about ${S.hours} hours a week${bud?` and about £${bud.toLocaleString()} a month for marketing`:' and no marketing budget'}. Starts ${fmt(P.start)}.`;
  $('ppct').textContent=st.p+'%';
  const cw=Math.min(Math.max(P.cur,0),len-1);
@@ -1543,8 +1585,8 @@ function planner(){
  $('tl').innerHTML=P.g.ph.map((ph,i)=>{const n=P.sp[i],a=s0+1;s0+=n;return `<div class="p${i}" style="flex:${n}" title="${esc(ph.n)}">${esc(ph.n)}</div>`}).join('');
  $('tlk').innerHTML=P.cur>=0&&P.cur<len?`<i style="left:${((P.cur+.5)/len*100).toFixed(1)}%">You are here</i>`:'';
  $('pbud').innerHTML=`<h3>${bud?`Suggested split of £${bud.toLocaleString()} a month`:'No marketing budget? No problem.'}</h3>`+(bud?P.g.bud.map(([n,pc])=>`<div class="brow"><span>${n}</span><b>£${Math.round(bud*pc/100).toLocaleString()}</b><span class="bb"><i style="width:${pc}%"></i></span></div>`).join('')+'<p class="muted" style="margin:6px 0 0;font-size:13px">A starting point. Move money to whatever gets the lowest cost per customer.</p>':'<p class="muted" style="margin:0;font-size:15px">Paid tasks are left out of your plan. Everything here works with time instead of money. Add a budget later and the plan adds ad tasks.</p>');
- const lk=st.all.filter(t=>(t.r&&byId[t.r]&&!open(byId[t.r]))||(t.c&&cById[t.c]&&cById[t.c].tier>S.tier)).length;
- $('pnote').innerHTML=`<h3>${lk?`${lk} task${lk>1?'s':''} use${lk>1?'':'s'} higher-tier guides`:'Every guide in this plan is unlocked'}</h3><p class="muted" style="margin:0 0 12px;font-size:15px">${lk?'You can still do these tasks. A higher tier adds the step-by-step guide or course for each one.':'Each task links to the resource or course that walks you through it.'}</p>${lk&&S.tier<3?`<button class="btn small" type="button" data-up="${S.tier+1}">See ${TIERS[S.tier+1].n}</button>`:''}`;
+ const up=tier<3?planStats(buildPlan(tier+1)).all.length-st.all.length:0,ex=n=>({2:'8-week plans, training courses and a Guide request in every phase',3:'12-week plans, Advanced and Expert training, a weekly scorecard and monthly reviews'})[n];
+ $('pnote').innerHTML=`<h3>Your ${TIERS[tier].n} ${PT.n.toLowerCase()}</h3><p class="muted" style="margin:0 0 12px;font-size:15px">${PT.more}${tier<3?` ${TIERS[tier+1].n} adds ${ex(tier+1)}${up>0?`, with ${up} more task${up>1?'s':''} in a plan like this one`:''}.`:''}</p>${tier<3?`<button class="btn small" type="button" data-up="${tier+1}">See ${TIERS[tier+1].n}</button>`:''}`;
  $('pexp').textContent=expandAll?'Show current weeks only':'Open all weeks';
  let out='';
  P.weeks.forEach((w,i)=>{
@@ -1552,12 +1594,12 @@ function planner(){
    out+=`<div class="phase"><small>Phase ${w.p+1} · weeks ${ws[0].n}–${ws[ws.length-1].n} · ${fmt(ws[0].d0)} to ${fmt(ws[ws.length-1].d1)}</small><h3>${esc(ph.n)}</h3><small>What to measure by the end of this phase</small><ul>${ph.k.map(k=>`<li>${esc(k)}</li>`).join('')}</ul><p class="tip"><b>Tip for your business:</b> ${esc(P.biz.tips[w.p])}</p></div>`}
   const d=w.tasks.filter(t=>isDone(t.key)).length,hrs=w.tasks.reduce((a,t)=>a+t.h,0),now=i===P.cur,op=expandAll||i===cw||i===cw+1;
   out+=`<details class="wkd ${now?'now':''}" ${op?'open':''}><summary><h3>Week ${w.n}</h3><span class="muted" style="font-size:14px">${fmt(w.d0)} – ${fmt(w.d1)}</span>${now?'<span class="nowtag">This week</span>':''}<span class="wm">${d}/${w.tasks.length} · ~${hrs}h<span class="prog"><i style="width:${Math.round(d/w.tasks.length*100)}%"></i></span></span></summary>
-  <ul>${w.tasks.map(t=>{const id='pt-'+t.key.replace(/[^a-z0-9]/gi,'-');return `<li class="task ${isDone(t.key)?'done':''}"><input type="checkbox" id="${id}" data-pt="${t.key}" ${isDone(t.key)?'checked':''}><label for="${id}"><span>${esc(t.t)}</span><small>${t.rt?'Weekly routine':t.extra?'If time allows':'Main task'} · about ${t.h<1?'30 min':t.h+' hr'+(t.h>1?'s':'')}</small></label>${taskRes(t)}</li>`}).join('')}</ul></details>`;
+  <ul>${w.tasks.map(t=>{const id='pt-'+t.key.replace(/[^a-z0-9]/gi,'-');return `<li class="task ${isDone(t.key)?'done':''}"><input type="checkbox" id="${id}" data-pt="${t.key}" ${isDone(t.key)?'checked':''}><label for="${id}"><span>${esc(t.t)}</span><small>${t.rt?'Weekly routine':t.extra?(t.tr?'Training, if time allows':t.gr?'Guide request, if time allows':'If time allows'):t.tr?'Training':t.gr?'Guide request':'Main task'} · about ${t.h<1?'30 min':t.h+' hr'+(t.h>1?'s':'')}</small></label>${taskRes(t)}</li>`}).join('')}</ul></details>`;
  });
  $('weeks').innerHTML=out;
 }
 function planText(){
- const P=buildPlan();let s=`Herding plan: ${P.g.n}\n${$('psum').textContent}\n`;
+ const P=buildPlan();let s=`Herding plan (${TIERS[P.tier].n} ${P.PT.n.toLowerCase()}): ${P.g.n}\n${$('psum').textContent}\n`;
  P.weeks.forEach((w,i)=>{if(i===0||P.weeks[i-1].p!==w.p){const ph=P.g.ph[w.p];s+=`\nPHASE ${w.p+1}: ${ph.n}\nMeasure: ${ph.k.join('; ')}\n`}
   s+=`\nWeek ${w.n} (${fmt(w.d0)} – ${fmt(w.d1)})\n`+w.tasks.map(t=>`[${isDone(t.key)?'x':' '}] ${t.t}${t.extra?' (if time allows)':''}`).join('\n')+'\n'});
  return s;
