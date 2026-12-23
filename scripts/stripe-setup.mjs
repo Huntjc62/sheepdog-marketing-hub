@@ -24,7 +24,7 @@ const api = async (method, path, params) => {
 
 const TIERS = [
   { tier: 1, name: 'Pup', id: 'pup', pence: 3999, desc: 'Basic marketing for small businesses' },
-  { tier: 2, name: 'Herder', id: 'herder', pence: 5999, desc: 'Advanced tactics, projects, training and 2 Guide requests a month' },
+  { tier: 2, name: 'Herder', id: 'herder', pence: 6999, desc: 'Advanced tactics, projects, training and 2 Guide requests a month' },
   { tier: 3, name: 'Top Dog', id: 'topdog', pence: 9999, desc: 'Full-suite marketing support and 6 Guide requests a month' },
 ];
 const PLANS = [{ interval: 'month', suffix: 'monthly', times: 1 }, { interval: 'year', suffix: 'yearly', times: 10 }];

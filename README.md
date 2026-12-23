@@ -5,7 +5,7 @@ A membership site of marketing plans, strategies, training and done-for-you help
 | Tier | Monthly | Yearly (2 months free) | Includes |
 |---|---|---|---|
 | Pup | £39.99 | £399.90 | Social media and website basics, starter training |
-| Herder | £59.99 | £599.90 | Advanced tactics and projects, more training, 2 Ask a Guide requests a month |
+| Herder | £69.99 | £699.90 | Advanced tactics and projects, more training, 2 Ask a Guide requests a month |
 | Top Dog | £99.99 | £999.90 | Full-suite strategy, all training, 6 Ask a Guide requests a month |
 
 Herder is the recommended tier and the only one with a free trial: 7 days, once per member. Pup and Top Dog are charged from day one.
