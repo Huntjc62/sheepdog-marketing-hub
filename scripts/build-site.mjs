@@ -39,6 +39,9 @@ const steps = [...before.matchAll(/st:\[((?:'(?:[^'\\]|\\.)*',?)+)\]/g)]
   .flatMap((m) => [...m[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((x) => x[1]))
   .filter((s) => s.length > 40);
 if (steps.length < 100) throw new Error(`Expected hundreds of step texts in index.html, found ${steps.length}`);
+// Lessons written as JSON ("st": [...] or "...","Quiz: ...") count too.
+const cStart = before.indexOf('const C=['), cList = before.slice(cStart, before.indexOf('\n];', cStart));
+for (const m of cList.matchAll(/"((?:[^"\\]|\\.){41,})"/g)) steps.push(m[1]);
 const leaked = steps.filter((s) => html.includes(s));
 if (leaked.length) throw new Error(`${leaked.length} step texts would still be in the live page, e.g. "${leaked[0].slice(0, 60)}…"`);
 
