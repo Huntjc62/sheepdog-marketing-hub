@@ -6,7 +6,8 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
 a{color:var(--blue)}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top :focus-visible{outline-color:var(--gold)}
 .top{background:var(--indigo);color:#fff;padding:28px 20px 32px}
 .top .in,main,footer .in{max-width:760px;margin:0 auto}
 .top a{color:#fff;text-decoration:none;font-weight:600;font-size:15px}

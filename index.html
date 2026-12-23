@@ -325,7 +325,7 @@ body.onboarding>header,body.onboarding .view,body.onboarding>footer,body.onboard
 .gcard{width:100%;max-width:420px;background:var(--card);color:var(--ink);border-radius:18px;padding:24px}
 .gtabs{display:grid;grid-template-columns:1fr 1fr;background:var(--sky);border-radius:12px;padding:4px;margin-bottom:18px}
 .gtabs button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-weight:600}
-.gtabs button[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.gtabs button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .authf{display:flex;flex-direction:column;gap:12px}
 .authf label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
 .authf input,.authf select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--ink);font-weight:400}
@@ -639,10 +639,88 @@ footer{background:#0b0c16}
 .course.hl{animation:lpHl 1.2s ease-in-out 3}
 @keyframes lpHl{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 4px var(--gold)}}
 @media(prefers-reduced-motion:reduce){.lp-card,.lp-pts li,.lp-fb,.lp-badge,.course.hl{animation:none}.course.hl{box-shadow:0 0 0 4px var(--gold)}}
+/* ---- Accessibility: base fixes for everyone, then the member's own settings (Profile > Accessibility) ---- */
+:root{--z:1;--bluetext:light-dark(#2360a8,#8dbcf5)}
+:focus-visible,.form :is(input,select):focus-visible,.gform :is(input,select,textarea):focus-visible,:is(.filters,.authf,.oform,.cform,.atool,.aform,.ireq,.lp-notes) :is(input,select,textarea):focus-visible{outline:3px solid #ffd44d!important;outline-offset:3px!important;box-shadow:0 0 0 3px #0c0d14!important}
+header nav a:focus-visible{outline-offset:-3px!important;box-shadow:inset 0 0 0 5px #0c0d14!important}
+.ochoice:has(input:focus-visible),.obill label:has(input:focus-visible){outline:3px solid #ffd44d;outline-offset:3px;box-shadow:0 0 0 3px #0c0d14}
+:is(h1,h2,h3,main)[tabindex="-1"]:focus{outline:none!important;box-shadow:none!important}
+.skip{position:absolute;left:12px;top:-80px;z-index:100;background:#fff;color:#0c0d14;padding:12px 18px;border-radius:10px;font-weight:700}
+.skip:focus{top:12px}
+body:is(.locked,.onboarding) :is(.skip,#main){display:none}
+.course .cf b,.lp-kicker,.lnk,.pbig b{color:var(--bluetext)}
+.course.locked .cf b{color:var(--soft)}
+.tlbar .p0{background:#2f6cb5}
+.gcard .legal-links .lnk,.legal-links .lnk{font-size:inherit;font-weight:500;min-height:24px}
+footer .lnk{color:#d6d9f0}
+.legal-links a{display:inline-block;min-height:24px}
+#toast .tx{margin-left:14px;background:none;border:1px solid #fff;color:#fff;border-radius:8px;min-height:32px;padding:2px 12px;pointer-events:auto}
+#toast.on{pointer-events:auto}
+@media(max-width:520px){.task .go{flex:0 1 auto;max-width:calc(100% - 34px);overflow-wrap:anywhere}}
+/* the settings themselves */
+.axg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}
+#axdlg .axg{margin-top:0}
+@media(max-width:760px){.axg{grid-template-columns:minmax(0,1fr)}}
+.axg fieldset{margin:0;border:1px solid var(--line);border-radius:18px;padding:18px 20px 20px;background:var(--card);display:grid;gap:16px;align-content:start;min-width:0}
+.axg legend{font:700 19px/1.2 Archivo,Inter,sans-serif;padding:0 6px;margin-left:-6px}
+.axg label.axs{display:grid;gap:6px;font-weight:600;font-size:15px}
+.axg select{font:inherit;font-size:16px;font-weight:400;min-height:44px;border:1px solid var(--soft);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink);width:100%}
+.axg label.axc{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;font-weight:600;font-size:15px;min-height:28px;cursor:pointer}
+.axg label.axc input{width:24px;height:24px;margin:0;accent-color:var(--indigo)}
+.axg small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:2px}
+.axend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}.axend p{margin:0;font-weight:600}
+.axread{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+/* text size: the page zooms like a browser does, and JS rescales the breakpoints to match */
+.gate,.onb{min-height:calc(100vh / var(--z))}
+#adlg[open] #aform{max-height:calc(100dvh / var(--z) - 24px)}
+:root[data-big-text] header,:root[data-big-text] .lp-side,:root[data-big-text] #pform,:root[data-big-text] .lp-nav{position:static}
+@media(max-width:900px){:root{scroll-padding-top:128px}}
+:root[data-big-text]{scroll-padding-top:12px}
+:root[data-big-text] body{overflow-wrap:anywhere}
+:root[data-big-text] :is(.btn,.chip,.pill,.tier,.lp-back,nav a){white-space:normal;max-width:100%}
+:root[data-big-text] :is(.wrap,.lp-grid,.lp-card,.gcard,.how,.gform,.lp-topin,.onav)>*{min-width:0;max-width:100%}
+@media(max-width:420px){:root[data-big-text] :is(.stats,.pst,.osum,.gtabs){grid-template-columns:minmax(0,1fr)}:root[data-big-text] .band{padding-left:12px;padding-right:12px}:root[data-big-text] header .wrap{padding-inline:12px}:root[data-big-text] .phead{flex-wrap:wrap}}
+/* letters */
+:root[data-font=atkinson]{--axf:"Atkinson Hyperlegible",Verdana,sans-serif}
+:root[data-font=verdana]{--axf:Verdana,Tahoma,sans-serif}
+:root[data-font] body,:root[data-font] body *:not(code,.ccode){font-family:var(--axf)!important;letter-spacing:normal}
+/* spacing: the values in WCAG 1.4.12 */
+:root[data-space] body *{line-height:1.6!important;letter-spacing:.12em!important;word-spacing:.16em!important}
+:root[data-space] :is(p,li){margin-bottom:.9em}
+:root[data-space] .bname small{letter-spacing:.12em!important}
+:root[data-links] a:not(.logo,.tile,.stat),:root[data-links] .lnk{text-decoration:underline!important;text-underline-offset:3px}
+/* bigger buttons and boxes */
+:root[data-targets] :is(.btn,.btn.small,.chip,select,input:not([type=checkbox],[type=radio]),.go,.gtabs button,.lp-opt,.lp-list button,.lp-back,#acctbtn,.wk button){min-height:52px!important}
+:root[data-targets] :is(header nav a,.legal-links a,.legal-links .lnk,.lnk){min-height:44px;display:inline-flex;align-items:center;padding-inline:14px}
+:root[data-targets] input:is([type=checkbox],[type=radio]):not(.ochoice input,.obill input){width:32px!important;height:32px!important}
+:root[data-targets] .axg label.axc{grid-template-columns:32px minmax(0,1fr)}
+:root[data-targets] :is(.chips,.aa,.df,.pacts,.lp-nav){gap:14px}
+/* less movement */
+:root[data-motion=less],:root[data-motion=less] *{scroll-behavior:auto!important}
+:root[data-motion=less] *,:root[data-motion=less] *::before,:root[data-motion=less] *::after{animation:none!important;transition:none!important}
+:root[data-motion=less] :is(.card,.course,.stat,.ci,.tile,.btn):hover{transform:none!important}
+/* stronger contrast */
+:root[data-contrast=more]{--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--soft:light-dark(#1a1a1a,#f2f2f2);--card:light-dark(#fff,#000);--sky:light-dark(#fff,#000);--mist:light-dark(#fff,#000);--line:light-dark(#000,#fff);--line2:light-dark(#000,#fff);--blue:light-dark(#0b3d91,#9cc6ff);--bluetext:light-dark(#0b3d91,#9cc6ff);--deep:#05061f;--indigo:#0a0b38;--gold:#ffd84d;--glow:#05061f}
+:root[data-contrast=more] :is(header,.pick,.gate,.obar,footer,.planhead,.tiers,.hero,.how,.phase,.lp-top){background:#05061f}
+:root[data-contrast=more] :is(.hero p,.planhead p,.how ol,.how p,.phase small,.phase ul,.gbrand p,.tc ul,.tc p,.tc .price small,.note,footer,.pst div,.course .ch span,.sec[open]>summary p,.sec[open]>summary .sm,.dh p,.tile.main p,.lp-prog){color:#fff!important}
+:root[data-contrast=more] .course .ch .tier{color:#000!important;background:#fff}
+:root[data-contrast=more] :is(.btn,.chip,.tc,.how,.phase,.tile.main,.orec,.prog,.lp-dots i,.pill,.tier){border:2px solid currentColor}
+:root[data-contrast=more] :is(.btn:not(.ghost)){border-color:#000}
+:root[data-contrast=more] :is(.tc,.how,.phase){border-color:#fff}
+:root[data-contrast=more] .tlbar div{background:#0a0b38;border:2px solid #fff;color:#fff}
+:root[data-contrast=more] :is(::placeholder){color:var(--soft);opacity:1}
+:root[data-contrast=more] :is(.muted,.locked,.lp-opt){opacity:1!important}
+/* Windows high contrast: keep selected and answered states visible when the system replaces colours */
+@media(forced-colors:active){
+ .chip[aria-pressed=true],.gtabs button[aria-pressed=true],.bill button[aria-checked=true],header nav a[aria-current],.lp-list button.on,.ochoice:has(input:checked),.lp-opt.right{outline:3px solid Highlight;outline-offset:-3px}
+ .prog,.lp-dots i,.meter i{border:1px solid CanvasText}.prog i,.lp-dots i:is(.d,.c),.meter i.on{background:Highlight;forced-color-adjust:none}
+ .btn,.chip,.card,.course,.tile{border:1px solid ButtonText}
+}
 </style>
 </head>
 <body class="locked">
-<div id="gate" class="gate">
+<a class="skip" id="skip" href="#main">Skip to main content</a>
+<div id="gate" class="gate" role="main">
   <div class="gbrand">
     <div class="gart" id="gart"></div>
     <h1>The Sheepdog Marketing Hub</h1>
@@ -650,9 +728,9 @@ footer{background:#0b0c16}
   </div>
   <div class="gside2">
     <div class="gcard">
-      <div class="gtabs" role="tablist">
-        <button type="button" role="tab" id="tab-in" aria-selected="true">Sign in</button>
-        <button type="button" role="tab" id="tab-up" aria-selected="false">Create account</button>
+      <div class="gtabs" role="group" aria-label="Sign in or create an account">
+        <button type="button" id="tab-in" aria-pressed="true">Sign in</button>
+        <button type="button" id="tab-up" aria-pressed="false">Create account</button>
       </div>
       <form id="fin" class="authf" novalidate>
         <label for="siu">Username or email<input id="siu" autocomplete="username" required></label>
@@ -674,17 +752,18 @@ footer{background:#0b0c16}
       </form>
       <p class="muted anote" style="margin-top:10px" id="gsite" hidden><a href="/">← Back to the Sheepdog website</a></p>
       <p class="muted anote" style="margin-top:14px" id="gnote">Demo sign-in for this MVP: accounts are stored in this browser only, and no payment is taken. You'll be asked to sign in each time you open the hub.</p>
-      <nav class="legal-links" aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="cookies.html">Cookie Notice</a></nav>
+      <nav class="legal-links" aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="cookies.html">Cookie Notice</a><button type="button" class="lnk" data-axopen>Accessibility settings</button></nav>
     </div>
   </div>
 </div>
 
 <div id="lvwait" class="lvwait" role="status" hidden><div><b>Setting up your membership…</b><span>Stripe is confirming your payment. This takes a few seconds.</span></div></div>
 <div id="onb" class="onb" hidden>
-  <div class="obar">
+  <div class="obar" role="banner">
     <div class="owrap">
       <span class="obrand"><svg aria-hidden="true" focusable="false" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#c9a845"/><g transform="translate(10 10) scale(.8)"><path d="M19 12 Q22 11 25 13 L42 29 Q50 26.5 58 29 L75 13 Q78 11 81 12 Q82 30 78 47 Q74 70 50 89 Q26 70 22 47 Q18 30 19 12 Z" fill="#0c0d14"/><path d="M24 19 L36.5 30.5 L26.5 36 Q24.5 27 24 19 Z" fill="#2a2c7a"/><path d="M76 19 L63.5 30.5 L73.5 36 Q75.5 27 76 19 Z" fill="#2a2c7a"/><path d="M46.5 29.5 Q50 28.6 53.5 29.5 L55.5 55 Q65 60 65 69.5 Q62.5 81.5 50 85 Q37.5 81.5 35 69.5 Q35 60 44.5 55 Z" fill="#ffffff"/><path d="M44 68.5 Q50 64.5 56 68.5 Q55.5 74 50 75.5 Q44.5 74 44 68.5 Z" fill="#0c0d14"/><circle cx="37" cy="48.5" r="3.6" fill="#c9a845"/><circle cx="63" cy="48.5" r="3.6" fill="#c9a845"/></g></svg><span class="bname"><b>Sheepdog</b><small>Marketing Hub</small></span></span>
       <span class="ostep" id="ostep" aria-live="polite"></span>
+      <button type="button" class="lnk" data-axopen>Accessibility settings</button>
       <button type="button" class="lnk" id="olater">Finish later</button>
     </div>
     <div class="oprog" role="progressbar" aria-label="Setup progress" aria-valuemin="1" aria-valuemax="6" id="oprogbar"><i id="oprog"></i></div>
@@ -700,8 +779,8 @@ footer{background:#0b0c16}
 
 <header>
   <div class="wrap">
-    <a class="logo" href="#home" aria-label="The Sheepdog Marketing Hub home">
-      <svg aria-hidden="true" focusable="false" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#2a2c7a"/><g transform="translate(10 10) scale(.8)"><path d="M19 12 Q22 11 25 13 L42 29 Q50 26.5 58 29 L75 13 Q78 11 81 12 Q82 30 78 47 Q74 70 50 89 Q26 70 22 47 Q18 30 19 12 Z" fill="#0c0d14"/><path d="M24 19 L36.5 30.5 L26.5 36 Q24.5 27 24 19 Z" fill="#c9a845"/><path d="M76 19 L63.5 30.5 L73.5 36 Q75.5 27 76 19 Z" fill="#c9a845"/><path d="M46.5 29.5 Q50 28.6 53.5 29.5 L55.5 55 Q65 60 65 69.5 Q62.5 81.5 50 85 Q37.5 81.5 35 69.5 Q35 60 44.5 55 Z" fill="#ffffff"/><path d="M44 68.5 Q50 64.5 56 68.5 Q55.5 74 50 75.5 Q44.5 74 44 68.5 Z" fill="#0c0d14"/><circle cx="37" cy="48.5" r="3.6" fill="#c9a845"/><circle cx="63" cy="48.5" r="3.6" fill="#c9a845"/></g></svg><span class="bname"><b>Sheepdog</b><small>Marketing Hub</small></span>
+    <a class="logo" href="#home">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#2a2c7a"/><g transform="translate(10 10) scale(.8)"><path d="M19 12 Q22 11 25 13 L42 29 Q50 26.5 58 29 L75 13 Q78 11 81 12 Q82 30 78 47 Q74 70 50 89 Q26 70 22 47 Q18 30 19 12 Z" fill="#0c0d14"/><path d="M24 19 L36.5 30.5 L26.5 36 Q24.5 27 24 19 Z" fill="#c9a845"/><path d="M76 19 L63.5 30.5 L73.5 36 Q75.5 27 76 19 Z" fill="#c9a845"/><path d="M46.5 29.5 Q50 28.6 53.5 29.5 L55.5 55 Q65 60 65 69.5 Q62.5 81.5 50 85 Q37.5 81.5 35 69.5 Q35 60 44.5 55 Z" fill="#ffffff"/><path d="M44 68.5 Q50 64.5 56 68.5 Q55.5 74 50 75.5 Q44.5 74 44 68.5 Z" fill="#0c0d14"/><circle cx="37" cy="48.5" r="3.6" fill="#c9a845"/><circle cx="63" cy="48.5" r="3.6" fill="#c9a845"/></g></svg><span class="bname"><b>Sheepdog</b><small>Marketing Hub</small></span><span class="sr"> home</span>
     </a>
     <nav aria-label="Main">
       <a href="#home">Home</a>
@@ -714,9 +793,10 @@ footer{background:#0b0c16}
       <a href="#tiers">Tiers</a>
       <a href="#kennel">My kennel</a>
     </nav>
-    <button id="acctbtn" type="button" aria-label="Your profile"><span class="av" id="av">S</span><span class="acn"><span id="acname">Member</span><small><b id="tiername">Pup</b></small></span></button>
+    <button id="acctbtn" type="button"><span class="sr">Your profile: </span><span class="av" id="av">S</span><span class="acn"><span id="acname">Member</span><small><b id="tiername">Pup</b></small></span></button>
   </div>
 </header>
+<main id="main" tabindex="-1">
 
 <div class="view" data-view="home">
 <section class="band hero" id="top">
@@ -814,7 +894,7 @@ footer{background:#0b0c16}
         <h2>The Paddock</h2>
         <p class="muted" style="margin:8px 0 0">Every plan, strategy and template in the hub. Locked items show what you'd unlock on a higher tier.</p>
       </div>
-      <span class="pill" id="count"></span>
+      <span class="pill" id="count" role="status"></span>
     </div>
     <div class="filters">
       <input id="q" type="search" placeholder="Fetch a topic, e.g. reviews, email, ads" aria-label="Search the library">
@@ -913,7 +993,7 @@ footer{background:#0b0c16}
 <section class="band admin">
   <div class="wrap">
     <p class="astate" id="astate" role="status"></p>
-    <div class="atabs" role="tablist" aria-label="Admin sections" id="atabs"></div>
+    <div class="atabs" role="group" aria-label="Admin sections" id="atabs"></div>
     <div id="apanel"></div>
   </div>
 </section>
@@ -976,6 +1056,13 @@ footer{background:#0b0c16}
       </form>
       <button class="btn ghost" type="button" id="signout" style="margin-top:18px;width:100%">Sign out</button>
     </div>
+  </div>
+</section>
+<section class="band" id="axsec" aria-labelledby="axh">
+  <div class="wrap">
+    <h2 id="axh">Accessibility</h2>
+    <p class="muted" style="margin:10px 0 0;max-width:44em">Set the hub up so it works for you. Changes happen straight away, and they're saved to your account, so they follow you to any device you sign in on.</p>
+    <div id="axprof"></div>
   </div>
 </section>
 </div>
@@ -1046,11 +1133,12 @@ footer{background:#0b0c16}
 
 </div>
 
+</main>
 <footer class="band" style="padding-block:28px">
   <div class="wrap">
     <span>The Sheepdog Marketing Hub · MVP</span>
     <span id="footnote">Demo mode: accounts, tiers and progress are kept in this browser. Guide requests go to the Sheepdog team.</span>
-    <nav class="legal-links" aria-label="Legal" style="margin-top:0"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="cookies.html">Cookie Notice</a></nav>
+    <nav class="legal-links" aria-label="Legal" style="margin-top:0"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="cookies.html">Cookie Notice</a><button type="button" class="lnk" data-axopen>Accessibility settings</button></nav>
   </div>
 </footer>
 
@@ -1062,6 +1150,7 @@ footer{background:#0b0c16}
   <p class="aerr" id="aerr" role="alert" style="padding:0 24px"></p>
   <div class="df"><button class="btn" type="submit" id="asave">Save and publish</button><button class="btn ghost small" type="button" data-close>Cancel</button></div>
 </form></dialog>
+<dialog id="axdlg" aria-labelledby="axdt"><div class="dh"><button class="x" type="button" data-close aria-label="Close">×</button><h2 id="axdt">Accessibility settings</h2><p>Changes happen straight away.</p></div><div class="db" id="axbody"></div><div class="df"><button class="btn" type="button" data-close>Done</button></div></dialog>
 <div id="toast" role="status"></div>
 
 <script>
@@ -1213,6 +1302,7 @@ const SECS=[
  {id:'skills',n:'Core skills',s:'Writing, brand voice, design, content planning, photo and video. Finish with a content portfolio of your own.'},
  {id:'channels',n:'Channels',s:'Social media, search, email, your website, local marketing and PR. Finish by running a real campaign on two channels.'},
  {id:'paid',n:'Paid and data',s:'Google and social ads, tracking, analytics, testing and reports. Finish with an ad plan and a results report.'},
+ {id:'strategy',n:'Strategy',s:'Research, brand, pricing, budgets, campaigns, UK rules and leading the plan. Finish with a 12-month marketing plan.'},
  {id:'social',n:'Social media',s:'Meta Business Suite from setup to scheduling, messages, insights and boosting.'},
  {id:'design',n:'Design and Canva',s:'Make posts and photos that look professional and on-brand.'},
  {id:'web',n:'Website and blogs',s:'Update your site, write blog posts and get found on Google.'}
@@ -1275,18 +1365,111 @@ let K='sheepdog-hub-v1';
 const DEF=()=>({tier:1,billing:'monthly',saved:[],done:{},cat:'',goal:'local',hours:'5',biz:'local',budget:'250',len:'8',start:'',pdone:{},les:{},secs:{social:true},tr:{}});
 let S=DEF();
 const $=id=>document.getElementById(id);
+// ---- Accessibility: the member's own settings. Kept on this device so they work before sign-in,
+// and in the account so they follow the member to other devices. ----
+const AX_KEY='sheepdog-a11y',AX_DEF={size:100,theme:'auto',contrast:'auto',font:'hub',space:0,links:0,big:0,motion:'auto',keys:1,read:0,rate:1,hold:0};
+const AX_OK={size:[100,115,130,150,175,200],theme:['auto','light','dark'],contrast:['auto','more'],font:['hub','atkinson','verdana'],motion:['auto','less'],rate:[.8,1,1.2]};
+const axClean=v=>{const o={...AX_DEF};if(v&&typeof v==='object')for(const k in AX_DEF){if(AX_OK[k]){if(AX_OK[k].includes(v[k]))o[k]=v[k]}else if(k in v)o[k]=v[k]?1:0}return o};
+const axDiff=v=>Object.fromEntries(Object.entries(v).filter(([k,x])=>x!==AX_DEF[k]));
+let AX=axClean((()=>{try{return JSON.parse(localStorage.getItem(AX_KEY)||'null')}catch(e){return null}})());
+const axRoot=document.documentElement,axTheme0=axRoot.dataset.theme,axZoom=!!window.CSS?.supports?.('zoom','1.5'),axSpeech='speechSynthesis' in window;
+const axZ=()=>axZoom?AX.size/100:1;
+const calm=()=>AX.motion==='less'||matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Breakpoints compare with the real window, so at 150% text they must switch 1.5 times earlier (as browser zoom does).
+const axOrig=new WeakMap();
+function axMedia(z){const walk=rs=>{for(const r of rs){if(r.media&&/width/.test(r.media.mediaText)||axOrig.has(r)){if(!axOrig.has(r))axOrig.set(r,r.media.mediaText);
+  const t=axOrig.get(r).replace(/((?:min|max)-width:\s*)([\d.]+)px/g,(_,a,n)=>a+n*z+'px');if(r.media.mediaText!==t)r.media.mediaText=t}
+  if(r.cssRules)walk(r.cssRules)}};
+ for(const s of document.styleSheets){try{walk(s.cssRules)}catch(e){}}}
+function axApply(){
+ const z=axZ(),d=axRoot.dataset,set=(k,v)=>v?d[k]=v===true?'':v:delete d[k];
+ axRoot.style.zoom=z===1?'':z;axRoot.style.setProperty('--z',z);axMedia(z);set('bigText',z>=1.3);
+ if(AX.theme==='auto'){if(d.axTheme){delete d.axTheme;axTheme0?d.theme=axTheme0:delete d.theme}}else{d.theme=AX.theme;d.axTheme='1'}
+ set('contrast',(AX.contrast==='more'||matchMedia('(prefers-contrast:more)').matches)&&'more');
+ set('font',AX.font!=='hub'&&AX.font);set('space',!!AX.space);set('links',!!AX.links);set('targets',!!AX.big);set('motion',AX.motion==='less'&&'less');
+ if(AX.font==='atkinson'&&!$('axfont')){const l=document.createElement('link');l.id='axfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap';document.head.append(l)}
+ axReadBar();
+}
+function axStore(){const v=axDiff(AX);try{Object.keys(v).length?localStorage.setItem(AX_KEY,JSON.stringify(v)):localStorage.removeItem(AX_KEY)}catch(e){}}
+// On sign-in the account's settings win; with none saved yet, the ones chosen on this device carry over.
+function axAdopt(){if(S.a11y)AX=axClean(S.a11y);else if(Object.keys(axDiff(AX)).length){S.a11y=axDiff(AX);save()}axStore();axApply();axSync()}
+function axSet(k,v){AX=axClean({...AX,[k]:v});axStore();if(ME){S.a11y=axDiff(AX);save()}axApply();axSync();axSay('Saved.')}
+function axReset(){AX={...AX_DEF};axStore();if(ME){S.a11y={};save()}axApply();axSync();axSay('All accessibility settings are back to normal.')}
+const axSay=m=>document.querySelectorAll('.axmsg').forEach(e=>{e.textContent='';setTimeout(()=>e.textContent=m,30)});
+const axSel=(k,l,h,o)=>`<label class="axs"><span>${l}${h?`<small>${h}</small>`:''}</span><select data-ax="${k}">${o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`;
+const axChk=(k,l,h)=>`<label class="axc"><input type="checkbox" data-ax="${k}"><span>${l}<small>${h}</small></span></label>`;
+const axForm=()=>`<div class="axg">
+ <fieldset><legend>Reading</legend>
+  ${axZoom?axSel('size','Text size','Makes everything bigger, and rearranges the page to fit.',AX_OK.size.map(n=>[n,n===100?'Normal':n+'%'])):'<p class="muted" style="margin:0;font-size:15px">To make text bigger, use your browser\'s own zoom: Ctrl and + on Windows, or Command and + on a Mac.</p>'}
+  ${axSel('font','Letter style','',[['hub','Hub style'],['atkinson','Atkinson Hyperlegible: made for low vision'],['verdana','Verdana: wide and simple']])}
+  ${axChk('space','More space between letters and lines','Can make long text easier to follow.')}
+  ${axChk('links','Underline all links','So links don\'t rely on colour alone.')}</fieldset>
+ <fieldset><legend>Colours</legend>
+  ${axSel('theme','Light or dark','',[['auto','Same as my device'],['light','Light'],['dark','Dark']])}
+  ${axSel('contrast','Contrast','Stronger contrast uses solid black, white and bold outlines.',[['auto','Same as my device'],['more','Stronger']])}</fieldset>
+ <fieldset><legend>Moving around</legend>
+  ${axSel('motion','Movement and animation','',[['auto','Same as my device'],['less','Turn movement off']])}
+  ${axChk('big','Bigger buttons and boxes','Easier to press if your hands shake or you use a touchscreen.')}
+  ${axChk('keys','Letter and number shortcuts in quizzes','Press A to F or 1 to 6 to answer. Turn this off if you use voice control or press keys by accident.')}</fieldset>
+ <fieldset><legend>Listening and time</legend>
+  ${axSpeech?axChk('read','Show "Read aloud" buttons','Your device reads lessons, questions and resources to you.')+axSel('rate','Reading speed','',[[.8,'Slower'],[1,'Normal'],[1.2,'Faster']]):''}
+  ${axChk('hold','Keep messages on screen until I close them','Otherwise short messages disappear after a few seconds.')}</fieldset></div>
+ <div class="axend"><button class="btn ghost small" type="button" data-axreset>Put everything back to normal</button><p class="axmsg" role="status"></p></div>`;
+function axSync(){document.querySelectorAll('[data-ax]').forEach(e=>{const v=AX[e.dataset.ax];e.type==='checkbox'?e.checked=!!v:e.value=String(v)})}
+function axOpen(){$('axbody').innerHTML=axForm();axSync();$('axdlg').showModal()}
+document.addEventListener('change',e=>{const k=e.target.dataset?.ax;if(!k)return;axSet(k,e.target.type==='checkbox'?(e.target.checked?1:0):isNaN(e.target.value)?e.target.value:+e.target.value)});
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;
+ if(b.id==='skip'){e.preventDefault();$('main').focus();$('main').scrollIntoView();return}
+ if(b.hasAttribute('data-axopen'))axOpen();if(b.hasAttribute('data-axreset'))axReset();if(b.hasAttribute('data-axread'))axRead(b);
+ if(b.hasAttribute('data-tx'))$('toast').classList.remove('on')});
+// Read aloud, using the voice built into the member's device.
+let axBtn=null;
+function axStop(){if(axSpeech)speechSynthesis.cancel();if(axBtn?.isConnected){axBtn.textContent='Read aloud';axBtn.setAttribute('aria-pressed','false')}axBtn=null}
+function axRead(b){const on=axBtn===b;axStop();if(on)return;
+ const box=b.closest('.lp-card,.db'),parts=[...box.querySelectorAll('.lp-h,.lp-why,.lp-sub,.lp-pts li,.lbox b,.lbox p,.lp-kicker,.lp-opt,.lp-fb,.lp-big,.db ol li label,.dlbox b,.dlbox p')].map(n=>{const c=n.cloneNode(true);const k=c.querySelector?.('.k');if(k)k.textContent=k.textContent+'. ';return c.textContent.replace(/\s+/g,' ').trim()}).filter(Boolean);
+ axBtn=b;b.textContent='Stop reading';b.setAttribute('aria-pressed','true');
+ parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=AX.rate;if(i===parts.length-1)u.onend=()=>{if(axBtn===b)axStop()};speechSynthesis.speak(u)})}
+function axReadBar(){for(const box of document.querySelectorAll('#learnpg .lp-card,#dlg .db')){const has=box.querySelector('.axread');
+ if(AX.read&&axSpeech){if(!has)box.insertAdjacentHTML('afterbegin','<div class="axread"><button class="btn ghost small" type="button" data-axread aria-pressed="false">Read aloud</button></div>')}else has?.remove()}
+ if(axBtn&&!axBtn.isConnected)axStop()}
+// Every screen gets one main heading, and levels never skip, however the screen was drawn.
+function axHeads(root){const hs=[...root.querySelectorAll('h1,h2,h3,h4')].filter(h=>!h.closest('[hidden]'));let p=0;
+ hs.forEach((h,i)=>{const own=+h.tagName[1],lv=i===0?1:Math.max(2,Math.min(own,p+1));p=lv;
+  if(lv===own){if(h.hasAttribute('aria-level')){h.removeAttribute('role');h.removeAttribute('aria-level')}}else{h.setAttribute('role','heading');h.setAttribute('aria-level',lv)}})}
+let axDue=0;
+const axTidy=()=>{axDue=0;const v=document.querySelector('#main .view:not([hidden])');if(v)axHeads(v);if(!$('onb').hidden)axHeads($('onb'));axReadBar()};
+const axWatch=new MutationObserver(()=>{axDue||=setTimeout(axTidy,0)});
+// When a control redraws the part of the page it sits in, keyboard focus goes back to the same control.
+const axName=b=>b.id?'#'+CSS.escape(b.id):[...b.attributes].filter(a=>/^data-/.test(a.name)).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button,input,a');if(!b)return;const n=axName(b);if(!n)return;const inDlg=!!b.closest('dialog');
+ setTimeout(()=>{if(b.isConnected||document.activeElement&&document.activeElement!==document.body&&document.activeElement.tagName!=='DIALOG')return;
+  const o=[...document.querySelectorAll(n)].find(x=>x.offsetParent&&!!x.closest('dialog')===inDlg);o?.focus({preventScroll:true})},0)},true);
+// Closing a window returns to whatever opened it, even if that has been redrawn since.
+const axFrom=new WeakMap();
+for(const d of document.querySelectorAll('dialog')){const sm=d.showModal.bind(d);
+ d.showModal=()=>{const a=document.activeElement;if(!d.contains(a))axFrom.set(d,{n:a&&a!==document.body?axName(a):'',el:a});sm()};
+ d.addEventListener('close',()=>{axStop();const f=axFrom.get(d);setTimeout(()=>{if(document.activeElement!==document.body)return;const o=f?.el?.isConnected?f.el:f?.n&&[...document.querySelectorAll(f.n)].find(x=>x.offsetParent);o?.focus({preventScroll:true})},0)})}
+// Arrow keys move between radio-style buttons.
+document.addEventListener('keydown',e=>{const r=e.target.closest?.('[role=radio]');if(!r||!/^Arrow/.test(e.key))return;const g=[...r.closest('[role=radiogroup]').querySelectorAll('[role=radio]')],i=g.indexOf(r),n=g[(i+(/Right|Down/.test(e.key)?1:g.length-1))%g.length];e.preventDefault();n.click();n.focus()});
+const VT={home:'Home',paddock:'The Paddock',training:'Training school',plan:'Herding plan',guide:'Ask a Guide',inbox:'Guide inbox',admin:'Admin centre',profile:'Your profile',tiers:'Tiers',kennel:'My kennel'};
+let axView='';
+// After moving to a new screen: name it in the browser tab, and move focus to its heading so screen readers announce it.
+function axRouted(r,id){const key=r+(id||''),v=document.querySelector(`.view[data-view="${r}"]`);document.title=(r==='learn'?(cById[id]?.t||'Course'):VT[r]||'Home')+' | The Sheepdog Marketing Hub';
+ axStop();if(v)axHeads(v);if(key===axView)return;axView=key;const h=v?.querySelector('h1,[aria-level="1"]');if(h&&ME&&!document.querySelector('dialog[open]')){h.tabIndex=-1;h.focus({preventScroll:true})}}
 const byId=Object.fromEntries(I.map(x=>[x.id,x]));
 const cById=Object.fromEntries(C.map(x=>[x.id,x]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const save=()=>{if(!ME)return;if(LV){liveSave();return}try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const open=x=>x.tier<=S.tier;
 const pct=x=>Math.round(((S.done[x.id]||[]).length/x.st.length)*100);
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
+// Messages sit inside an open window, or screen readers can't hear them, and stay up long enough to read.
+const toast=m=>{const t=$('toast'),d=[...document.querySelectorAll('dialog[open]')].pop()||document.body;if(t.parentNode!==d)d.append(t);
+ t.textContent=m;if(AX.hold)t.insertAdjacentHTML('beforeend','<button type="button" class="tx" data-tx>Close</button>');t.classList.add('on');clearTimeout(t._h);if(!AX.hold)t._h=setTimeout(()=>t.classList.remove('on'),Math.max(4000,m.length*80))};
 
 const card=x=>`<button class="card ${open(x)?'':'locked'}" type="button" data-id="${x.id}">
  <div class="top"><span class="tier t${x.tier}">${TIERS[x.tier].n}</span><span class="pill">${x.f}</span></div>
  <h3>${esc(x.t)}</h3><p>${esc(x.s)}</p>
- ${open(x)&&pct(x)?`<div class="prog" aria-label="${pct(x)}% done"><i style="width:${pct(x)}%"></i></div>`:''}
+ ${open(x)&&pct(x)?`<div class="prog" role="img" aria-label="${pct(x)}% done"><i style="width:${pct(x)}%"></i></div>`:''}
  <div class="foot"><span>${x.c}</span><span>${x.m}${hasDl(x)?' · download':''}${S.saved.includes(x.id)?' · saved':''}</span></div></button>`;
 
 function chips(){
@@ -1303,7 +1486,7 @@ function lib(){
  $('count').textContent=`${r.length} resources · ${u} unlocked`;
 }
 function tiers(){
- document.querySelectorAll('[data-bill]').forEach(b=>b.setAttribute('aria-checked',b.dataset.bill===(S.billing||'monthly')));
+ document.querySelectorAll('[data-bill]').forEach(b=>{const on=b.dataset.bill===(S.billing||'monthly');b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
  $('tgrid').innerHTML=[1,2,3].map(n=>{const t=TIERS[n],c=I.filter(x=>x.tier<=n).length,cur=S.tier===n;
   return `<div class="tc ${n===2?'best':''}">${n===2?'<span class="rec">Recommended</span>':''}<div class="meter" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>
   <h3 style="font-size:24px">${t.n}</h3><div class="price">£${price(n)}<small> a ${yr()?'year':'month'}</small></div>${yr()?`<p style="margin:-8px 0 0;color:var(--gold);font-weight:600;font-size:15px">Save £${save2(n)} · 2 months free</p>`:`<p style="margin:-8px 0 0;color:#a9aec8;font-size:15px">or £${price(n,1)} a year</p>`}
@@ -1388,13 +1571,13 @@ function ccard(x,nx){const o=S.tier>=x.tier;const d=cdone(x),p=x.l.length?Math.r
   return `<button class="course ${o?'':'locked'}" type="button" data-course="${x.id}">
   <div class="ch"><span>${x.l.length} lessons · ${cmins(x)} min</span><span class="tier t${x.tier}">${TIERS[x.tier].n}</span></div>
   <div class="cb">${o&&nx===x.id?'<span class="upnext">Up next</span>':''}<h3>${esc(x.t)}</h3><p>${esc(x.s)}</p><ul>${x.l.slice(0,3).map(l=>`<li>${esc(l.t)}</li>`).join('')}${x.l.length>3?`<li>and ${x.l.length-3} more</li>`:''}</ul>
-  ${o?`<div class="prog" aria-label="${p}% done"><i style="width:${p}%"></i></div>`:''}</div>
+  ${o?`<div class="prog" role="img" aria-label="${p}% done"><i style="width:${p}%"></i></div>`:''}</div>
   <div class="cf"><span class="muted" style="font-weight:500">${o?`${d} of ${x.l.length} done${best>=PASS?' · ★ '+best+'%':''}`:''}</span><b>${o?(d===x.l.length?'Review course':d?'Continue':'Start course'):'Unlock with '+TIERS[x.tier].n}</b></div></button>`}
 function courses(){
  const vis=C.filter(x=>x.tier<=S.tier),nx=upNext();
- $('cgrid').innerHTML=SECS.map(s=>{const cs=vis.filter(x=>x.sec===s.id),lk=C.filter(x=>x.sec===s.id&&x.tier>S.tier),more=lk.length,lt=lk.length?Math.min(...lk.map(x=>x.tier)):0,o=true,tl=cs.reduce((a,x)=>a+x.l.length,0),dn=cs.reduce((a,x)=>a+cdone(x),0);
+ $('cgrid').innerHTML=SECS.filter(s=>C.some(x=>x.sec===s.id)).map(s=>{const cs=vis.filter(x=>x.sec===s.id),lk=C.filter(x=>x.sec===s.id&&x.tier>S.tier),more=lk.length,lt=lk.length?Math.min(...lk.map(x=>x.tier)):0,o=true,tl=cs.reduce((a,x)=>a+x.l.length,0),dn=cs.reduce((a,x)=>a+cdone(x),0);
   return `<details class="sec" data-sec="${s.id}" ${S.secs[s.id]?'open':''}><summary><div class="si"><h3>${s.n}</h3><p>${s.s}</p></div>
-  <div class="sm">${!cs.length&&lk.length?`<span>Comes with ${TIERS[lt].n} · ${lk.length} courses</span>`:`<span>${cs.length} course${cs.length===1?'':'s'} · ${tl} lessons</span>${o?`<span class="prog" style="width:120px" aria-label="${dn} of ${tl} lessons done"><i style="width:${tl?Math.round(dn/tl*100):0}%"></i></span>`:''}`}</div><span class="chev" aria-hidden="true"></span></summary>
+  <div class="sm">${!cs.length&&lk.length?`<span>Comes with ${TIERS[lt].n} · ${lk.length} courses</span>`:`<span>${cs.length} course${cs.length===1?'':'s'} · ${tl} lessons</span>${o?`<span class="prog" style="width:120px" role="img" aria-label="${dn} of ${tl} lessons done"><i style="width:${tl?Math.round(dn/tl*100):0}%"></i></span>`:''}`}</div><span class="chev" aria-hidden="true"></span></summary>
   ${!cs.length&&lk.length?`<div class="lockbox" style="margin:20px 22px 22px"><div><b>${esc(s.n)} comes with ${TIERS[lt].n}.</b><br><span class="muted">${lk.length} courses and ${lk.reduce((a,x)=>a+(x.l.length||x.n||0),0)} lessons: ${lk.map(x=>esc(x.t.replace(/^\d+\.\s*/,''))).join(', ')}.</span></div><button class="btn" type="button" data-up="${lt}">Move up to ${TIERS[lt].n}</button></div>`
   :`<div class="sg">${cs.map(x=>ccard(x,nx)).join('')}</div>${more?`<p class="muted" style="margin:0;padding:0 22px 20px;font-size:14px">More advanced courses in this section come with higher tiers. <a href="#tiers">Compare tiers</a></p>`:''}`}</details>`}).join('');
  $('ccount').textContent=`${vis.length} courses on your tier · ${vis.reduce((a,x)=>a+x.l.length,0)} lessons`;
@@ -1437,7 +1620,7 @@ function showCourse(id){
 // ---- Course pages: each course has its own page, worked through one screen at a time ----
 //  Lesson: learn > put it into practice > one question at a time > lesson complete.
 //  Course check: every question in the course, mixed up. Pass at PASS% to finish the course.
-const PASS=70,STAGES=['foundations','skills','channels','paid'];
+const PASS=70,STAGES=['foundations','skills','channels','paid','strategy'];
 const P={id:'',li:0,k:0,ans:[],mode:'lesson',cs:'intro',cq:[],ci:0,ca:[],hl:''};
 const TR=()=>{const t=S.tr&&typeof S.tr==='object'?S.tr:(S.tr={});t.n=t.n||{};t.b=t.b||{};return t};
 function parts(st){const o={why:'',pts:[],ex:'',task:'',qs:[]};
@@ -1507,7 +1690,7 @@ function renderLearn(focus){const el=$('learnpg');if(!el)return;const x=cById[P.
  if(x.tier>S.tier){el.innerHTML=shell(`<div class="lp-card"><span class="tier t${x.tier}">${TIERS[x.tier].n}</span><h2 class="lp-h" tabindex="-1" style="margin-top:12px">${esc(x.t)}</h2><p class="lp-why">${esc(x.s)}</p><div class="lockbox" style="margin:0"><div><b>This course comes with ${TIERS[x.tier].n}.</b><br><span class="muted">${x.l.length||x.n||0} lessons. Move up to open it.</span></div><button class="btn" type="button" data-up="${x.tier}">Move up to ${TIERS[x.tier].n}</button></div></div>`);return}
  if(!x.l.length){el.innerHTML=shell(`<div class="lp-card"><h2 class="lp-h" tabindex="-1">${esc(x.t)}</h2><p class="muted">This course has no lessons yet.</p><a class="btn" href="#training">Back to training school</a></div>`);return}
  if(P.li>=x.l.length)P.li=0;
- const d=S.les[x.id]||[],tot=x.l.length,pc=Math.round(d.length/tot*100),best=TR().b[x.id],n=allQs(x).length,lm=P.mode==='lesson',wide=matchMedia('(min-width:900px)').matches,side=el.querySelector('.lp-list');
+ const d=S.les[x.id]||[],tot=x.l.length,pc=Math.round(d.length/tot*100),best=TR().b[x.id],n=allQs(x).length,lm=P.mode==='lesson',wide=matchMedia(`(min-width:${900*axZ()}px)`).matches,side=el.querySelector('.lp-list');
  const open=wide||(side?side.open:false);
  el.innerHTML=`<div class="lp-top"><div class="wrap lp-topin">
   <a class="lp-back" href="#training">← Training school</a>
@@ -1519,7 +1702,7 @@ function renderLearn(focus){const el=$('learnpg');if(!el)return;const x=cById[P.
   <li><button type="button" class="chk${!lm?' on':''}${best>=PASS?' done':''}" data-lgo="check"${!lm?' aria-current="step"':''}><span class="n" aria-hidden="true">★</span><span class="lt">Course check<small>${n} question${n===1?'':'s'}${best!=null?` · best ${best}%`:''}</small></span></button></li>
   </ol></details></aside>
   <section class="lp-stage"><div class="lp-card">${lm?lessonStage(x):checkStage(x)}</div></section></div>`;
- if(focus){const h=el.querySelector('.lp-card .lp-h');const top=el.querySelector('.lp-grid').getBoundingClientRect().top+scrollY-90;if(scrollY>top||!wide)scrollTo({top:Math.max(0,top),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});h?.focus({preventScroll:true})}}
+ if(focus){const h=el.querySelector('.lp-card .lp-h');const top=el.querySelector('.lp-grid').getBoundingClientRect().top+scrollY-90;if(scrollY>top||!wide)scrollTo({top:Math.max(0,top),behavior:calm()?'auto':'smooth'});h?.focus({preventScroll:true})}}
 function markLesson(id,i){const d=S.les[id]||(S.les[id]=[]);if(!d.includes(i)){d.push(i);save();courses();home()}}
 function lnav(dir){const x=cById[P.id];if(!x)return;
  if(P.mode==='check'){
@@ -1542,10 +1725,10 @@ function lpick(j){const x=cById[P.id];if(!x)return;let z;
  else return;
  const card=$('learnpg').querySelector('.lp-card'),y=scrollY;card.querySelector('.lp-opts').outerHTML=qopts(z,j);
  card.querySelector('.lp-fbslot').outerHTML=qfb(z,j);const nb=card.querySelector('[data-lnav=next]');if(nb){nb.disabled=false;nb.focus({preventScroll:true})}
- card.querySelector('.lp-fb')?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ card.querySelector('.lp-fb')?.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}
 function finishCourse(){const x=cById[P.id],nx=x&&nextCourse(x.id);P.id='';P.hl=nx?.id||'';if(nx){S.secs[nx.sec]=true;save()}courses();go('training')}
 function lgo(v){if(v==='check'){P.mode='check';P.cs='intro'}else{P.mode='lesson';P.li=+v;P.k=0;P.ans=[]}
- const l=$('learnpg').querySelector('.lp-list');if(l&&!matchMedia('(min-width:900px)').matches)l.open=false;renderLearn(true)}
+ const l=$('learnpg').querySelector('.lp-list');if(l&&!matchMedia(`(min-width:${900*axZ()}px)`).matches)l.open=false;renderLearn(true)}
 const ROUTES=['home','paddock','training','plan','guide','inbox','admin','profile','tiers','kennel'];
 const go=r=>{if(location.hash==='#'+r)route();else location.hash=r};
 function route(){
@@ -1558,9 +1741,9 @@ function route(){
  if(r==='learn')enterCourse(lr[1]);
  const nr=r==='learn'?'training':r;
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+nr?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- window.scrollTo(0,0);
+ window.scrollTo(0,0);axRouted(r,lr?.[1]);
  if(r==='training'&&P.hl){const id=P.hl;P.hl='';setTimeout(()=>{const c=document.querySelector(`#cgrid [data-course="${id}"]`);if(!c)return;
-  c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('hl');c.focus({preventScroll:true});setTimeout(()=>c.classList.remove('hl'),3600)},60)}
+  c.scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'});c.classList.add('hl');c.focus({preventScroll:true});setTimeout(()=>c.classList.remove('hl'),3600)},60)}
 }
 function home(){
  $('htier').textContent=TIERS[S.tier].n;
@@ -1681,7 +1864,7 @@ const LV=window.SHEEPDOG_LIVE&&window.supabase?.createClient?window.SHEEPDOG_LIV
 const sb=LV?window.supabase.createClient(LV.url,LV.key,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}}):null;
 let LP=null,LSUB=null,lvTimer=0,lvBusy=false;
 const LA={ready:false,res:[],course:[],sort:{res:0,course:0}};
-const LIVE_PLAN=['goal','goalSet','hours','biz','budget','len','start','pdone','secs','cat','billing','planSet','gdraft'];
+const LIVE_PLAN=['goal','goalSet','hours','biz','budget','len','start','pdone','secs','cat','billing','planSet','gdraft','a11y'];
 const lvErr=(e,fb)=>{const m=String(e?.message||e||'');console.warn(m);return fb};
 function liveState(){const plan={};LIVE_PLAN.forEach(k=>{if(S[k]!==undefined)plan[k]=S[k]});
  return {saved:S.saved,done:S.done,lessons:S.les,training:TR(),plan,onboarding_step:S.onb||0,level:S.level||null}}
@@ -1898,12 +2081,13 @@ let ME=null;
 const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
 const accts=()=>{if(LV)return ME&&LP?{[ME.id]:LP}:{};try{return JSON.parse(localStorage.getItem(ACC)||'{}')||{}}catch(e){return {}}};
 const saveAccts=a=>{if(LV){if(ME&&a[ME.id]){LP=a[ME.id];liveProfile(LP)}return true}try{localStorage.setItem(ACC,JSON.stringify(a));return true}catch(e){return false}};
-function authTab(t){$('fin').hidden=t!=='in';$('fup').hidden=t!=='up';$('tab-in').setAttribute('aria-selected',t==='in');$('tab-up').setAttribute('aria-selected',t==='up');$(t==='in'?'siu':'sun').focus()}
+function authTab(t){$('fin').hidden=t!=='in';$('fup').hidden=t!=='up';$('tab-in').setAttribute('aria-pressed',t==='in');$('tab-up').setAttribute('aria-pressed',t==='up');$(t==='in'?'siu':'sun').focus()}
 function enter(id,admin,live){
  if(!LV)ME={id,admin};K='sheepdog-hub-v1:'+id;S=DEF();
  if(live)S={...S,...live};else try{const v=JSON.parse(localStorage.getItem(K)||'null');if(v)S={...S,...v}}catch(e){}
  if(admin){S.tier=3;S.onb=0}
  if(!dparse(S.start))S.start=dstr(lastMonday());
+ axView='';axAdopt();
  ['siu','sip','sun','sue','sup'].forEach(k=>$(k).value='');$('suterms').checked=false;$('ein').textContent='';$('eup').textContent='';
  document.body.classList.remove('locked');
  if(S.onb){document.body.classList.add('onboarding');$('onb').hidden=false;onbShow();return}
@@ -2001,7 +2185,8 @@ function onbShow(){
   <p class="onote">You can change any of this later in your Herding plan and profile.</p>`;
  }
  $('ostage').innerHTML=h;$('onext').textContent=st===5?(LV&&OC.ok?'Start my free membership':+(pick('otier')||2)===2&&!S.hadTrial?'Start my free trial':'Continue to payment'):st===6?'Go to my dashboard':'Continue';
- scrollTo(0,0);const f=document.querySelector('#oform h2');if(f){f.tabIndex=-1;f.focus({preventScroll:true})}
+ scrollTo(0,0);const f=document.querySelector('#oform h2');if(f){axHeads($('onb'));f.tabIndex=-1;f.focus({preventScroll:true})}
+ document.title='Set up your hub | The Sheepdog Marketing Hub';
 }
 onbShow.btn=()=>{if(LV&&OC.ok)return;$('onext').textContent=+pick('otier')===2&&!S.hadTrial?'Start my free trial':'Continue to payment'};
 function onbNext(){
@@ -2114,7 +2299,7 @@ function renderAdmin(){
  else if(!CNT.ready){el.className='astate';el.textContent='Loading content…'}
  else if(!G.admin){el.className='astate bad';el.textContent='You\'re signed in as Admin, but only the hub\'s owner or editors on claude.ai can save changes. You can look around, but saving is switched off.'}
  else{el.className='astate ok';el.textContent='Connected. Anything you save here goes live for every member straight away.'}
- $('atabs').innerHTML=[['over','Overview'],['res','Resources'],['course','Training courses'],...(LV?[['codes','Tester codes']]:[])].map(([k,l])=>`<button class="chip" type="button" role="tab" data-atab="${k}" aria-selected="${AD.tab===k}" aria-pressed="${AD.tab===k}">${l}</button>`).join('');
+ $('atabs').innerHTML=[['over','Overview'],['res','Resources'],['course','Training courses'],...(LV?[['codes','Tester codes']]:[])].map(([k,l])=>`<button class="chip" type="button" data-atab="${k}" aria-pressed="${AD.tab===k}">${l}</button>`).join('');
  const R=contentList('res'),Cs=contentList('course'),cnt=(L,f)=>L.filter(f).length;
  if(AD.tab==='over'){
   const live=R.filter(x=>!x.hidden),liveC=Cs.filter(x=>!x.hidden),all2=[...R,...Cs];
@@ -2463,7 +2648,7 @@ document.addEventListener('change',e=>{
 $('q').addEventListener('input',lib);
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset?.note===undefined)return;const n=TR().n,v=t.value.slice(0,2000);v.trim()?n[t.dataset.note]=v:delete n[t.dataset.note];save()});
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable)return;
- const v=document.querySelector('.view[data-view=learn]');if(!v||v.hidden||document.querySelector('dialog[open]'))return;
+ const v=document.querySelector('.view[data-view=learn]');if(!AX.keys||!v||v.hidden||document.querySelector('dialog[open]'))return;
  const i='abcdef'.indexOf(e.key.toLowerCase()),k=i>=0?i:'123456'.indexOf(e.key);if(k<0)return;
  const o=v.querySelectorAll('.lp-opt:not([aria-disabled])')[k];if(o){e.preventDefault();lpick(k)}});
 addEventListener('hashchange',route);
@@ -2475,6 +2660,8 @@ addEventListener('claude:export',e=>e.detail.setRows('#grid',I.map(x=>({Title:x.
 
 if(LV)$('footnote').textContent='Payments are handled securely by Stripe. Guide requests go to the Sheepdog team.';
 const start=()=>{
+ $('axprof').innerHTML=axForm();axSync();axApply();axWatch.observe($('main'),{childList:true,subtree:true});axWatch.observe($('dbody'),{childList:true});axWatch.observe($('onb'),{childList:true,subtree:true});
+ matchMedia('(prefers-contrast:more)').addEventListener?.('change',axApply);
  document.body.classList.add('locked');adminDom(false);
  const art=document.querySelector('.hero svg');if(art)$('gart').append(art.cloneNode(true));
  if(LV){
