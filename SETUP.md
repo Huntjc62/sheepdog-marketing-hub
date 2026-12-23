@@ -172,4 +172,4 @@ Lesson steps are plain lines, so the Admin centre can edit them. A few line open
 - `Example: ...` and `Your task: ...` show as boxes.
 - `Quiz: Question | *Right answer | Wrong answer | Wrong answer | Why: explanation` shows as a clickable question. Mark exactly one answer with `*`.
 
-The Marketing foundations section (7 Herder courses) uses all of these. It went live with the migration `20261223000000_marketing_foundations.sql`.
+The Marketing foundations section (Stage 1) and the Core skills section (Stage 2), 7 Herder courses each, use all of these. They went live with the migrations `20261223000000_marketing_foundations.sql` and `20261223010000_core_skills.sql`.
