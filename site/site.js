@@ -6,6 +6,7 @@
     btn.setAttribute('aria-expanded', open);
     btn.textContent = open ? 'Close' : 'Menu';
   });
+  if (top) { const sc = () => top.classList.toggle('scrolled', scrollY > 8); addEventListener('scroll', sc, { passive: true }); sc(); }
   const page = document.body.dataset.page;
   document.querySelectorAll('.nav a').forEach((a) => { if (a.dataset.page === page) a.setAttribute('aria-current', 'page'); });
   const yr = document.getElementById('yr'); if (yr) yr.textContent = new Date().getFullYear();
