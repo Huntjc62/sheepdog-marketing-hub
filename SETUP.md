@@ -163,3 +163,13 @@ psql -d test -f supabase/migrations/20261221000000_init.sql
 psql -d test -f supabase/seed.sql
 psql -d test -f supabase/tests/rls_test.sql
 ```
+
+## Lesson notes and quizzes
+
+Lesson steps are plain lines, so the Admin centre can edit them. A few line openings show as something other than a numbered step:
+
+- `Why it matters: ...` shows as an introduction.
+- `Example: ...` and `Your task: ...` show as boxes.
+- `Quiz: Question | *Right answer | Wrong answer | Wrong answer | Why: explanation` shows as a clickable question. Mark exactly one answer with `*`.
+
+The Marketing foundations section (7 Herder courses) uses all of these. It went live with the migration `20261223000000_marketing_foundations.sql`.
