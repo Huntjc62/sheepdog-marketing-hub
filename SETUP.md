@@ -17,7 +17,7 @@
 | Front end using Supabase and Stripe | The site itself, signing in for real | Next, once accounts exist |
 
 ## Decisions made
-- Prices: Pup £29.99, Herder £59.99, Top Dog £139.99 a month, or yearly at 10× monthly (two months free): £299.90, £599.90 and £1,399.90. Members can switch between monthly and yearly in the billing portal.
+- Prices: Pup £39.99, Herder £59.99, Top Dog £99.99 a month, or yearly at 10× monthly (two months free): £399.90, £599.90 and £999.90. Members can switch between monthly and yearly in the billing portal.
 - Free trial: Herder only, 7 days, once per member, card taken at sign-up. Herder is pre-selected and marked Recommended. During a trial, access is capped at Herder, so switching to Top Dog in the billing portal can't unlock a free Top Dog trial.
 - Sign-in: email and password, with email verification and password reset.
 - Guide requests: none on Pup, 2 a month on Herder, 6 on Top Dog. The database enforces this, with months running on UK time.
